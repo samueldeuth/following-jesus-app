@@ -2479,6 +2479,13 @@
 #devoPlanModal .mv-top-btns { display:flex; align-items:center; gap:8px; flex:none; }
 #devoPlanModal .mv-progress { height:5px; border-radius:3px; background:rgba(10,10,10,0.1); overflow:hidden; margin-top:10px; }
 #devoPlanModal .mv-progress i { display:block; height:100%; background:#c89b3c; }
+#devoPlanModal .mv-trim { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+#devoPlanModal .mv-trim-hint { font-size:13px; opacity:.7; line-height:1.4; }
+#devoPlanModal .mv-trim-verse { text-align:left; border:1.5px solid rgba(128,128,128,.35); background:transparent; color:inherit; border-radius:12px; padding:10px 12px; font:inherit; font-size:14px; line-height:1.45; cursor:pointer; opacity:.55; }
+#devoPlanModal .mv-trim-verse b { font-weight:700; margin-right:4px; }
+#devoPlanModal .mv-trim-verse.on { opacity:1; border-color:#c89b3c; background:rgba(200,155,60,.12); }
+#devoPlanModal .mv-trim-btns { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-top:6px; }
+#devoPlanModal #mvTrimWrap { margin-top:12px; }
 #devoPlanModal .mv-steps-label { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#c89b3c; margin:20px 0 8px; }
 #devoPlanModal .mv-step { display:flex; gap:12px; background:var(--white); border-radius:16px; padding:14px; margin-bottom:10px; border:1.5px solid transparent; }
 #devoPlanModal .mv-step.ok { border-color:rgba(10,10,10,0.14); }
@@ -4024,7 +4031,20 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   const MV_LEVELS = { few: 0.2, some: 0.4, most: 0.7 };
 
   function mvPackSize(key) { const p = MV_PACKS[key]; return p ? p.refs.length : 52; }
-  function mvRefFor(key, day) { const p = MV_PACKS[key]; return (p && p.refs[day - 1]) || ''; }
+  function mvBaseRef(key, day) { const p = MV_PACKS[key]; return (p && p.refs[day - 1]) || ''; }
+  // "Book 6:10-14" -> { book:'Book 6', c:6... } (same-chapter verse ranges only; anything else can't be trimmed)
+  function mvSplitRef(ref) { const m = /^(.+\s\d+):(\d+)-(\d+)$/.exec(String(ref || '')); return m ? { head: m[1], v1: +m[2], v2: +m[3] } : null; }
+  // Returns the ref to memorize: the saved trimmed range if the person chose part of a long passage, else the full passage.
+  function mvRefFor(key, day) {
+    const base = mvBaseRef(key, day);
+    const t = mvState && mvState.plan === key && mvState.trim && mvState.trim[day];
+    const sp = mvSplitRef(base);
+    if (t && sp && Array.isArray(t) && t[0] >= sp.v1 && t[1] <= sp.v2 && t[0] <= t[1]) {
+      if (t[0] === sp.v1 && t[1] === sp.v2) return base;
+      return sp.head + ':' + t[0] + (t[1] > t[0] ? '-' + t[1] : '');
+    }
+    return base;
+  }
   async function mvLoad() {
     if (mvState) return mvState;
     const saved = await dSafeGet(MV_KEY);
@@ -4033,14 +4053,15 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       day: Math.min(Math.max(parseInt(saved.day, 10) || 1, 1), mvPackSize(saved.plan)),
       memorized: Array.isArray(saved.memorized) ? saved.memorized.filter(d => d >= 1 && d <= mvPackSize(saved.plan)) : [],
       stopped: !!saved.stopped,  // true = taken off the Home screen (progress is kept)
-      steps: (saved.steps && typeof saved.steps === 'object') ? saved.steps : {}   // per-verse step progress { day: {r, g, s} }
+      steps: (saved.steps && typeof saved.steps === 'object') ? saved.steps : {},   // per-verse step progress { day: {r, g, s} }
+      trim: (saved.trim && typeof saved.trim === 'object') ? saved.trim : {}        // part of a long passage chosen { day: [firstVerse, lastVerse] }
     } : null;
     return mvState;
   }
   async function mvSave() {
     await dSafeSet(MV_KEY, mvState);
     // also keep each set's own place, so switching sets never loses progress
-    if (mvState) await dSafeSet(MV_KEY + '_' + mvState.plan, { day: mvState.day, memorized: mvState.memorized });
+    if (mvState) await dSafeSet(MV_KEY + '_' + mvState.plan, { day: mvState.day, memorized: mvState.memorized, trim: mvState.trim || {} });
     if (typeof ccRefreshAll === 'function') ccRefreshAll();   // keep the Home Memory Verse card current
   }
 
@@ -4061,9 +4082,9 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   function mvCleanRef(ref) { return String(ref || '').replace(/\s*(NIV|ESV|MSG)\s*$/i, ''); }
 
   async function mvVerseText(planKey, day) {
-    const k = planKey + '|' + day;
-    if (mvVerseTextCache[k]) return mvVerseTextCache[k];
     const ref = mvRefFor(planKey, day);
+    const k = planKey + '|' + day + '|' + ref;   // ref is in the key so a trimmed passage never shows the old full text
+    if (mvVerseTextCache[k]) return mvVerseTextCache[k];
     const data = await window.fjBible.get(ref, 'bsb');
     const text = data && data.text ? data.text.trim().replace(/\s+/g, ' ') : '';
     if (!text) throw new Error('no text');
@@ -4177,7 +4198,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     const prev = await dSafeGet(MV_KEY + '_' + key);
     if (mvState && mvState.plan === key) { mvState.stopped = false; }
     else {
-      mvState = { plan: key, day: (prev && prev.day) || 1, memorized: ((prev && prev.memorized) || []).filter(d => d >= 1 && d <= mvPackSize(key)), stopped: false };
+      mvState = { plan: key, day: (prev && prev.day) || 1, memorized: ((prev && prev.memorized) || []).filter(d => d >= 1 && d <= mvPackSize(key)), stopped: false, steps: {}, trim: (prev && prev.trim && typeof prev.trim === 'object') ? prev.trim : {} };
       if (mvState.memorized.includes(mvState.day)) mvState.day = mvNextDay(mvState.day, mvState.memorized, mvPackSize(key)) || mvState.day;
     }
     await mvSave();
@@ -4325,6 +4346,59 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 
     mvRenderRead(text, done);
     mvRenderMemorizedList();
+    mvRenderTrimLink(st, day);
+  }
+
+  // Long passages (3+ verses): let the person memorize just part of it, as one unbroken run of verses.
+  function mvRenderTrimLink(st, day) {
+    const sp = mvSplitRef(mvBaseRef(st.plan, day));
+    const host = document.getElementById('mvStage');
+    if (!sp || sp.v2 - sp.v1 < 2 || !host) return;
+    const partial = mvRefFor(st.plan, day) !== mvBaseRef(st.plan, day);
+    const wrap = document.createElement('div');
+    wrap.id = 'mvTrimWrap';
+    wrap.innerHTML = `<button type="button" class="mv-link" id="mvTrimOpen" data-track="Memory Verse: Memorize part">${partial ? 'Change the part you memorize' : 'Memorize just part of this passage'}</button>`;
+    host.appendChild(wrap);
+    document.getElementById('mvTrimOpen').addEventListener('click', () => mvOpenTrim(st, day));
+  }
+  async function mvOpenTrim(st, day) {
+    const base = mvBaseRef(st.plan, day), sp = mvSplitRef(base);
+    const wrap = document.getElementById('mvTrimWrap');
+    if (!sp || !wrap) return;
+    wrap.innerHTML = '<div class="bible-loading" style="padding:10px 0;">Loading verses…</div>';
+    let verses;
+    try { const d = await window.fjBible.get(base, 'bsb'); verses = (d.verses || []).map(v => ({ n: v.verse, t: v.text })); } catch (e) { verses = null; }
+    if (!verses || !verses.length) { wrap.innerHTML = '<div class="bible-error">Couldn\'t load the verses right now. Try again in a moment.</div>'; return; }
+    const cur = (st.trim && st.trim[day] && mvRefFor(st.plan, day) !== base) ? st.trim[day].slice() : [sp.v1, sp.v2];
+    let a = cur[0], b = cur[1];
+    const draw = () => {
+      wrap.innerHTML = `<div class="mv-trim">
+        <div class="mv-steps-label">Choose the verses to memorize</div>
+        <div class="mv-trim-hint">Tap a verse at either end to leave it out. Tap a left-out verse to add it back. Verses stay in one unbroken run.</div>
+        ${verses.map(v => { const on = v.n >= a && v.n <= b; return `<button type="button" class="mv-trim-verse${on ? ' on' : ''}" data-n="${v.n}" aria-pressed="${on}"><b>${v.n}</b> ${escapeHtmlMain(v.t)}</button>`; }).join('')}
+        <div class="mv-trim-btns">
+          <button type="button" class="mv-btn" id="mvTrimSave" data-track="Memory Verse: Save part">Memorize ${a === b ? 'verse ' + a : 'verses ' + a + '–' + b}</button>
+          <button type="button" class="mv-link" id="mvTrimFull" data-track="Memory Verse: Full passage">Use the whole passage</button>
+        </div></div>`;
+      wrap.querySelectorAll('.mv-trim-verse').forEach(btn => btn.addEventListener('click', () => {
+        const n = +btn.dataset.n;
+        if (n >= a && n <= b) { if (n === a && a < b) a++; else if (n === b && a < b) b--; }   // shrink from an end, never below one verse
+        else if (n < a) a = n; else b = n;                                                      // add back (fills any gap)
+        draw();
+      }));
+      document.getElementById('mvTrimSave').addEventListener('click', () => mvApplyTrim(st, day, a, b, sp));
+      document.getElementById('mvTrimFull').addEventListener('click', () => mvApplyTrim(st, day, sp.v1, sp.v2, sp));
+    };
+    draw();
+  }
+  async function mvApplyTrim(st0, day, a, b, sp) {
+    const st = (await mvLoad()) || st0;
+    st.trim = st.trim || {};
+    const before = mvRefFor(st.plan, day);
+    if (a === sp.v1 && b === sp.v2) delete st.trim[day]; else st.trim[day] = [a, b];
+    if (mvRefFor(st.plan, day) !== before) { if (st.steps) delete st.steps[day]; }   // different words, so the 3 learning steps start fresh
+    await mvSave();
+    renderMemoryVerse();
   }
 
   let mvCurRef = '', mvCurText = '';
@@ -7858,12 +7932,37 @@ function memberAvatarHtml(name, photoUrl, sizeClass) {
   // Memory Verse packs are their own list, separate from the reading plans above
   // (the plans are unchanged). Only reviewed packs are listed here; the rest stay
   // hidden from Memory Verse until they've been gone through verse by verse.
-  // Each pack holds the exact passage to memorize (2 verses max, except a few approved exceptions).
+  // Each pack holds the exact passage to memorize (2 verses max, except a few approved exceptions; people can trim long passages in-app).
   const MV_PACKS = {
     verses_miracles: {
       title: 'Verses on Miracles',
       subtitle: 'Verses to build your faith for healing, deliverance, and provision',
       refs: ['Matthew 7:7-8','James 5:14-15','2 Chronicles 7:14-15','Acts 4:30-31','Proverbs 17:22','3 John 2','James 5:16','Psalm 103:2-5','John 10:10','1 Peter 2:24','Matthew 9:35','Matthew 10:8']
+    },
+    verses_hope: {
+      title: 'Verses on Hope',
+      subtitle: 'Verses to anchor your soul in the hope we have in God',
+      refs: ['Psalm 42:5','Psalm 33:17-18','Psalm 62:5','Psalm 71:5','Psalm 119:147','Psalm 130:7','Isaiah 40:28-31','Jeremiah 29:11','Lamentations 3:21-22','Romans 5:3-5','Romans 12:12','Romans 15:13']
+    },
+    verses_men: {
+      title: 'Verses for Men',
+      subtitle: 'Verses to build strength, courage, and purpose',
+      refs: ['1 Corinthians 15:57-58','1 Peter 5:8-9','Genesis 2:18','James 5:16','Joshua 1:9','Micah 6:8','Proverbs 27:17','Psalm 1:1-3','John 16:33','Proverbs 3:5-6','Ephesians 5:25-26','Psalm 37:23-24']
+    },
+    verses_kids: {
+      title: 'Verses for Kids',
+      subtitle: 'Verses to hide in your heart while you grow up',
+      refs: ['Genesis 1:1','Psalm 119:105','Proverbs 3:5-6','John 3:16','Galatians 5:22-23','Psalm 139:14','Proverbs 13:20','John 10:10','Psalm 37:4','Philippians 2:3-4','2 Timothy 2:22','Galatians 2:20']
+    },
+    verses_youth: {
+      title: 'Verses for Youth',
+      subtitle: 'Verses to build your life on while you are young',
+      refs: ['1 Timothy 4:12','Proverbs 12:26','Psalm 139:13-16','Acts 1:8','John 10:10','Matthew 25:21','2 Corinthians 6:14','Hebrews 4:12-13','Malachi 3:10','Proverbs 27:17','2 Timothy 1:7','Proverbs 4:23']
+    },
+    verses_new_believer: {
+      title: 'Verses for New Believers',
+      subtitle: 'Verses to build your foundation as you start following Jesus',
+      refs: ['Romans 3:23-24','John 3:16','Romans 10:9-10','Ephesians 6:10-14','James 5:13-14','Matthew 6:33','Matthew 22:37-39','Romans 12:2','Acts 1:8','Luke 16:10','Matthew 11:28','John 10:10']
     }
   };
   // Starter verses offered in "My Memory Verses" (the general memory bank).
