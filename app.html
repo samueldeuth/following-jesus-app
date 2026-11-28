@@ -3975,13 +3975,15 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   let mvLevel = 'some';         // practice difficulty (resets each session)
   const MV_LEVELS = { few: 0.2, some: 0.4, most: 0.7 };
 
+  function mvPackSize(key) { const p = MV_PACKS[key]; return p ? p.refs.length : 52; }
+  function mvRefFor(key, day) { const p = MV_PACKS[key]; return (p && p.refs[day - 1]) || ''; }
   async function mvLoad() {
     if (mvState) return mvState;
     const saved = await dSafeGet(MV_KEY);
-    mvState = (saved && saved.plan && DEVOTIONAL_PLANS_MANIFEST[saved.plan]) ? {
+    mvState = (saved && saved.plan && MV_PACKS[saved.plan]) ? {
       plan: saved.plan,
-      day: Math.min(Math.max(parseInt(saved.day, 10) || 1, 1), 52),
-      memorized: Array.isArray(saved.memorized) ? saved.memorized : [],
+      day: Math.min(Math.max(parseInt(saved.day, 10) || 1, 1), mvPackSize(saved.plan)),
+      memorized: Array.isArray(saved.memorized) ? saved.memorized.filter(d => d >= 1 && d <= mvPackSize(saved.plan)) : [],
       stopped: !!saved.stopped,  // true = taken off the Home screen (progress is kept)
       steps: (saved.steps && typeof saved.steps === 'object') ? saved.steps : {}   // per-verse step progress { day: {r, g, s} }
     } : null;
@@ -4013,8 +4015,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   async function mvVerseText(planKey, day) {
     const k = planKey + '|' + day;
     if (mvVerseTextCache[k]) return mvVerseTextCache[k];
-    const plan = await loadDevoPlanFull(planKey);
-    const ref = mvCleanRef(plan.days[day - 1].reference);
+    const ref = mvRefFor(planKey, day);
     const data = await window.fjBible.get(ref, 'bsb');
     const text = data && data.text ? data.text.trim().replace(/\s+/g, ' ') : '';
     if (!text) throw new Error('no text');
@@ -4023,9 +4024,10 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   }
 
   // Next verse after `day` that isn't memorized yet (wraps around); null when all 52 are done.
-  function mvNextDay(day, memorized) {
-    for (let i = 1; i <= 52; i++) {
-      const d = ((day - 1 + i) % 52) + 1;
+  function mvNextDay(day, memorized, n) {
+    n = n || 52;
+    for (let i = 1; i <= n; i++) {
+      const d = ((day - 1 + i) % n) + 1;
       if (!memorized.includes(d)) return d;
     }
     return null;
@@ -4077,11 +4079,11 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     }
     let st = null;
     try { st = await mvLoad(); } catch (e) {}
-    let sub = 'Learn a verse at a time from the 52 Bible Verses sets.';
+    let sub = 'Learn a verse at a time.';
     let cta = 'Start';
     if (st) {
-      const m = DEVOTIONAL_PLANS_MANIFEST[st.plan];
-      sub = `${st.stopped ? 'Stopped · ' : ''}${st.memorized.length} of 52 memorized · ${m.title.replace(/^52 Bible Verses\s*/i, '52 Verses ')}`;
+      const m = MV_PACKS[st.plan];
+      sub = `${st.stopped ? 'Stopped · ' : ''}${st.memorized.length} of ${mvPackSize(st.plan)} memorized · ${m.title}`;
       cta = 'Memorize';
     }
     el.innerHTML = `
@@ -4090,7 +4092,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         <div class="mv-home-sub">${escapeHtmlMain(sub)}</div>
       </div>
       <button type="button" class="mv-home-btn" id="memoryVerseHomeBtn" data-track="Memory Verse: Open card">${cta}</button>
-      ${st ? `<div class="mv-bar"><i style="width:${Math.min(100, Math.round(st.memorized.length / 52 * 100))}%"></i></div>` : ''}
+      ${st ? `<div class="mv-bar"><i style="width:${Math.min(100, Math.round(st.memorized.length / mvPackSize(st.plan) * 100))}%"></i></div>` : ''}
     `;
     document.getElementById('memoryVerseHomeBtn').addEventListener('click', openMemoryVerse);
 
@@ -4098,15 +4100,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     const bCount = document.getElementById('memoryVerseBannerCount');
     const bVerse = document.getElementById('memoryVerseBannerVerse');
     if (bCount && bVerse) {
-      bCount.textContent = st ? `${st.memorized.length} of 52` : "Hide God's Word in your heart";
-      bVerse.textContent = '';
-      if (st) {
-        try {
-          const plan = await loadDevoPlanFull(st.plan);
-          const e = plan.days[st.day - 1];
-          if (e) bVerse.textContent = mvCleanRef(e.reference);
-        } catch (e) {}
-      }
+      bCount.textContent = st ? `${st.memorized.length} of ${mvPackSize(st.plan)}` : "Hide God's Word in your heart";
+      bVerse.textContent = st ? mvRefFor(st.plan, st.day) : '';
     }
   }
   let mvReturn = 'screen-today';
@@ -4137,10 +4132,10 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       <button type="button" class="mv-btn mv-btn-ghost" id="mvOpenBank" data-track="Memory Verse: My verses" style="margin-top:12px;">My Memory Verses${mbN ? ' (' + mbN + ')' : ''}</button>
       <p class="dm-p" style="margin-top:14px;">Pick a set to memorize from. You'll work on one verse at a time and tap “I've memorized this” when it sticks. You can switch sets any time and your progress in each set is kept.</p>
       <div class="mv-picker">
-        ${Object.keys(DEVOTIONAL_PLANS_MANIFEST).map(k => `
+        ${Object.keys(MV_PACKS).map(k => `
           <button type="button" class="mv-pick" data-plan="${k}" data-track="Memory Verse: Choose set ${k}">
-            <span class="mv-pick-title">${escapeHtmlMain(DEVOTIONAL_PLANS_MANIFEST[k].title)}</span>
-            <span class="mv-pick-sub">${escapeHtmlMain(DEVOTIONAL_PLANS_MANIFEST[k].subtitle)}</span>
+            <span class="mv-pick-title">${escapeHtmlMain(MV_PACKS[k].title)}</span>
+            <span class="mv-pick-sub">${escapeHtmlMain(MV_PACKS[k].subtitle)}</span>
           </button>`).join('')}
       </div>
     `;
@@ -4149,8 +4144,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     body.querySelectorAll('.mv-pick').forEach(b => b.addEventListener('click', async () => {
       const key = b.dataset.plan;
       const prev = await dSafeGet(MV_KEY + '_' + key);
-      mvState = { plan: key, day: (prev && prev.day) || 1, memorized: (prev && prev.memorized) || [], stopped: false };
-      if (mvState.memorized.includes(mvState.day)) mvState.day = mvNextDay(mvState.day, mvState.memorized) || mvState.day;
+      mvState = { plan: key, day: (prev && prev.day) || 1, memorized: ((prev && prev.memorized) || []).filter(d => d >= 1 && d <= mvPackSize(key)), stopped: false };
+      if (mvState.memorized.includes(mvState.day)) mvState.day = mvNextDay(mvState.day, mvState.memorized, mvPackSize(key)) || mvState.day;
       await mvSave();
       renderMemoryVerse();
     }));
@@ -4162,15 +4157,15 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     const st = await mvLoad();
     if (!st) { renderMemoryVersePicker(); return; }
     const body = document.getElementById('devoPlanModalBody');
-    const meta = DEVOTIONAL_PLANS_MANIFEST[st.plan];
+    const meta = MV_PACKS[st.plan];
+    const N = mvPackSize(st.plan);
     const day = st.day;
     const done = st.memorized.includes(day);
     body.innerHTML = `<a class="back-link" id="mvBack">← Back</a><div class="bible-loading" style="padding:24px 4px;">Loading verse…</div>`;
     document.getElementById('mvBack').addEventListener('click', mvLeave);
 
-    let plan, text;
+    let text;
     try {
-      plan = await loadDevoPlanFull(st.plan);
       text = await mvVerseText(st.plan, day);
     } catch (e) {
       body.innerHTML = `<a class="back-link" id="mvBack">← Back</a><div class="bible-error" style="margin-top:14px;">Couldn't load this verse right now. Check your connection and try again.</div>
@@ -4179,16 +4174,16 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       document.getElementById('mvRetry').addEventListener('click', renderMemoryVerse);
       return;
     }
-    const ref = mvCleanRef(plan.days[day - 1].reference);
+    const ref = mvRefFor(st.plan, day);
 
     mvCurRef = ref; mvCurText = text;
-    const pct = Math.min(100, Math.round(st.memorized.length / 52 * 100));
+    const pct = Math.min(100, Math.round(st.memorized.length / N * 100));
     body.innerHTML = `
       <a class="back-link" id="mvBack">← Back</a>
       <div class="mv-top">
         <div class="mv-top-text">
           <div class="mv-set">${escapeHtmlMain(meta.title)}</div>
-          <div class="mv-count">${st.memorized.length} of 52 memorized</div>
+          <div class="mv-count">${st.memorized.length} of ${N} memorized</div>
         </div>
         <div class="mv-top-btns">
           <button type="button" class="verse-alert-bell" id="devoReminderBellBtn" data-track="Memory Verse: Reminder bell" aria-label="Memory verse reminder settings" style="margin-top:0;">
@@ -4202,8 +4197,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         <button type="button" id="mvPrev" data-track="Memory Verse: Previous verse" class="bible-navbtn" aria-label="Previous verse" ${day <= 1 ? 'style="visibility:hidden;"' : ''}>
           <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <div class="plan-day-label">Verse ${day} <span class="plan-day-of">of 52</span></div>
-        <button type="button" id="mvNext" data-track="Memory Verse: Next verse" class="bible-navbtn" aria-label="Next verse" ${day >= 52 ? 'style="visibility:hidden;"' : ''}>
+        <div class="plan-day-label">Verse ${day} <span class="plan-day-of">of ${N}</span></div>
+        <button type="button" id="mvNext" data-track="Memory Verse: Next verse" class="bible-navbtn" aria-label="Next verse" ${day >= N ? 'style="visibility:hidden;"' : ''}>
           <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
@@ -4230,10 +4225,10 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     updateDevoReminderBell('memory_verse');
     document.getElementById('devoReminderBellBtn').addEventListener('click', () => openDevoReminderModal('memory_verse'));
     if (day > 1) document.getElementById('mvPrev').addEventListener('click', async () => { st.day = day - 1; await mvSave(); renderMemoryVerse(); });
-    if (day < 52) document.getElementById('mvNext').addEventListener('click', async () => { st.day = day + 1; await mvSave(); renderMemoryVerse(); });
+    if (day < N) document.getElementById('mvNext').addEventListener('click', async () => { st.day = day + 1; await mvSave(); renderMemoryVerse(); });
 
     mvRenderRead(text, done);
-    mvRenderMemorizedList(plan);
+    mvRenderMemorizedList();
   }
 
   let mvCurRef = '', mvCurText = '';
@@ -4501,12 +4496,12 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   // server accepts it, so a failed attempt is retried next time.
   async function mvProgressTotals() {
     let total = 0, completedSets = 0;
-    for (const k of Object.keys(DEVOTIONAL_PLANS_MANIFEST)) {
+    for (const k of Object.keys(DEVOTIONAL_PLANS_MANIFEST).concat(Object.keys(MV_PACKS))) {
       let s = null;
       try { s = await dSafeGet(MV_KEY + '_' + k); } catch (e) {}
       const n = s && Array.isArray(s.memorized) ? new Set(s.memorized).size : 0;
       total += n;
-      if (n >= 52) completedSets++;
+      if (n >= mvPackSize(k)) completedSets++;
     }
     return { total, completedSets };
   }
@@ -4552,20 +4547,21 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     if (mvBankItem) return mbMarkMemorized();
     const st = mvState;
     if (!st.memorized.includes(st.day)) st.memorized.push(st.day);
-    const nxt = mvNextDay(st.day, st.memorized);
-    const finished = st.memorized.length >= 52;
+    const N = mvPackSize(st.plan);
+    const nxt = mvNextDay(st.day, st.memorized, N);
+    const finished = st.memorized.length >= N;
     await mvSave();
     mvAwardBadges();   // first verse / 7 verses / finished set (signed-in only; never blocks)
     if (window.fjFriendPost) window.fjFriendPost('memory_verse', { ref: mvCurRef, text: String(mvCurText || '').slice(0, 320) });
     const body = document.getElementById('devoPlanModalBody');
-    const meta = DEVOTIONAL_PLANS_MANIFEST[st.plan];
+    const meta = MV_PACKS[st.plan];
     body.innerHTML = `
       <a class="back-link" id="mvBack">← Back</a>
       <div class="bible-reader mv-card mv-celebrate" style="margin-top:14px; text-align:center;">
         <div class="mv-check">✓</div>
-        <div class="bible-chapter-title" style="margin-top:8px;">${finished ? `You've memorized all 52!` : 'Congrats, you memorized it!'}</div>
+        <div class="bible-chapter-title" style="margin-top:8px;">${finished ? `You've memorized all ${N}!` : 'Congrats, you memorized it!'}</div>
         <p class="dm-p" style="font-weight:600;">${escapeHtmlMain(mvCurRef)}</p>
-        <p class="dm-p">${st.memorized.length} of 52 in ${escapeHtmlMain(meta.title)}.</p>
+        <p class="dm-p">${st.memorized.length} of ${N} in ${escapeHtmlMain(meta.title)}.</p>
         ${finished
           ? '<p class="dm-p">Hide these words in your heart. Pick another set whenever you\'re ready.</p>'
           : '<p class="dm-p">Ready for the next one whenever you are.</p>'}
@@ -4585,7 +4581,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     if (pick) pick.addEventListener('click', renderMemoryVersePicker);
   }
 
-  function mvRenderMemorizedList(plan) {
+  function mvRenderMemorizedList() {
     const st = mvState;
     const host = document.getElementById('mvMemList');
     if (!host || !st.memorized.length) return;
@@ -4593,7 +4589,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     host.innerHTML = `
       <div class="mv-modes-label" style="margin-top:22px;">Memorized</div>
       <div class="mv-memlist">
-        ${days.map(d => `<button type="button" class="mv-memitem" data-day="${d}" data-track="Memory Verse: Open memorized verse">${escapeHtmlMain(mvCleanRef(plan.days[d - 1].reference))}</button>`).join('')}
+        ${days.map(d => `<button type="button" class="mv-memitem" data-day="${d}" data-track="Memory Verse: Open memorized verse">${escapeHtmlMain(mvRefFor(st.plan, d))}</button>`).join('')}
       </div>`;
     host.querySelectorAll('.mv-memitem').forEach(b => b.addEventListener('click', async () => {
       st.day = parseInt(b.dataset.day, 10); await mvSave(); renderMemoryVerse();
@@ -4680,12 +4676,22 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       const list = st.items.filter(it => it.status === k);
       return list.length ? `<div class="mv-modes-label" style="margin-top:20px;">${label}</div>${list.map(row).join('')}` : '';
     }).join('');
+    const starters = MV_STARTERS.filter(v => !st.items.some(i => i.id === v.id));
+    const sRow = (v, i) => `<div class="mv-bankitem" data-sid="${v.id}"><div class="mv-bank-ref">${escapeHtmlMain(v.ref)}</div><p class="mv-bank-text" id="mbS${i}">Loading…</p><div class="mv-bank-act"><button type="button" class="mv-pill" data-s="start" data-track="Memory Bank: Memorize starter">Memorize</button><button type="button" class="mv-link" data-s="save" data-track="Memory Bank: Save starter">Save for later</button></div></div>`;
+    const starterHtml = starters.length ? `<div class="mv-modes-label" style="margin-top:20px;">Suggested verses</div>${starters.map(sRow).join('')}` : '';
     body.innerHTML = `
       <a class="back-link" id="mbBack">← Back</a>
       <div class="bible-chapter-title" style="margin-top:14px;">My Memory Verses</div>
       <p class="dm-p">Verses you add from the Bible show up here. Tap Memorize when you're ready to work on one. It takes over your Home card until you've memorized it, then Home goes back to your set.</p>
-      ${st.items.length ? sections : '<div class="mv-bank-empty">No verses yet. In the Bible, tap a verse (or a few next to each other), then tap “Add to memory verses.”</div>'}
+      ${st.items.length ? sections : '<div class="mv-bank-empty">No verses of your own yet. In the Bible, tap a verse (or a few next to each other), then tap “Add to memory verses.”</div>'}
+      ${starterHtml}
     `;
+    starters.forEach((v, i) => { const el = document.getElementById('mbS' + i); if (el) mbText(v).then(t => { el.textContent = t; }).catch(() => { el.textContent = ''; }); });
+    body.querySelectorAll('.mv-bankitem [data-s]').forEach(b => b.addEventListener('click', async () => {
+      const v = MV_STARTERS.find(x => x.id === b.closest('.mv-bankitem').dataset.sid); if (!v) return;
+      await mbAdd(v, v.ref);
+      if (b.dataset.s === 'start') mbStart(v.id); else renderMemoryBank();
+    }));
     document.getElementById('mbBack').addEventListener('click', mvLeave);
     st.items.forEach(it => {
       const el = body.querySelector('.mv-bankitem[data-id="' + (window.CSS && CSS.escape ? CSS.escape(it.id) : it.id) + '"] .mv-bank-text');
@@ -4721,7 +4727,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     mvCurRef = item.ref; mvCurText = text;
     const done = item.status === 'memorized';
     let packNote = '';
-    try { const p = await mvLoad(); if (p && !p.stopped) packNote = `Once you've memorized it, your Home card goes back to ${DEVOTIONAL_PLANS_MANIFEST[p.plan].title}.`; } catch (e) {}
+    try { const p = await mvLoad(); if (p && !p.stopped) packNote = `Once you've memorized it, your Home card goes back to ${(MV_PACKS[p.plan] || {}).title || 'your set'}.`; } catch (e) {}
     body.innerHTML = `
       <a class="back-link" id="mvBack">← My verses</a>
       <div class="mv-top"><div class="mv-top-text"><div class="mv-set">My Memory Verse</div><div class="mv-count">${done ? 'Memorized ✓' : 'On your Home screen'}</div></div></div>
@@ -4744,7 +4750,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     await mbSave();
     if (window.fjFriendPost) window.fjFriendPost('memory_verse', { ref: mvCurRef, text: String(mvCurText || '').slice(0, 320) });
     let backTo = '';
-    try { const p = await mvLoad(); if (p && !p.stopped) backTo = `Your Home card is back to ${DEVOTIONAL_PLANS_MANIFEST[p.plan].title}.`; } catch (e) {}
+    try { const p = await mvLoad(); if (p && !p.stopped) backTo = `Your Home card is back to ${(MV_PACKS[p.plan] || {}).title || 'your set'}.`; } catch (e) {}
     mvBankItem = null;
     const body = document.getElementById('devoPlanModalBody');
     body.innerHTML = `
@@ -7743,6 +7749,24 @@ function memberAvatarHtml(name, photoUrl, sizeClass) {
     men: { title: '52 Bible Verses for Men', subtitle: 'Devotionals that will unlock your purpose', cover: '/assets/plan-cover-men.jpg' },
     youth: { title: '52 Bible Verses for Youth', subtitle: 'Fifty two verses to build your life on', cover: '/assets/plan-cover-youth.jpg' }
   };
+
+  // Memory Verse packs are their own list, separate from the reading plans above
+  // (the plans are unchanged). Only reviewed packs are listed here; the rest stay
+  // hidden from Memory Verse until they've been gone through verse by verse.
+  // Each pack holds the exact passage to memorize (2 verses max, except a few approved exceptions).
+  const MV_PACKS = {
+    verses_miracles: {
+      title: 'Verses on Miracles',
+      subtitle: 'Verses to build your faith for healing, deliverance, and provision',
+      refs: ['Matthew 7:7-8','James 5:14-15','2 Chronicles 7:14-15','Acts 4:30-31','Proverbs 17:22','3 John 2','James 5:16','Psalm 103:2-5','John 10:10','1 Peter 2:24','Matthew 9:35','Matthew 10:8']
+    }
+  };
+  // Starter verses offered in "My Memory Verses" (the general memory bank).
+  const MV_STARTERS = [
+    { b: 'JHN', c: 3, s: 16, e: 16, ref: 'John 3:16' },
+    { b: 'JHN', c: 10, s: 10, e: 10, ref: 'John 10:10' },
+    { b: 'EPH', c: 2, s: 13, e: 13, ref: 'Ephesians 2:13' }
+  ].map(v => Object.assign({ id: v.b + '.' + v.c + '.' + v.s + '-' + v.e }, v));
 
 const STEPS = [
   "Introduction: Following Jesus", "Prayer & Worship", "The Bible", "Water Baptism",
@@ -14409,14 +14433,14 @@ async function renderDiscipleshipApp() {
       if (act) return { key: 'mv', kind: 'mv', bank: true, title: act.ref, pct: mbProgress(act), line: 'Your memory verse' };
       const st = await mvLoad();
       if (!st || st.stopped) return null;
-      const day = st.memorized.includes(st.day) ? mvNextDay(st.day, st.memorized) : st.day;
-      if (!day) return null;   // all 52 memorized: nothing left to continue
-      const plan = await loadDevoPlanFull(st.plan);
-      const e = plan.days[day - 1];
-      if (!e) return null;
-      const set = DEVOTIONAL_PLANS_MANIFEST[st.plan].title.replace(/^52 Bible Verses\s*/i, '52 Verses ');
-      return { key: 'mv', kind: 'mv', title: mvCleanRef(e.reference), pct: st.memorized.length / 52,
-        line: st.memorized.length + ' of 52 memorized \u00B7 ' + set };
+      const N = mvPackSize(st.plan);
+      const day = st.memorized.includes(st.day) ? mvNextDay(st.day, st.memorized, N) : st.day;
+      if (!day) return null;   // whole set memorized: nothing left to continue
+      const ref = mvRefFor(st.plan, day);
+      if (!ref) return null;
+      const set = MV_PACKS[st.plan].title;
+      return { key: 'mv', kind: 'mv', title: ref, pct: st.memorized.length / N,
+        line: st.memorized.length + ' of ' + N + ' memorized \u00B7 ' + set };
     } catch (err) { return null; }
   }
   function ccCardHtml(c) {
