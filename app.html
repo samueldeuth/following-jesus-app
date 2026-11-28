@@ -3933,6 +3933,50 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   // all copyrighted). Strips a trailing translation abbreviation (the
   // books cite e.g. "Genesis 1:1-3 NIV") before sending the reference to
   // the API, which expects just the book/chapter/verse.
+  // Listen to a plan day's passage: just that passage, from the same BSB recording the Bible page uses.
+  const DEVO_PLAY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px;margin-right:6px;"><path d="M8 5v14l11-7z"/></svg>';
+  const DEVO_PAUSE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px;margin-right:6px;"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  let devoAud = null;   // { a, ref, r }
+  function devoAudioParse(ref) {
+    const m = String(ref).trim().match(/^((?:[1-3]\s)?[A-Za-z][A-Za-z ]*?)\s+(\d+):(\d+)(?:\s*[-\u2013]\s*(\d+))?$/);
+    if (!m) return null;
+    let name = m[1].trim(); if (name === 'Psalm') name = 'Psalms';
+    return { book: name, chap: +m[2], vs: +m[3], ve: m[4] ? +m[4] : +m[3] };
+  }
+  function devoAudioLabel(text, playing) {
+    const b = document.getElementById('devoListen');
+    if (b) b.innerHTML = (playing ? DEVO_PAUSE_ICON : DEVO_PLAY_ICON) + '<span>' + text + '</span>';
+  }
+  function devoAudioStop() {
+    if (devoAud) { try { devoAud.a.pause(); } catch (e) {} devoAud = null; }
+  }
+  async function devoAudioToggle(ref, btn) {
+    if (devoAud && devoAud.ref === ref) {
+      if (devoAud.a.paused) { devoAud.a.play().catch(() => {}); } else { devoAud.a.pause(); }
+      return;
+    }
+    devoAudioStop();
+    const pr = devoAudioParse(ref);
+    if (!pr || !window.fjBsbAudioRange) { btn.hidden = true; return; }
+    devoAudioLabel('Loading\u2026', false);
+    let r = null;
+    try { r = await window.fjBsbAudioRange(pr.book, pr.chap, pr.vs, pr.ve); } catch (e) {}
+    if (!r) { devoAudioLabel('Audio not available for this verse', false); btn.disabled = true; return; }
+    if (window.fjBsbAudioStop) window.fjBsbAudioStop();   // stop the Bible page's player if it is going
+    const a = new Audio(); a.preload = 'auto'; a.src = r.url;
+    const me = { a, ref, r };
+    devoAud = me;
+    let seeked = false;
+    a.addEventListener('loadedmetadata', () => { if (!seeked) { seeked = true; a.currentTime = r.start; } a.play().catch(() => devoAudioLabel('Listen', false)); });
+    a.addEventListener('play', () => devoAudioLabel('Pause', true));
+    a.addEventListener('pause', () => { if (devoAud === me) devoAudioLabel('Listen', false); });
+    a.addEventListener('error', () => { devoAudioLabel('Audio not available right now', false); if (devoAud === me) devoAud = null; });
+    a.addEventListener('timeupdate', () => {
+      if (!document.getElementById('devoListen')) { a.pause(); if (devoAud === me) devoAud = null; return; }   // left this screen
+      if (a.currentTime >= r.end) { a.pause(); if (devoAud === me) devoAud = null; devoAudioLabel('Listen', false); }
+    });
+  }
+
   async function renderDevoVerse(planKey, day) {
     const plan = await loadDevoPlanFull(planKey);
     const entry = plan.days[day - 1];
@@ -3943,9 +3987,13 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         <div class="bible-chapter-title">${escapeHtmlMain(entry.reference.replace(/\s*(NIV|ESV|MSG)\s*$/i, ''))}</div>
         <p class="bible-text" id="devoVerseText">Loading verse…</p>
         <div class="bible-translation-note">Berean Standard Bible &middot; public domain</div>
+        ${devoAudioParse(entry.reference.replace(/\s*(NIV|ESV|MSG)\s*$/i, '')) ? `<button type="button" class="mv-btn mv-btn-ghost" id="devoListen" data-track="Plan: Listen to verse" style="margin-top:14px;">${DEVO_PLAY_ICON}<span>Listen</span></button><div class="bible-translation-note" style="margin-top:6px;">Audio: Ron Altman, read for LibriVox &middot; public domain</div>` : ''}
       </div>
       ${devoFloatBar(day, 2)}
     `;
+    devoAudioStop();
+    const listenBtn = document.getElementById('devoListen');
+    if (listenBtn) listenBtn.addEventListener('click', () => devoAudioToggle(entry.reference.replace(/\s*(NIV|ESV|MSG)\s*$/i, ''), listenBtn));
     document.getElementById('devoVerseBack').addEventListener('click', () => renderDevoPlanDay(planKey, day));
     wireDevoFloat(planKey, day, 2);
     body.scrollTop = 0;
@@ -4002,7 +4050,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     st.stopped = !!flag;
     await mvSave();
     renderMemoryVerseHomeCard();
-    if (document.getElementById('mvHomeRow')) renderMemoryVerse();
+    if (document.getElementById('mvHub')) renderMemoryHub(); else if (document.getElementById('mvHomeRow')) renderMemoryVerse();
   }
   function mvConfirmStop() {
     if (typeof ccAsk !== 'function') { mvSetStopped(true); return; }
@@ -4113,49 +4161,91 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     document.getElementById('devoPlanModal').classList.add('open');
     showPageHeader('Memory Verse');
     pushUrlHash('memory-verse');
-    mvBankItem = null;
-    try { await mbLoad(); } catch (e) {}
-    const act = mbActive();
-    if (act) { renderMemoryBankVerse(act); return; }
-    const st = await mvLoad();
-    if (!st) renderMemoryVersePicker(); else renderMemoryVerse();
+    renderMemoryHub();
   }
+  window.openMemoryVerse = openMemoryVerse;
 
   function mvLeave() { goToTab(mvReturn || 'screen-today'); }
 
-  function renderMemoryVersePicker() {
-    mvBankItem = null;
-    const body = document.getElementById('devoPlanModalBody');
-    const mbN = mbState ? mbState.items.length : 0;
-    body.innerHTML = `
-      <a class="back-link" id="mvBack">← Back</a>
-      <button type="button" class="mv-btn mv-btn-ghost" id="mvOpenBank" data-track="Memory Verse: My verses" style="margin-top:12px;">My Memory Verses${mbN ? ' (' + mbN + ')' : ''}</button>
-      <p class="dm-p" style="margin-top:14px;">Pick a set to memorize from. You'll work on one verse at a time and tap “I've memorized this” when it sticks. You can switch sets any time and your progress in each set is kept.</p>
-      <div class="mv-picker">
-        ${Object.keys(MV_PACKS).map(k => `
-          <button type="button" class="mv-pick" data-plan="${k}" data-track="Memory Verse: Choose set ${k}">
-            <span class="mv-pick-title">${escapeHtmlMain(MV_PACKS[k].title)}</span>
-            <span class="mv-pick-sub">${escapeHtmlMain(MV_PACKS[k].subtitle)}</span>
-          </button>`).join('')}
-      </div>
-    `;
-    document.getElementById('mvBack').addEventListener('click', mvLeave);
-    document.getElementById('mvOpenBank').addEventListener('click', renderMemoryBank);
-    body.querySelectorAll('.mv-pick').forEach(b => b.addEventListener('click', async () => {
-      const key = b.dataset.plan;
-      const prev = await dSafeGet(MV_KEY + '_' + key);
+  async function mvChoosePack(key) {
+    const prev = await dSafeGet(MV_KEY + '_' + key);
+    if (mvState && mvState.plan === key) { mvState.stopped = false; }
+    else {
       mvState = { plan: key, day: (prev && prev.day) || 1, memorized: ((prev && prev.memorized) || []).filter(d => d >= 1 && d <= mvPackSize(key)), stopped: false };
       if (mvState.memorized.includes(mvState.day)) mvState.day = mvNextDay(mvState.day, mvState.memorized, mvPackSize(key)) || mvState.day;
-      await mvSave();
-      renderMemoryVerse();
-    }));
+    }
+    await mvSave();
+    renderMemoryVerse();
   }
+
+  // Memory Verse home: Continue, your pack(s), your own verses. Home card, Today banner and Profile all open this.
+  async function renderMemoryHub() {
+    mvBankItem = null;
+    const body = document.getElementById('devoPlanModalBody');
+    try { await mbLoad(); } catch (e) {}
+    const st = await mvLoad();
+    const act = mbActive();
+    let cont = null;
+    if (act) cont = { ref: act.ref, sub: 'Your verse', pct: mbProgress(act), go: 'bank' };
+    else if (st && !st.stopped) {
+      const N = mvPackSize(st.plan);
+      const d = st.memorized.includes(st.day) ? mvNextDay(st.day, st.memorized, N) : st.day;
+      if (d) cont = { ref: mvRefFor(st.plan, d), sub: MV_PACKS[st.plan].title + ' · verse ' + d + ' of ' + N, pct: st.memorized.length / N, go: 'pack' };
+    }
+    const packRows = [];
+    for (const k of Object.keys(MV_PACKS)) {
+      const N = mvPackSize(k);
+      let mem = [];
+      if (st && st.plan === k) mem = st.memorized;
+      else { try { const prev = await dSafeGet(MV_KEY + '_' + k); if (prev && Array.isArray(prev.memorized)) mem = prev.memorized.filter(d => d >= 1 && d <= N); } catch (e) {} }
+      const n = new Set(mem).size;
+      packRows.push(`<button type="button" class="mv-pick" data-plan="${k}" data-track="Memory Verse: Open pack ${k}">
+        <span class="mv-pick-title">${escapeHtmlMain(MV_PACKS[k].title)}</span>
+        <span class="mv-pick-sub">${n} of ${N} memorized${st && st.plan === k && !st.stopped ? ' · on your Home screen' : ''}</span>
+        <span class="mv-bar" style="margin-top:8px;display:block;"><i style="width:${Math.round(n / N * 100)}%"></i></span>
+      </button>`);
+    }
+    const nMine = mbState ? mbState.items.length : 0;
+    const nDone = mbState ? mbState.items.filter(i => i.status === 'memorized').length : 0;
+    body.innerHTML = `
+      <a class="back-link" id="mvBack">← Back</a>
+      <div id="mvHub">
+        ${cont ? `<div class="bible-reader mv-card" style="margin-top:14px;">
+          <div class="mv-modes-label">Continue</div>
+          <div class="bible-chapter-title" style="margin-top:6px;">${escapeHtmlMain(cont.ref)}</div>
+          <div class="mv-pick-sub">${escapeHtmlMain(cont.sub)}</div>
+          <div class="mv-progress" style="margin-top:10px;"><i style="width:${Math.round(cont.pct * 100)}%"></i></div>
+          <button type="button" class="mv-btn mv-btn-main" id="mvHubContinue" data-track="Memory Verse: Continue" style="margin-top:14px;">Continue</button>
+        </div>` : `<p class="dm-p" style="margin-top:14px;">Pick a pack to work through, or learn a verse of your own. You'll work on one verse at a time.</p>`}
+        <div class="mv-modes-label" style="margin-top:22px;">Memory packs</div>
+        <div class="mv-picker">${packRows.join('')}</div>
+        <div class="mv-modes-label" style="margin-top:22px;">My verses</div>
+        <div class="mv-picker">
+          <button type="button" class="mv-pick" id="mvHubMine" data-track="Memory Verse: My verses">
+            <span class="mv-pick-title">My Memory Verses</span>
+            <span class="mv-pick-sub">${nMine ? nMine + ' saved' + (nDone ? ' · ' + nDone + ' memorized' : '') : 'Add verses from the Bible, or start with John 3:16'}</span>
+          </button>
+        </div>
+        ${st ? `<div class="mv-homerow" id="mvHomeRow">
+          <span>${st.stopped ? 'Your pack is off the Home screen.' : 'Your pack shows on the Home screen.'}</span>
+          ${st.stopped ? '<button type="button" class="mv-link" id="mvResume" data-track="Memory Verse: Resume">Resume</button>' : '<button type="button" class="mv-link" id="mvStop" data-track="Memory Verse: Stop">Stop</button>'}
+        </div>` : ''}
+      </div>`;
+    document.getElementById('mvBack').addEventListener('click', mvLeave);
+    const c = document.getElementById('mvHubContinue');
+    if (c) c.addEventListener('click', () => { if (act) renderMemoryBankVerse(act); else renderMemoryVerse(); });
+    body.querySelectorAll('.mv-pick[data-plan]').forEach(b => b.addEventListener('click', () => mvChoosePack(b.dataset.plan)));
+    document.getElementById('mvHubMine').addEventListener('click', renderMemoryBank);
+    const sb = document.getElementById('mvStop'); if (sb) sb.addEventListener('click', mvConfirmStop);
+    const rb = document.getElementById('mvResume'); if (rb) rb.addEventListener('click', () => mvSetStopped(false));
+  }
+  function renderMemoryVersePicker() { return renderMemoryHub(); }
 
   async function renderMemoryVerse() {
     mvBankItem = null;
     try { await mbLoad(); } catch (e) {}
     const st = await mvLoad();
-    if (!st) { renderMemoryVersePicker(); return; }
+    if (!st) { renderMemoryHub(); return; }
     const body = document.getElementById('devoPlanModalBody');
     const meta = MV_PACKS[st.plan];
     const N = mvPackSize(st.plan);
@@ -4189,7 +4279,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
           <button type="button" class="verse-alert-bell" id="devoReminderBellBtn" data-track="Memory Verse: Reminder bell" aria-label="Memory verse reminder settings" style="margin-top:0;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><line class="verse-alert-bell-slash" x1="3" y1="3" x2="21" y2="21"/></svg>
           </button>
-          <button type="button" class="mv-pill ghost small" id="mvChangeSet" data-track="Memory Verse: Change set">Change set</button>
+          <button type="button" class="mv-pill ghost small" id="mvChangeSet" data-track="Memory Verse: Memory home">All verses</button>
         </div>
       </div>
       <div class="mv-progress"><i style="width:${pct}%"></i></div>
@@ -4217,8 +4307,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
           : '<button type="button" class="mv-link" id="mvStop" data-track="Memory Verse: Stop">Stop</button>'}
       </div>
     `;
-    document.getElementById('mvBack').addEventListener('click', mvLeave);
-    document.getElementById('mvChangeSet').addEventListener('click', renderMemoryVersePicker);
+    document.getElementById('mvBack').addEventListener('click', renderMemoryHub);
+    document.getElementById('mvChangeSet').addEventListener('click', renderMemoryHub);
     document.getElementById('mvOpenBank').addEventListener('click', renderMemoryBank);
     const mvStopBtn = document.getElementById('mvStop'); if (mvStopBtn) mvStopBtn.addEventListener('click', mvConfirmStop);
     const mvResumeBtn = document.getElementById('mvResume'); if (mvResumeBtn) mvResumeBtn.addEventListener('click', () => mvSetStopped(false));
@@ -4656,6 +4746,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   }
   window.fjMemoryBankAdd = mbAdd;
   window.fjOpenMemoryBank = openMemoryBank;
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-open-memory]')) openMemoryVerse(); });
 
   async function renderMemoryBank() {
     mvBankItem = null;
@@ -4692,7 +4783,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       await mbAdd(v, v.ref);
       if (b.dataset.s === 'start') mbStart(v.id); else renderMemoryBank();
     }));
-    document.getElementById('mbBack').addEventListener('click', mvLeave);
+    document.getElementById('mbBack').addEventListener('click', renderMemoryHub);
     st.items.forEach(it => {
       const el = body.querySelector('.mv-bankitem[data-id="' + (window.CSS && CSS.escape ? CSS.escape(it.id) : it.id) + '"] .mv-bank-text');
       if (!el) return;
@@ -5627,6 +5718,11 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         <button type="button" class="prof-row fr-has-dot" data-open-friends data-track="Profile: Friends"><i class="fr-dot fr-dot-row" aria-label="New friend request"></i>
           <svg class="prof-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.7.2 4.5 2.2 4.5 5.3"/></svg>
           <span class="prof-tx"><span class="prof-t">Friends</span><span class="prof-s">Add friends and see what they're reading</span></span>
+          <svg class="prof-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="prof-row" data-open-memory data-track="Profile: Memory Verses">
+          <svg class="prof-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M5 17a3 3 0 013-3h11"/></svg>
+          <span class="prof-tx"><span class="prof-t">Memory Verses</span><span class="prof-s">Your packs and the verses you're learning</span></span>
           <svg class="prof-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
@@ -15617,6 +15713,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (credit) credit.hidden = player.hidden;
     }).catch(function () { player.hidden = true; if (credit) credit.hidden = true; });
   }
+
+  // Used by the reading plans' verse screen: play just one passage (verses vs..ve of a chapter) from the same recording.
+  window.fjBsbAudioRange = async function (book, chap, vs, ve) {
+    await loadIndex();
+    var k = book + ' ' + chap, ch = idx.chapters[k], info = order[k];
+    if (!ch || !info || ch.v[vs - 1] == null) return null;
+    var end = ch.v[ve] != null ? ch.v[ve] - 0.15 : info.end;
+    return { url: BASE + info.file, start: Math.max(0, ch.v[vs - 1] - 0.3), end: end };
+  };
+  window.fjBsbAudioStop = function () { try { if (active) stop(); } catch (e) {} };
 
   function init() {
     if (typeof reader === 'undefined' || typeof translationSelect === 'undefined' || !$('browseBottombar')) return;
