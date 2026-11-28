@@ -2497,6 +2497,14 @@
 #devoPlanModal .mv-btn { border-radius:999px; height:50px; padding:0 20px; font-size:15px; font-weight:700; }
 #devoPlanModal .mv-btn-out { background:transparent; color:var(--black); box-shadow:inset 0 0 0 1.5px rgba(10,10,10,0.35); }
 #devoPlanModal .mv-btn-gold { background:#c89b3c; color:#0c0c0d; }
+#devoPlanModal .mv-sayhead { font-size:14px; color: rgba(10,10,10,0.6); margin-bottom:10px; }
+#devoPlanModal .mv-typed { display:block; width:100%; box-sizing:border-box; margin-top:10px; padding:12px 14px; font:inherit; font-size:17px; line-height:1.5; color: var(--black); background: var(--white); border:1.5px solid rgba(10,10,10,0.18); border-radius:10px; resize:vertical; }
+#devoPlanModal .mv-typed:focus { outline:none; border-color: var(--black); }
+#devoPlanModal .mv-linkrow { display:flex; justify-content:space-between; margin-top:12px; }
+#devoPlanModal .mv-score { font-size:48px; font-weight:800; line-height:1; color: var(--black); text-align:center; margin:4px 0 6px; }
+#devoPlanModal .mv-score.pass { color:#1f7a3c; }
+#devoPlanModal .mv-fb-big { text-align:center; font-size:15px; font-weight:600; color: var(--black); margin:0 0 14px; }
+#devoPlanModal .mv-miss { color:#c0233a; font-weight:700; text-decoration:underline; text-decoration-style:dotted; }
 #devoPlanModal .mv-letters { letter-spacing:.14em; word-spacing:.4em; font-weight:600; }
 #devoPlanModal .mv-homerow { justify-content:center; margin-top:22px; }
 @keyframes mvShake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
@@ -4212,7 +4220,6 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     const sp = mvSteps();
     const r = Math.min(3, sp.r || 0);
     const allDone = r >= 3 && sp.g && sp.s;
-    const canSpeak = 'speechSynthesis' in window;
     stage.innerHTML = `<p class="bible-text mv-verse">${escapeHtmlMain(text)}</p>`;
     actions.innerHTML = `
       <div class="mv-steps-label">Learn it in 3 steps</div>
@@ -4224,7 +4231,6 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
           <div class="mv-step-act">
             <span class="mv-dots" aria-label="${r} of 3 reads">${[0, 1, 2].map(i => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</span>
             ${r >= 3 ? '<button type="button" class="mv-pill ghost" id="mvReadReset" data-track="Memory Verse: Read again">Start over</button>' : '<button type="button" class="mv-pill" id="mvReadTap" data-track="Memory Verse: I read it">I read it</button>'}
-            ${canSpeak ? '<button type="button" class="mv-pill ghost" id="mvListen" data-track="Memory Verse: Listen">Listen</button>' : ''}
           </div>
         </div>
       </div>
@@ -4244,7 +4250,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         <div class="mv-num">${sp.s ? '✓' : '3'}</div>
         <div class="mv-step-body">
           <div class="mv-step-title">Say it from memory</div>
-          <div class="mv-step-sub">Only the first letters show. Say the verse out loud, then check yourself.</div>
+          <div class="mv-step-sub">Type it from memory or say it out loud. The app scores you.</div>
           <div class="mv-step-act"><button type="button" class="mv-pill" id="mvSay" data-track="Memory Verse: Say it">${sp.s ? 'Try again' : 'Start'}</button></div>
         </div>
       </div>
@@ -4260,8 +4266,6 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     if (tap) tap.addEventListener('click', () => { mvSetStep('r', Math.min(3, (mvSteps().r || 0) + 1)); mvRenderRead(text, done); });
     const rst = document.getElementById('mvReadReset');
     if (rst) rst.addEventListener('click', () => { mvSetStep('r', 0); mvRenderRead(text, done); });
-    const lis = document.getElementById('mvListen');
-    if (lis) lis.addEventListener('click', () => mvSpeak(text));
     document.getElementById('mvPractice').addEventListener('click', () => mvRenderPractice(text, done));
     document.getElementById('mvSay').addEventListener('click', () => mvRenderSay(text, done));
     const memBtn = document.getElementById('mvMemorized');
@@ -4273,29 +4277,104 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     });
   }
 
-  // Step 3: first letters only. Say it out loud, then reveal the verse and check yourself.
-  function mvFirstLetters(text) {
-    return text.split(' ').map(w => w.replace(/([\p{L}\p{N}])[\p{L}\p{N}'’\-]*/gu, '$1')).join(' ');
+  // ---- Step 3: type it (or say it) from memory; the app scores it ----
+  // Words are compared in order (longest common subsequence), ignoring case,
+  // punctuation and dashes, so a missed or wrong word costs one word, not the whole verse.
+  function mvTokens(t) {
+    return String(t || '').replace(/[‘’]/g, "'").replace(/([—–-])/g, '$1 ').split(/\s+/).filter(Boolean)
+      .map(raw => ({ raw, norm: raw.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '').replace(/^'+|'+$/g, '') }));
   }
-  function mvRenderSay(text, done) {
+  function mvScore(target, input) {
+    const T = mvTokens(target), I = mvTokens(input).filter(x => x.norm);
+    const scored = T.map((x, i) => i).filter(i => T[i].norm);
+    const n = scored.length, m = I.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+      dp[i][j] = T[scored[i - 1]].norm === I[j - 1].norm ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    const ok = new Array(T.length).fill(null);
+    scored.forEach(i => { ok[i] = false; });
+    let i = n, j = m;
+    while (i > 0 && j > 0) {
+      if (T[scored[i - 1]].norm === I[j - 1].norm) { ok[scored[i - 1]] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+    }
+    const hit = n ? dp[n][m] : 0;
+    return { pct: n ? Math.round(hit / n * 100) : 0, toks: T.map((x, k) => ({ raw: x.raw, ok: ok[k] })) };
+  }
+  function mvFirstLetters(text) {
+    return text.split(' ').map(w => w.replace(/([\p{L}\p{N}])[\p{L}\p{N}'\u2019\-]*/gu, '$1')).join(' ');
+  }
+  const MV_PASS = 90;
+  function mvSpeechCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+
+  function mvRenderSay(text, done, prefill) {
     const stage = document.getElementById('mvStage');
     const actions = document.getElementById('mvActions');
-    stage.innerHTML = `<p class="bible-text mv-verse mv-letters" id="mvLetters">${escapeHtmlMain(mvFirstLetters(text))}</p>
-      <div class="mv-feedback">Say the whole verse out loud, using the letters as hints.</div>`;
+    const SR = mvSpeechCtor();
+    let rec = null, listening = false, base = '';
+    stage.innerHTML = `<div class="mv-sayhead">Type the verse from memory${SR ? ', or say it out loud' : ''}. We'll score you.</div>
+      <p class="bible-text mv-verse mv-letters" id="mvHint" hidden>${escapeHtmlMain(mvFirstLetters(text))}</p>
+      <textarea id="mvTyped" class="mv-typed" rows="5" placeholder="Type the verse here…" autocapitalize="off" autocorrect="off" spellcheck="false">${escapeHtmlMain(prefill || '')}</textarea>
+      <div class="mv-feedback" id="mvSayMsg" aria-live="polite"></div>`;
     actions.innerHTML = `
-      <button type="button" class="mv-btn mv-btn-main" id="mvReveal" data-track="Memory Verse: Check verse">Check the verse</button>
-      <button type="button" class="mv-link" id="mvSayBack" data-track="Memory Verse: Back to steps">Back to steps</button>`;
-    document.getElementById('mvSayBack').addEventListener('click', () => mvRenderRead(text, done));
-    document.getElementById('mvReveal').addEventListener('click', () => {
-      stage.innerHTML = `<p class="bible-text mv-verse">${escapeHtmlMain(text)}</p><div class="mv-feedback">How did you do?</div>`;
-      actions.innerHTML = `
-        <div class="mv-row">
-          <button type="button" class="mv-btn mv-btn-ghost" id="mvSayNo" data-track="Memory Verse: Say it not yet">Not yet</button>
-          <button type="button" class="mv-btn mv-btn-main" id="mvSayYes" data-track="Memory Verse: Said it">I got it ✓</button>
-        </div>`;
-      document.getElementById('mvSayNo').addEventListener('click', () => mvRenderRead(text, done));
-      document.getElementById('mvSayYes').addEventListener('click', () => { mvSetStep('s', true); mvRenderRead(text, done); });
+      <button type="button" class="mv-btn mv-btn-main" id="mvCheck" data-track="Memory Verse: Check typed">Check my answer</button>
+      ${SR ? '<button type="button" class="mv-btn mv-btn-ghost" id="mvMic" data-track="Memory Verse: Say it (voice)">Say it instead</button>' : ''}
+      <div class="mv-linkrow"><button type="button" class="mv-link" id="mvHintBtn" data-track="Memory Verse: Hint">Need a hint?</button>
+      <button type="button" class="mv-link" id="mvSayBack" data-track="Memory Verse: Back to steps">Back to steps</button></div>`;
+    const ta = document.getElementById('mvTyped'), msg = document.getElementById('mvSayMsg'), mic = document.getElementById('mvMic');
+    const stopRec = () => { try { if (rec) rec.stop(); } catch (e) {} };
+    document.getElementById('mvSayBack').addEventListener('click', () => { stopRec(); mvRenderRead(text, done); });
+    document.getElementById('mvHintBtn').addEventListener('click', () => { const h = document.getElementById('mvHint'); h.hidden = !h.hidden; });
+    document.getElementById('mvCheck').addEventListener('click', () => {
+      stopRec();
+      if (!ta.value.trim()) { msg.textContent = 'Type or say the verse first.'; return; }
+      showResult(ta.value);
     });
+    if (mic) mic.addEventListener('click', () => {
+      if (listening) { stopRec(); return; }
+      try {
+        rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+        base = ta.value ? ta.value.trim() + ' ' : '';
+        rec.onresult = ev => {
+          let s = '';
+          for (let k = 0; k < ev.results.length; k++) s += ev.results[k][0].transcript + ' ';
+          ta.value = base + s.trim();
+        };
+        rec.onerror = ev => {
+          listening = false;
+          const blocked = ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture');
+          if (blocked) { msg.textContent = "Voice isn't available on this device. You can type it instead."; if (mic) mic.remove(); }
+          else if (ev && ev.error === 'no-speech') msg.textContent = "Didn't hear anything. Tap Say it instead to try again.";
+        };
+        rec.onend = () => {
+          listening = false;
+          if (mic && mic.isConnected) mic.textContent = 'Say it instead';
+          if (ta.isConnected && ta.value.trim() && ta.value.trim() !== base.trim()) showResult(ta.value);
+        };
+        rec.start(); listening = true;
+        mic.textContent = 'Stop and check';
+        msg.textContent = 'Listening… say the verse, then tap Stop and check.';
+      } catch (e) { msg.textContent = "Voice isn't available on this device. You can type it instead."; mic.remove(); }
+    });
+    function showResult(input) {
+      const r = mvScore(text, input);
+      const pass = r.pct >= MV_PASS;
+      const missed = r.toks.filter(t => t.ok === false).length;
+      const verse = r.toks.map(t => t.ok === false ? `<span class="mv-miss">${escapeHtmlMain(t.raw)}</span>` : escapeHtmlMain(t.raw)).join(' ');
+      stage.innerHTML = `<div class="mv-score ${pass ? 'pass' : ''}">${r.pct}%</div>
+        <div class="mv-feedback mv-fb-big">${pass ? 'Great job! You know this one.' : r.pct >= 60 ? 'Close! Look at the words you missed.' : 'Keep at it. Read it again and try once more.'}</div>
+        <p class="bible-text mv-verse">${verse}</p>
+        ${missed ? `<div class="mv-feedback">${missed} word${missed === 1 ? '' : 's'} missed, shown in red.</div>` : ''}`;
+      if (pass) mvSetStep('s', true);
+      actions.innerHTML = pass
+        ? `<button type="button" class="mv-btn mv-btn-main" id="mvSayDone" data-track="Memory Verse: Step 3 done">Done</button>
+           <button type="button" class="mv-link" id="mvSayAgain" data-track="Memory Verse: Say again">Try again</button>`
+        : `<button type="button" class="mv-btn mv-btn-main" id="mvSayAgain" data-track="Memory Verse: Say again">Try again</button>
+           <button type="button" class="mv-link" id="mvSayBack2" data-track="Memory Verse: Back to steps">Back to steps</button>`;
+      document.getElementById('mvSayAgain').addEventListener('click', () => mvRenderSay(text, done));
+      const d = document.getElementById('mvSayDone'); if (d) d.addEventListener('click', () => mvRenderRead(text, done));
+      const b2 = document.getElementById('mvSayBack2'); if (b2) b2.addEventListener('click', () => mvRenderRead(text, done));
+    }
   }
 
   function mvRenderPractice(text, done) {
