@@ -4156,7 +4156,10 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 
   async function openMemoryVerse() {
     const activeScr = document.querySelector('.screen.active');
-    if (activeScr && activeScr.id) mvReturn = activeScr.id;
+    const dm = document.getElementById('discipleModal');
+    if (dm && dm.classList.contains('open')) mvReturn = '__profile';   // opened from the Profile (account) page
+    else if (activeScr && activeScr.id) mvReturn = activeScr.id;
+    closeAllModals();   // the Profile page is a modal that would otherwise stay on top
     hideMainScreens();
     document.getElementById('devoPlanModal').classList.add('open');
     showPageHeader('Memory Verse');
@@ -4165,7 +4168,10 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   }
   window.openMemoryVerse = openMemoryVerse;
 
-  function mvLeave() { goToTab(mvReturn || 'screen-today'); }
+  function mvLeave() {
+    if (mvReturn === '__profile') { const pb = document.getElementById('profileTabBtn'); if (pb) { pb.click(); return; } }
+    goToTab(mvReturn && mvReturn !== '__profile' ? mvReturn : 'screen-today');
+  }
 
   async function mvChoosePack(key) {
     const prev = await dSafeGet(MV_KEY + '_' + key);
@@ -4737,7 +4743,10 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   }
   async function openMemoryBank() {
     const activeScr = document.querySelector('.screen.active');
-    if (activeScr && activeScr.id) mvReturn = activeScr.id;
+    const dm = document.getElementById('discipleModal');
+    if (dm && dm.classList.contains('open')) mvReturn = '__profile';
+    else if (activeScr && activeScr.id) mvReturn = activeScr.id;
+    closeAllModals();
     hideMainScreens();
     document.getElementById('devoPlanModal').classList.add('open');
     showPageHeader('Memory Verse');
