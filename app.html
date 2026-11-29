@@ -2768,6 +2768,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 .aud-player .aud-side { width: 44px; height: 44px; }
 .aud-player .aud-side svg { width: 22px; height: 22px; }
 .aud-player .aud-side small { position: absolute; font-size: 8.5px; font-weight: 800; top: 50%; left: 50%; transform: translate(-50%, -42%); }
+.aud-chips .aud-label { background: #0a0a0a; color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; }
+#planAudPlayer { z-index: 6; }
 .aud-chips { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
 .aud-player .aud-chips button { border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
 .bible-text .vs.aud-on { background-image: linear-gradient(rgba(10,10,10,0.11), rgba(10,10,10,0.11)); border-radius: 3px; }
@@ -3981,7 +3983,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     try { r = await window.fjBsbAudioRange(pr.book, pr.chap, pr.vs, pr.ve); } catch (e) {}
     if (!r) { devoAudioLabel('Audio not available for this verse', false); btn.disabled = true; return; }
     if (window.fjBsbAudioStop) window.fjBsbAudioStop();   // stop the Bible page's player if it is going
-    const a = new Audio(); a.preload = 'auto'; a.src = r.url;
+    const a = new Audio(); a.preload = 'auto'; a.src = r.url; a.playbackRate = (window.fjBsbSpeed && window.fjBsbSpeed()) || 1.25;
     const me = { a, ref, r };
     devoAud = me;
     let seeked = false;
@@ -4152,7 +4154,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       </div>
       <button type="button" class="mv-home-btn" id="memoryVerseHomeBtn" data-track="Memory Verse: Open card">Memorize</button>
       <div class="mv-bar"><i style="width:${Math.round(mbProgress(act) * 100)}%"></i></div>`;
-      document.getElementById('memoryVerseHomeBtn').addEventListener('click', openMemoryVerse);
+      document.getElementById('memoryVerseHomeBtn').addEventListener('click', openMemoryVerseActive);
       const bc = document.getElementById('memoryVerseBannerCount'), bv = document.getElementById('memoryVerseBannerVerse');
       if (bc && bv) { bc.textContent = 'Your verse'; bv.textContent = act.ref; }
       return;
@@ -4174,7 +4176,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       <button type="button" class="mv-home-btn" id="memoryVerseHomeBtn" data-track="Memory Verse: Open card">${cta}</button>
       ${st ? `<div class="mv-bar"><i style="width:${Math.min(100, Math.round(st.memorized.length / mvPackSize(st.plan) * 100))}%"></i></div>` : ''}
     `;
-    document.getElementById('memoryVerseHomeBtn').addEventListener('click', openMemoryVerse);
+    document.getElementById('memoryVerseHomeBtn').addEventListener('click', openMemoryVerseActive);
 
     // Today slider slide: title, progress, then the verse reference in bold
     const bCount = document.getElementById('memoryVerseBannerCount');
@@ -4186,7 +4188,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   }
   let mvReturn = 'screen-today';
 
-  async function openMemoryVerse() {
+  async function openMemoryVerse(skipHub) {
+    if (skipHub !== true) skipHub = false;   // (click handlers pass an event object)
     const activeScr = document.querySelector('.screen.active');
     const dm = document.getElementById('discipleModal');
     if (dm && dm.classList.contains('open')) mvReturn = '__profile';   // opened from the Profile (account) page
@@ -4196,9 +4199,23 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     document.getElementById('devoPlanModal').classList.add('open');
     showPageHeader('Memory Verse');
     pushUrlHash('memory-verse');
-    renderMemoryHub();
+    if (!skipHub) renderMemoryHub();
   }
   window.openMemoryVerse = openMemoryVerse;
+
+  // Home card "Memorize": straight to the verse being worked on (your own verse first, else the current pack's verse).
+  // Anything else (banner, Profile, Bible tab) still opens the Memory Verse home.
+  async function openMemoryVerseActive() {
+    await openMemoryVerse(true);
+    try {
+      await mbLoad();
+      const act = mbActive();
+      if (act) { renderMemoryBankVerse(act); return; }
+      const st = await mvLoad();
+      if (st && !st.stopped && MV_PACKS[st.plan] && new Set(st.memorized).size < mvPackSize(st.plan)) renderMemoryVerse(); else renderMemoryHub();
+    } catch (e) { renderMemoryHub(); }
+  }
+  window.openMemoryVerseActive = openMemoryVerseActive;
 
   function mvLeave() {
     if (mvReturn === '__profile') { const pb = document.getElementById('profileTabBtn'); if (pb) { pb.click(); return; } }
@@ -14056,6 +14073,7 @@ async function renderDiscipleshipApp() {
   }
   function updatePlanFloat() {
     if (bibleMode !== 'plan' || !planBottombar) return;
+    if (window.fjBsbPlanAudioSync) window.fjBsbPlanAudioSync();
     const n = planSegEls().length, cur = planCurSeg();
     document.getElementById('planFloatLabel').textContent = n ? ('Day ' + planDay + ' \u00b7 ' + (cur < 0 ? 'Overview' : (cur + 1) + ' of ' + n)) : ('Day ' + planDay);
     document.getElementById('planSegPrev').disabled = cur < 0;
@@ -14266,6 +14284,7 @@ async function renderDiscipleshipApp() {
   });
 
   function stopPlanPlayback() {
+    if (window.fjBsbPlanAudioStop) window.fjBsbPlanAudioStop();
     if (speechSupported) window.speechSynthesis.cancel();
     planPlaying = false;
     planQueue = [];
@@ -14480,11 +14499,11 @@ async function renderDiscipleshipApp() {
       if (e.target === o) { ccCloseOverlay('ccMenu'); return; }
       const b = e.target.closest('[data-m]'); if (!b) return;
       ccCloseOverlay('ccMenu');
-      if (b.dataset.m === 'open') openMemoryVerse(); else mvConfirmStop();
+      if (b.dataset.m === 'open') openMemoryVerseActive(); else mvConfirmStop();
     });
   }
   function ccOpenPlan(key) {
-    if (key === 'mv') { openMemoryVerse(); return; }
+    if (key === 'mv') { openMemoryVerseActive(); return; }
     if (key === '365') {
       goToTab('screen-bible');
       if (bibleMode === 'plan') { planDay = computePlanDay(); loadPlanDay(); }
@@ -15719,8 +15738,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var INDEX_URL = '/bsb-audio-index.json';
   var OUTRO = 6.0, SPEEDS = [1, 1.25, 1.5, 0.85];
   var idx = null, idxP = null, order = null;
-  var audio = null, active = false, curKey = '', curVerses = [], curEnd = 0, curFile = '', speedI = 0, pendingSeek = null, lastVerse = -1;
-  var btn, player, playBtn, spdBtn, credit;
+  var audio = null, active = false, curKey = '', curVerses = [], curEnd = 0, curFile = '', speedI = (function () { try { var v = parseFloat(localStorage.getItem('fj_aud_speed')); var i = SPEEDS.indexOf(v); return i >= 0 ? i : 1; } catch (e) { return 1; } })(), pendingSeek = null, lastVerse = -1;
+  var btn, player, playBtn, spdBtn, credit, pAud = null;
 
   function $(id) { return document.getElementById(id); }
   function isBSB() { return translationSelect && translationSelect.value === 'bsb'; }
@@ -15754,7 +15773,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<button type="button" id="audPlay" class="aud-main" aria-label="Listen to this chapter" data-track="Bible: Audio play"></button>' +
       '<button type="button" id="audFwd" class="aud-side" aria-label="Forward 15 seconds" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><small>15</small></button></div>');
     player = $('audPlayer'); playBtn = $('audPlay'); spdBtn = $('audSpeed');
-    setPlayIcon(false);
+    setPlayIcon(false); applySpeed();
     playBtn.addEventListener('click', function () { if (active) toggle(); else start(); });
     $('audBack').addEventListener('click', function () { seekBy(-15); });
     $('audFwd').addEventListener('click', function () { seekBy(15); });
@@ -15765,7 +15784,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   function setPlayIcon(playing) { playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; playBtn.setAttribute('aria-label', playing ? 'Pause' : (active ? 'Play' : 'Listen to this chapter')); }
   function setActiveUI(on) { ['audBack', 'audFwd', 'audChips'].forEach(function (id) { $(id).hidden = !on; }); }
-  function applySpeed() { if (audio) audio.playbackRate = SPEEDS[speedI]; spdBtn.textContent = SPEEDS[speedI] + 'x'; }
+  function applySpeed() { if (audio) audio.playbackRate = SPEEDS[speedI]; if (spdBtn) spdBtn.textContent = SPEEDS[speedI] + 'x'; var pb = $('planAudSpeed'); if (pb) pb.textContent = SPEEDS[speedI] + 'x'; if (pAud) pAud.playbackRate = SPEEDS[speedI]; try { localStorage.setItem('fj_aud_speed', String(SPEEDS[speedI])); } catch (e) {} }
+  window.fjBsbSpeed = function () { return SPEEDS[speedI]; };
 
   function ensureAudio() {
     if (audio) return audio;
@@ -15875,6 +15895,84 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { url: BASE + info.file, start: Math.max(0, ch.v[vs - 1] - 0.3), end: end };
   };
   window.fjBsbAudioStop = function () { try { if (active) stop(); } catch (e) {} };
+
+
+  /* ---- 365-day plan: listen to the whole day, chapter after chapter ---- */
+  var pl = { list: [], i: 0, on: false, el: null, playBtn: null, token: 0 };
+  function planRefs() {
+    var day = parseInt((document.getElementById('planSheetDay') || {}).textContent, 10) || 1;
+    try { return (READING_PLAN[day - 1] || []).slice(); } catch (e) { return []; }
+  }
+  function refToRange(ref) {
+    var m = /^([1-3A-Z]{3})\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/.exec(ref);
+    if (!m) return null;
+    var b = BOOKS.find(function (x) { return x[0] === m[1]; });
+    if (!b) return null;
+    return { book: b[1], chap: +m[2], vs: m[3] ? +m[3] : 1, ve: m[4] ? +m[4] : (m[3] ? +m[3] : 9999) };
+  }
+  function planIcon(on) { var b = $('planAudMain'); if (b) { b.innerHTML = on ? ICON_PAUSE : ICON_PLAY; b.setAttribute('aria-label', on ? 'Pause' : (pl.on ? 'Play' : "Listen to today's reading")); } }
+  function planUI() {
+    var on = pl.on;
+    ['planAudChips'].forEach(function (id) { var e = $(id); if (e) e.hidden = !on; });
+    var lab = $('planAudLabel'); if (lab) lab.textContent = on ? (pl.labels[pl.i] || '') + '  ·  ' + (pl.i + 1) + ' of ' + pl.list.length : '';
+  }
+  function planStop() {
+    pl.on = false; pl.token++;
+    if (pAud) { try { pAud.pause(); } catch (e) {} }
+    planIcon(false); planUI();
+  }
+  async function planPlayIndex(i) {
+    var my = ++pl.token;
+    if (i >= pl.list.length) { planStop(); return; }
+    pl.i = i; planUI();
+    var rg = refToRange(pl.list[i]), r = null;
+    if (rg) { try { r = await window.fjBsbAudioRange(rg.book, rg.chap, rg.vs, rg.ve); } catch (e) {} }
+    if (my !== pl.token || !pl.on) return;
+    if (!r) { planPlayIndex(i + 1); return; }                       // no recording for this one: move on
+    var seg = document.getElementById('planSeg' + i);
+    if (seg && seg.scrollIntoView) seg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!pAud) {
+      pAud = new Audio(); pAud.preload = 'auto';
+      pAud.addEventListener('play', function () { planIcon(true); });
+      pAud.addEventListener('pause', function () { if (pl.on) planIcon(false); });
+      pAud.addEventListener('error', function () { planStop(); });
+    }
+    pAud.ontimeupdate = function () { if (my === pl.token && pAud.currentTime >= r.end) { pAud.ontimeupdate = null; planPlayIndex(i + 1); } };
+    var go = function () { try { pAud.currentTime = r.start; } catch (e) {} pAud.playbackRate = SPEEDS[speedI]; var p = pAud.play(); if (p && p.catch) p.catch(function () { planIcon(false); }); };
+    if (pAud.src !== r.url && pAud.getAttribute('data-u') !== r.url) {
+      pAud.setAttribute('data-u', r.url); pAud.src = r.url;
+      pAud.onloadedmetadata = function () { pAud.onloadedmetadata = null; if (my === pl.token) go(); };
+      pAud.load();
+    } else go();
+  }
+  async function planStart() {
+    try { await loadIndex(); } catch (e) { return; }
+    if (active) stop();                       // stop the single-chapter player if it is going
+    pl.list = planRefs(); pl.labels = pl.list.map(function (r) { var g = refToRange(r); return g ? g.book + ' ' + g.chap + (r.indexOf(':') > 0 ? r.slice(r.indexOf(':')) : '') : r; });
+    if (!pl.list.length) return;
+    pl.on = true; planIcon(true); planPlayIndex(0);
+  }
+  window.fjBsbPlanAudioStop = function () { try { if (pl.on) planStop(); } catch (e) {} };
+  window.fjBsbPlanAudioSync = function () {
+    var bar = $('planBottombar'); if (!bar) return;
+    if (!$('planAudPlayer')) {
+      bar.insertAdjacentHTML('beforeend',
+        '<div id="planAudPlayer" class="aud-player"><div class="aud-chips" id="planAudChips" hidden><span id="planAudLabel" class="aud-label"></span><button type="button" id="planAudSpeed" aria-label="Speed">' + SPEEDS[speedI] + 'x</button><button type="button" id="planAudClose" aria-label="Stop audio">Close</button></div>' +
+        '<button type="button" id="planAudBack" class="aud-side" aria-label="Previous chapter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></svg></button>' +
+        '<button type="button" id="planAudMain" class="aud-main" aria-label="Listen to today’s reading" data-track="Plan: Listen to day"></button>' +
+        '<button type="button" id="planAudNext" class="aud-side" aria-label="Next chapter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg></button></div>');
+      planIcon(false);
+      $('planAudMain').addEventListener('click', function () { if (!pl.on) planStart(); else if (pAud && pAud.paused) { var p = pAud.play(); if (p && p.catch) p.catch(function () {}); } else if (pAud) pAud.pause(); });
+      $('planAudClose').addEventListener('click', planStop);
+      $('planAudSpeed').addEventListener('click', function () { speedI = (speedI + 1) % SPEEDS.length; applySpeed(); });
+      $('planAudBack').addEventListener('click', function () { if (pl.on) planPlayIndex(Math.max(0, pl.i - 1)); });
+      $('planAudNext').addEventListener('click', function () { if (pl.on) planPlayIndex(pl.i + 1); });
+    }
+    var show = isBSB();
+    $('planAudPlayer').hidden = !show;
+    ['planAudBack', 'planAudNext'].forEach(function (id) { $(id).hidden = !pl.on; });
+    if (!show && pl.on) planStop();
+  };
 
   function init() {
     if (typeof reader === 'undefined' || typeof translationSelect === 'undefined' || !$('browseBottombar')) return;
