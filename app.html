@@ -14070,6 +14070,7 @@ async function renderDiscipleshipApp() {
   function planGoToSeg(i) {
     const el = document.getElementById('planSeg' + i);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.fjBsbPlanAudioGoto) window.fjBsbPlanAudioGoto(i);   // keep the audio on the same passage
   }
   function updatePlanFloat() {
     if (bibleMode !== 'plan' || !planBottombar) return;
@@ -14077,7 +14078,7 @@ async function renderDiscipleshipApp() {
     const n = planSegEls().length, cur = planCurSeg();
     document.getElementById('planFloatLabel').textContent = n ? ('Day ' + planDay + ' \u00b7 ' + (cur < 0 ? 'Overview' : (cur + 1) + ' of ' + n)) : ('Day ' + planDay);
     document.getElementById('planSegPrev').disabled = cur < 0;
-    document.getElementById('planSegNext').disabled = !n || cur >= n - 1;
+    document.getElementById('planSegNext').disabled = !n;
   }
   function openPlanSheet() { document.getElementById('planSheetDay').textContent = planDay; document.getElementById('planSheetOverlay').classList.add('open'); }
   function closePlanSheet() { document.getElementById('planSheetOverlay').classList.remove('open'); }
@@ -14087,7 +14088,9 @@ async function renderDiscipleshipApp() {
   });
   document.getElementById('planSegNext').addEventListener('click', () => {
     const cur = planCurSeg(), n = planSegEls().length;
+    if (cur >= 0) planMarkSegRead(cur);              // moving on counts as read
     if (cur < n - 1) planGoToSeg(cur + 1);
+    else if (n && (planSegmentDone[planDay] || []).every(Boolean)) showDayComplete();
   });
   document.getElementById('planFloatBtn').addEventListener('click', openPlanSheet);
   document.getElementById('planSheetClose').addEventListener('click', closePlanSheet);
@@ -14154,7 +14157,7 @@ async function renderDiscipleshipApp() {
     }
   }
 
-  function updateDayCompleteUI() {
+  function updateDayCompleteUI(celebrate) {
     const segDone = planSegmentDone[planDay] || [];
     const allDone = segDone.length > 0 && segDone.every(Boolean);
     const wasComplete = planCompletedDays.includes(planDay);
@@ -14164,6 +14167,7 @@ async function renderDiscipleshipApp() {
       if (planCompletedDays.length >= 365 && !planMeta.finishedAt) { planMeta.finishedAt = ccNowISO(); ccFinishSoon('365'); }
       if (planDay === 1) awardBadgeIfSignedIn('reading_plan_day1');
       if (planCompletedDays.length === 365) awardBadgeIfSignedIn('reading_plan_complete');
+      if (celebrate === true) setTimeout(showDayComplete, 350);
     }
     if (!allDone && wasComplete) planCompletedDays.splice(planCompletedDays.indexOf(planDay), 1);
     planMarkDone.textContent = allDone ? '✓ Day Read' : 'Mark Day Read';
@@ -14183,8 +14187,26 @@ async function renderDiscipleshipApp() {
     [planDayRefs, planSheetRefs].forEach(box => { const row = box.querySelector(`.plan-checklist-row[data-index="${index}"]`); if (row) row.classList.toggle('done', segDone[index]); });
     const btn = reader.querySelector(`.plan-segment-check[data-index="${index}"]`);
     if (btn) btn.classList.toggle('done', segDone[index]);
-    updateDayCompleteUI();
+    updateDayCompleteUI(true);
     savePlanProgress();
+  }
+
+  // Mark one passage read (never un-marks). Used when someone advances past it or the audio finishes it.
+  function planMarkSegRead(i) {
+    const sd = planSegmentDone[planDay];
+    if (sd && i >= 0 && i < sd.length && !sd[i]) toggleSegment(i);
+  }
+  window.fjPlanMarkSeg = planMarkSegRead;
+
+  // "You finished today's reading" window; Continue moves on to the next day.
+  function showDayComplete() {
+    if (bibleMode !== 'plan' || typeof ccAsk !== 'function') return;
+    const d = planDay, last = d >= 365;
+    if (window.fjBsbPlanAudioStop) window.fjBsbPlanAudioStop();
+    ccAsk({ planTitle: '365-Day Reading Plan', title: last ? 'You finished the whole Bible!' : 'Day ' + d + ' complete \u2713',
+      body: last ? 'All 365 days read. What a journey.' : 'You finished today\u2019s reading. Ready for Day ' + (d + 1) + '?',
+      yes: last ? '' : 'Continue to Day ' + (d + 1), no: last ? 'Close' : 'Stay on Day ' + d,
+      onYes: () => { if (planDay === d) document.getElementById('planNextDay').click(); } });
   }
 
   async function loadPlanDay() {
@@ -14279,7 +14301,7 @@ async function renderDiscipleshipApp() {
     for (let i = 0; i < segDone.length; i++) segDone[i] = newState;
     [...planDayRefs.querySelectorAll('.plan-checklist-row'), ...planSheetRefs.querySelectorAll('.plan-checklist-row')].forEach(row => row.classList.toggle('done', newState));
     [...reader.querySelectorAll('.plan-segment-check')].forEach(btn => btn.classList.toggle('done', newState));
-    updateDayCompleteUI();
+    updateDayCompleteUI(true);
     savePlanProgress();
   });
 
@@ -15923,6 +15945,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   async function planPlayIndex(i) {
     var my = ++pl.token;
+    if (pl.on && i > pl.i && window.fjPlanMarkSeg) window.fjPlanMarkSeg(pl.i);   // finished or skipped past it: counts as read
     if (i >= pl.list.length) { planStop(); return; }
     pl.i = i; planUI();
     var rg = refToRange(pl.list[i]), r = null;
@@ -15952,6 +15975,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!pl.list.length) return;
     pl.on = true; planIcon(true); planPlayIndex(0);
   }
+  window.fjBsbPlanAudioGoto = function (i) { if (pl.on && i >= 0 && i < pl.list.length && i !== pl.i) planPlayIndex(i); };
   window.fjBsbPlanAudioStop = function () { try { if (pl.on) planStop(); } catch (e) {} };
   window.fjBsbPlanAudioSync = function () {
     var bar = $('planBottombar'); if (!bar) return;
