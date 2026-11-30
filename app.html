@@ -100,6 +100,58 @@
 
 
   /* ---------- Christmas lights on the header (Nov 25 - Dec 26, auto) ---------- */
+
+/* ===== Read Together (friends reading a plan as a group) ===== */
+.rt-slot { margin: 12px 0 0; }
+.rt-slot:empty { display: none; }
+.rt-card { background: #fff; color: #0a0a0a; border: 1px solid rgba(10,10,10,0.1); border-radius: 18px; padding: 14px 14px 12px; margin: 0 0 10px; font-family: var(--font-body, system-ui, sans-serif); }
+.rt-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.rt-h b { font-size: 15px; }
+.rt-h span { font-size: 12.5px; color: rgba(10,10,10,0.55); }
+.rt-faces { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; }
+.rt-face { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 52px; }
+.rt-face em { font-style: normal; font-size: 11.5px; color: rgba(10,10,10,0.65); max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-av { position: relative; width: 42px; height: 42px; border-radius: 50%; background: #2c2c2e; color: #e9d6a6; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex: none; }
+.rt-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.rt-av.pending { opacity: 0.45; }
+.rt-ck { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: #1f9d55; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+.rt-ck svg { width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 3.4; }
+.rt-sub { font-size: 13.5px; color: rgba(10,10,10,0.7); margin: 0 0 10px; }
+.rt-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.rt-btn { border: 1.5px solid rgba(10,10,10,0.22); background: #fff; color: #0a0a0a; border-radius: 999px; min-height: 40px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.rt-btn.dark { background: #0a0a0a; border-color: #0a0a0a; color: #fff; }
+.rt-btn:disabled { opacity: 0.4; }
+.rt-cta { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 1.5px dashed rgba(200,155,60,0.9); background: rgba(200,155,60,0.08); color: #8a6414; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.rt-sheet { position: fixed; inset: 0; z-index: 2000; display: none; background: rgba(0,0,0,0.55); align-items: flex-end; justify-content: center; }
+.rt-sheet.open { display: flex; }
+.rt-panel { background: var(--paper, #f6f3ec); color: #0a0a0a; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px)); font-family: var(--font-body, system-ui, sans-serif); }
+.rt-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 0 4px; }
+.rt-title { font-family: var(--font-serif, Georgia, serif); font-size: 24px; font-weight: 700; line-height: 1.15; }
+.rt-x { border: 0; background: rgba(10,10,10,0.08); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; color: #0a0a0a; flex: none; }
+.rt-lead { font-size: 14px; color: rgba(10,10,10,0.65); margin: 0 0 14px; line-height: 1.45; }
+.rt-list { background: #fff; border-radius: 16px; margin: 0 0 14px; overflow: hidden; }
+.rt-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid rgba(10,10,10,0.07); }
+.rt-row:first-child { border-top: 0; }
+.rt-row label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+.rt-row .nm { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-row .st { font-size: 12.5px; color: rgba(10,10,10,0.5); }
+.rt-row input[type=checkbox] { width: 22px; height: 22px; accent-color: #0a0a0a; flex: none; }
+.rt-field { display: block; margin: 0 0 14px; font-size: 13.5px; font-weight: 700; }
+.rt-field input { display: block; width: 100%; margin-top: 6px; min-height: 46px; border: 1.5px solid rgba(10,10,10,0.22); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 16px; background: #fff; color: #0a0a0a; }
+.rt-dots { display: flex; gap: 5px; }
+.rt-dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(10,10,10,0.14); }
+.rt-dot.on { background: #1f9d55; }
+.rt-dot.today { outline: 2px solid rgba(10,10,10,0.35); outline-offset: 1px; }
+.rt-msg { background: #111; color: #e9d6a6; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 600; margin: 0 0 14px; }
+.rt-err { color: #b3261e; font-size: 13.5px; margin: 0 0 10px; }
+.rt-fr-sec { margin: 0 22px 14px; }
+.rt-fr-h { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+.rt-fr-card { background: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 10px; }
+.rt-fr-card.tap { cursor: pointer; }
+.rt-fr-card .rt-btns { margin-top: 10px; }
+.rt-fr-line { font-size: 14px; line-height: 1.4; }
+.rt-fr-line small { display: block; color: rgba(10,10,10,0.55); font-size: 12.5px; margin-top: 2px; }
+
   header { position: relative; }
   #xmasLights { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
   #xmasLights svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -3139,6 +3191,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
           </button>
         </div>
         <div class="plan-sync-row" id="planSubRow" style="margin-top:6px;"></div>
+        <div class="rt-slot" id="planRTSlot"></div>
         <div class="plan-day-refs" id="planDayRefs"></div>
         <!-- Hidden for now, not removed -- Play Day (text-to-speech) is
              paused until a better audio voice is available, and Mark Day
@@ -3886,9 +3939,11 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       </div>
       <div class="plan-sync-row" id="devoSubRow" style="margin-top:18px;"></div>
       <div class="fr-planshare" id="devoFriendShare" hidden></div>
+      <div class="rt-slot" id="devoRTSlot" style="margin:12px 22px 0"></div>
     `;
     window.__ccDevoKey = planKey;
     ccRenderDevoSubRow(planKey, progress);
+    if (window.fjRT) window.fjRT.slot(document.getElementById('devoRTSlot'), { planKey, title: (DEVOTIONAL_PLANS_MANIFEST[planKey] || {}).title || planKey, total: 52, getDone: () => progress.devotional.filter(d => progress.verse.includes(d)), goDay: n => renderDevoPlanDay(planKey, n) });
     if (window.fjFriendsPlanShareRow) { const fs = document.getElementById('devoFriendShare'); window.fjFriendsPlanShareRow(planKey, fs).then(() => { if (fs && fs.innerHTML) fs.hidden = false; }); }
 
     document.getElementById('devoPlanBackLink').addEventListener('click', renderDevoPlanGrid);
@@ -3914,6 +3969,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     await saveDevoPlanProgress(planKey);
     renderDevoPlanDay(planKey, day);
     if (r.justFinished) ccFinishSoon(planKey);
+    if (window.fjRT) window.fjRT.setDay(planKey, day, progress.devotional.includes(day) && progress.verse.includes(day));
     if (idx === -1 && window.fjFriendPost) {
       const t = (DEVOTIONAL_PLANS_MANIFEST[planKey] || {}).title || planKey;
       if (progress.devotional.length + progress.verse.length === 1) window.fjFriendPost('plan_started', { title: t }, planKey);
@@ -14179,8 +14235,9 @@ async function renderDiscipleshipApp() {
       if (planDay === 1) awardBadgeIfSignedIn('reading_plan_day1');
       if (planCompletedDays.length === 365) awardBadgeIfSignedIn('reading_plan_complete');
       if (celebrate === true) setTimeout(showDayComplete, 350);
+      if (window.fjRT) window.fjRT.setDay('365', planDay, true);
     }
-    if (!allDone && wasComplete) planCompletedDays.splice(planCompletedDays.indexOf(planDay), 1);
+    if (!allDone && wasComplete) { planCompletedDays.splice(planCompletedDays.indexOf(planDay), 1); if (window.fjRT) window.fjRT.setDay('365', planDay, false); }
     planMarkDone.textContent = allDone ? '✓ Day Read' : 'Mark Day Read';
     planMarkDone.classList.toggle('done', allDone);
     // Both of these depend on planCompletedDays, which may have just
@@ -14231,6 +14288,7 @@ async function renderDiscipleshipApp() {
     const segDone = planSegmentDone[planDay];
     renderDayChecklist(refs, segDone);
     updateDayCompleteUI();
+    if (window.fjRT) window.fjRT.slot(document.getElementById('planRTSlot'), { planKey: '365', title: '365-Day Bible Reading Plan', total: 365, getDone: () => planCompletedDays.slice(), goDay: n => { planDay = n; savePlanProgress(); loadPlanDay(); window.scrollTo(0, 0); } });
 
     vsClear();
     reader.innerHTML = `<div class="bible-loading">Loading Day ${planDay}…</div>`;
@@ -14535,6 +14593,15 @@ async function renderDiscipleshipApp() {
       if (b.dataset.m === 'open') openMemoryVerseActive(); else mvConfirmStop();
     });
   }
+  window.fjRTOpenDay = function (key, day) {
+    if (key === '365') {
+      goToTab('screen-bible');
+      const go = () => { planDay = Math.max(1, Math.min(365, day)); loadPlanDay(); };
+      if (bibleMode === 'plan') go(); else { document.getElementById('modePlanBtn').click(); setTimeout(go, 450); }
+    } else {
+      openDevoPlan(key).then(() => renderDevoPlanDay(key, day));
+    }
+  };
   function ccOpenPlan(key) {
     if (key === 'mv') { openMemoryVerseActive(); return; }
     if (key === '365') {
@@ -15374,8 +15441,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ---- home: pills, requests, feed ----
   async function homeView(s) {
     wrap('<div class="fr-loading">Loading…</div>', 'home');
-    var res = await Promise.all([rpc('list_friends'), rpc('list_friend_requests'), rpc('get_friend_feed', { p_limit: 40 })]);
-    var friends = res[0] || [], reqs = res[1] || [], feed = res[2] || [];
+    var res = await Promise.all([rpc('list_friends'), rpc('list_friend_requests'), rpc('get_friend_feed', { p_limit: 40 }), rtLoad()]);
+    var friends = res[0] || [], reqs = res[1] || [], feed = res[2] || [], rgs = res[3] || [];
     var incoming = reqs.filter(function (r) { return r.direction === 'incoming'; });
     var html = '<div class="fr-hero"><div class="fr-title">Friends</div></div>' + noticeHtml() +
       '<div class="fr-pills"><button type="button" class="fr-pill" id="frList">' + IC.people + '<span>Friends' + (friends.length ? ' · ' + friends.length : '') + '</span></button>' +
@@ -15383,6 +15450,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (incoming.length) {
       html += '<div class="fr-card"><div class="fr-card-h">Friend requests</div>' + incoming.map(reqRow).join('') + '</div>';
     }
+    html += rtHomeHtml(rgs);
     if (!friends.length && !incoming.length) {
       html += '<div class="fr-empty"><div class="fr-empty-ic">' + IC.people + '</div><p><b>Walk with friends.</b><br>Add a friend to see their highlighted verses, memory verses, badges and the reading plans they choose to share.</p><button type="button" class="fr-btn fr-btn-dark" id="frAdd2">Add Friends</button></div>';
     } else if (!feed.length) {
@@ -15396,7 +15464,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('frAdd').addEventListener('click', function () { tab = 'find'; go('add'); });
     var a2 = $('frAdd2'); if (a2) a2.addEventListener('click', function () { tab = 'find'; go('add'); });
     $('frSettings').addEventListener('click', function () { go('settings'); });
-    wireReqButtons();
+    wireReqButtons(); rtWireHome(bodyEl);
     bodyEl.querySelectorAll('[data-friend]').forEach(function (el) {
       el.addEventListener('click', function () { go('friend', { id: el.dataset.friend, name: el.dataset.name, photo: el.dataset.photo }); });
     });
@@ -15433,13 +15501,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try {
       var res = await Promise.all([rpc('list_friend_requests'), rpc('get_friend_feed', { p_limit: 12 })]);
       var inc = (res[0] || []).filter(function (r) { return r.direction === 'incoming'; });
+      var inv = ((await rtLoad()) || []).filter(function (g) { return g.my_status === 'invited'; });
       var FEED_WINDOW_MS = 48 * 3600 * 1000; // friend activity older than this drops off the Home card
       var feed = (res[1] || []).filter(function (a) { return feedSummary(a) && (Date.now() - new Date(a.created_at).getTime()) <= FEED_WINDOW_MS; }).slice(0, 3);
-      root.setAttribute('data-fr-req', String(inc.length));
+      root.setAttribute('data-fr-req', String(inc.length + inv.length));
       if (!card) return;
-      if (!inc.length && !feed.length) { card.innerHTML = ''; return; }
+      if (!inc.length && !feed.length && !inv.length) { card.innerHTML = ''; return; }
       var html = '<button type="button" class="fr-home" data-open-friends data-track="Home: Friends card"><div class="fr-home-h">From your friends<span>See all</span></div>';
       if (inc.length) html += '<div class="fr-home-req"><i></i>' + esc(inc[0].full_name) + (inc.length > 1 ? ' and ' + (inc.length - 1) + ' more want' : ' wants') + ' to be friends</div>';
+      if (inv.length) html += '<div class="fr-home-req"><i></i>' + esc(inv[0].invited_by_name || 'A friend') + ' invited you to read ' + esc(inv[0].title) + ' together</div>';
       html += feed.map(function (a) {
         var sm = feedSummary(a);
         return '<div class="fr-home-row">' + avatar(a.photo_url, a.full_name) + '<div class="fr-home-t"><b>' + esc(a.full_name) + '</b> ' + esc(sm[0]) + ' ' + esc(sm[1]) + '</div><div class="fr-home-ago">' + ago(a.created_at) + '</div></div>';
@@ -15745,7 +15815,232 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     await addByCode(code);
   }
 
+
+  // ====================== Read Together ======================
+  var rt = { groups: null, me: null, slots: [], recon: {} };
+  var RT_CK = '<i class="rt-ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></i>';
+  function rtToday() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function rtParse(iso) { var p = String(iso).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function rtIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function rtDayOf(g) { return Math.round((rtToday() - rtParse(g.start_date)) / 864e5) + 1; }
+  function rtFmt(iso) { return rtParse(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  function rtFirst(n) { return String(n || 'Friend').trim().split(/\s+/)[0]; }
+  function rtAv(m, done, cls) {
+    var ch = esc(String(m.name || '?').trim().charAt(0).toUpperCase() || '?');
+    return '<span class="rt-av ' + (cls || '') + '">' + (m.photo ? '<img src="' + esc(m.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<b>' + ch + '</b>' + (done ? RT_CK : '') + '</span>';
+  }
+  async function rtLoad() {
+    try {
+      var s = await session(); if (!s) { rt.groups = []; return rt.groups; }
+      rt.me = s.user.id;
+      rt.groups = (await rpc('my_reading_groups')) || [];
+    } catch (e) { rt.groups = null; }   // SQL not run yet or offline: the feature stays hidden
+    return rt.groups;
+  }
+  function rtDoneOn(g, uid, day) { return ((g.progress || {})[uid] || []).indexOf(day) !== -1; }
+  function rtShownDay(g) { var d = rtDayOf(g); return Math.max(1, Math.min(d, g.total_days)); }
+  function rtStatusText(g) {
+    var d = rtDayOf(g);
+    if (d < 1) return 'Starts ' + rtFmt(g.start_date);
+    if (d > g.total_days) return 'Finished';
+    return 'Day ' + d + ' of ' + g.total_days;
+  }
+  function rtTodayLine(g) {
+    var d = rtDayOf(g); if (d < 1) return 'Everyone starts Day 1 on ' + rtFmt(g.start_date) + '.';
+    var day = rtShownDay(g), joined = (g.members || []).filter(function (m) { return m.status === 'joined'; });
+    var n = joined.filter(function (m) { return rtDoneOn(g, m.user_id, day); }).length;
+    return n + ' of ' + joined.length + ' finished Day ' + day;
+  }
+  function rtFaces(g) {
+    var day = rtShownDay(g), started = rtDayOf(g) >= 1;
+    return '<div class="rt-faces">' + (g.members || []).map(function (m) {
+      var joined = m.status === 'joined';
+      return '<div class="rt-face">' + rtAv(m, joined && started && rtDoneOn(g, m.user_id, day), joined ? '' : 'pending') + '<em>' + esc(m.user_id === rt.me ? 'You' : rtFirst(m.name)) + '</em></div>';
+    }).join('') + '</div>';
+  }
+  function rtOpenDay(planKey, day) { rtSheetClose(); if (window.fjRTOpenDay) window.fjRTOpenDay(planKey, day); }
+
+  // ---- the little card on each plan page ----
+  async function rtSlot(el, o) {
+    if (!el) return;
+    if (!rt.slots.some(function (x) { return x.el === el; })) rt.slots.push({ el: el, o: o }); else rt.slots.forEach(function (x) { if (x.el === el) x.o = o; });
+    var gs = await rtLoad();
+    if (gs === null || rt.me == null) { el.innerHTML = ''; return; }
+    var mine = gs.filter(function (g) { return g.plan_key === o.planKey && g.my_status === 'joined'; });
+    // catch up: days I finished before joining (or while offline) get recorded
+    try {
+      var done = (o.getDone ? o.getDone() : []) || [], todo = [];
+      mine.forEach(function (g) { done.forEach(function (d) { if (d <= g.total_days && !rtDoneOn(g, rt.me, d) && todo.indexOf(d) === -1) todo.push(d); }); });
+      var key = o.planKey + ':' + todo.length + ':' + done.length;
+      if (todo.length && !rt.recon[key]) {
+        rt.recon[key] = 1;
+        for (var i = 0; i < Math.min(todo.length, 120); i++) await rpc('set_reading_day', { p_plan_key: o.planKey, p_day: todo[i], p_done: true });
+        gs = await rtLoad(); mine = (gs || []).filter(function (g) { return g.plan_key === o.planKey && g.my_status === 'joined'; });
+      }
+    } catch (e) {}
+    var html = mine.map(function (g) {
+      var d = rtDayOf(g), day = rtShownDay(g), canOpen = d >= 1 && d <= g.total_days;
+      return '<div class="rt-card"><div class="rt-h"><b>Reading together</b><span>' + esc(rtStatusText(g)) + '</span></div>' + rtFaces(g) +
+        '<div class="rt-sub">' + esc(rtTodayLine(g)) + '</div><div class="rt-btns">' +
+        (canOpen ? '<button type="button" class="rt-btn dark" data-rt-open="' + esc(g.plan_key) + '" data-day="' + day + '">Open Day ' + day + '</button>' : '') +
+        '<button type="button" class="rt-btn" data-rt-detail="' + esc(g.id) + '">Details</button></div></div>';
+    }).join('');
+    html += '<button type="button" class="rt-cta" data-rt-new>' + IC.people + '<span>' + (mine.length ? 'Start another group' : 'Read this plan with friends') + '</span></button>';
+    el.innerHTML = html;
+    el.querySelectorAll('[data-rt-open]').forEach(function (b) { b.addEventListener('click', function () { if (o.goDay) o.goDay(+b.dataset.day); else rtOpenDay(b.dataset.rtOpen, +b.dataset.day); }); });
+    el.querySelectorAll('[data-rt-detail]').forEach(function (b) { b.addEventListener('click', function () { rtDetail(b.dataset.rtDetail); }); });
+    var nb = el.querySelector('[data-rt-new]'); if (nb) nb.addEventListener('click', function () { rtInvite({ planKey: o.planKey, title: o.title, total: o.total }); });
+  }
+  async function rtSetDay(planKey, day, done) {
+    try {
+      var s = await session(); if (!s) return;
+      await rpc('set_reading_day', { p_plan_key: planKey, p_day: day, p_done: !!done });
+      rt.slots = rt.slots.filter(function (x) { return document.body.contains(x.el); });
+      rt.slots.forEach(function (x) { if (x.o.planKey === planKey) rtSlot(x.el, x.o); });
+    } catch (e) { /* not set up yet or offline */ }
+  }
+
+  // ---- bottom sheet ----
+  function rtSheetEl() {
+    var el = $('rtSheet');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'rtSheet'; el.className = 'rt-sheet';
+      el.innerHTML = '<div class="rt-panel" id="rtPanel"></div>';
+      el.addEventListener('click', function (e) { if (e.target === el) rtSheetClose(); });
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function rtSheetOpen(html) { var el = rtSheetEl(); $('rtPanel').innerHTML = html; el.classList.add('open'); $('rtPanel').scrollTop = 0; var x = $('rtPanel').querySelector('.rt-x'); if (x) x.addEventListener('click', rtSheetClose); }
+  function rtSheetClose() { var el = $('rtSheet'); if (el) el.classList.remove('open'); }
+  function rtHead(title) { return '<div class="rt-top"><div class="rt-title">' + esc(title) + '</div><button type="button" class="rt-x" aria-label="Close">×</button></div>'; }
+  async function rtRefreshAll() {
+    refreshHome();
+    rt.slots = rt.slots.filter(function (x) { return document.body.contains(x.el); });
+    rt.slots.forEach(function (x) { rtSlot(x.el, x.o); });
+    if (modal && modal.classList.contains('open') && view === 'home') render();
+  }
+  async function rtNotify(groupId) {
+    try {
+      var r = await sb().auth.getSession(); var tok = r && r.data && r.data.session && r.data.session.access_token; if (!tok) return;
+      fetch('/.netlify/functions/notify-reading-invite', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ group: groupId }) }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // ---- invite friends (new group, or add to an existing one) ----
+  async function rtInvite(o) {
+    var s = await session();
+    if (!s) { if (window.fjFriendsOpen) window.fjFriendsOpen(); return; }
+    rtSheetOpen(rtHead('Read together') + '<p class="rt-lead">Loading your friends…</p>');
+    var friends = [], existing = [], grp = null;
+    try {
+      friends = (await rpc('list_friends')) || [];
+      if (o.groupId) {
+        await rtLoad(); grp = (rt.groups || []).filter(function (g) { return g.id === o.groupId; })[0];
+        existing = grp ? (grp.members || []).map(function (m) { return m.user_id; }) : [];
+        o.planKey = grp ? grp.plan_key : o.planKey; o.title = grp ? grp.title : o.title;
+      }
+    } catch (e) { rtSheetOpen(rtHead('Read together') + '<p class="rt-err">' + esc(errText(e)) + '</p>'); return; }
+    friends = friends.filter(function (f) { return existing.indexOf(f.user_id) === -1; });
+    if (!friends.length) {
+      rtSheetOpen(rtHead('Read together') + '<p class="rt-lead">' + (existing.length ? 'All of your friends are already in this group.' : 'Add a friend first, then you can invite them to read together.') + '</p>' +
+        (existing.length ? '' : '<div class="rt-btns"><button type="button" class="rt-btn dark" id="rtGoFriends">Add friends</button></div>'));
+      var gf = $('rtGoFriends'); if (gf) gf.addEventListener('click', function () { rtSheetClose(); if (window.fjFriendsOpen) window.fjFriendsOpen(); });
+      return;
+    }
+    var today = rtIso(rtToday()), max = rtIso(new Date(rtToday().getTime() + 365 * 864e5));
+    rtSheetOpen(rtHead(o.groupId ? 'Invite friends' : 'Read together') +
+      '<p class="rt-lead">' + (o.groupId ? 'Choose friends to add to this group.' : 'Invite friends to read <b>' + esc(o.title) + '</b> with you. They\'ll see when you\'ve finished each day, and you\'ll see when they have.') + '</p>' +
+      '<div class="rt-list">' + friends.map(function (f) {
+        return '<div class="rt-row"><label>' + rtAv({ name: f.full_name, photo: f.photo_url }, false) + '<span class="nm">' + esc(f.full_name) + '</span><input type="checkbox" value="' + esc(f.user_id) + '"></label></div>';
+      }).join('') + '</div>' +
+      (o.groupId ? '' : '<label class="rt-field">Start date<input type="date" id="rtStart" value="' + today + '" min="' + today + '" max="' + max + '"></label><p class="rt-lead" style="margin-top:-6px">Everyone begins Day 1 on this date and reads the same day together.</p>') +
+      '<div id="rtErr"></div><div class="rt-btns"><button type="button" class="rt-btn dark" id="rtSend" disabled>Send invites</button></div>');
+    var boxes = $('rtPanel').querySelectorAll('input[type=checkbox]'), send = $('rtSend');
+    function sync() { var n = 0; boxes.forEach(function (b) { if (b.checked) n++; }); send.disabled = !n; send.textContent = n ? 'Send invite' + (n > 1 ? 's (' + n + ')' : '') : 'Send invites'; }
+    boxes.forEach(function (b) { b.addEventListener('change', sync); });
+    send.addEventListener('click', async function () {
+      var ids = []; boxes.forEach(function (b) { if (b.checked) ids.push(b.value); });
+      if (!ids.length) return; send.disabled = true; send.textContent = 'Sending…';
+      try {
+        var gid = o.groupId;
+        if (gid) await rpc('invite_to_reading_group', { p_group: gid, p_friends: ids });
+        else {
+          var sd = ($('rtStart') && $('rtStart').value) || today;
+          gid = await rpc('create_reading_group', { p_plan_key: o.planKey, p_title: o.title, p_total_days: o.total, p_start: sd, p_friends: ids });
+        }
+        rtNotify(gid);
+        rtSheetOpen(rtHead('Invites sent') + '<p class="rt-lead">Your friends will see the invitation in Friends. Once they join, you\'ll both see who finishes each day.</p><div class="rt-btns"><button type="button" class="rt-btn dark" id="rtDone">Done</button></div>');
+        $('rtDone').addEventListener('click', rtSheetClose);
+        rtRefreshAll();
+      } catch (e) { $('rtErr').innerHTML = '<p class="rt-err">' + esc(errText(e)) + '</p>'; send.disabled = false; sync(); }
+    });
+  }
+
+  // ---- group details ----
+  async function rtDetail(id) {
+    await rtLoad();
+    var g = (rt.groups || []).filter(function (x) { return x.id === id; })[0];
+    if (!g) { rtSheetClose(); return; }
+    var d = rtDayOf(g), day = rtShownDay(g), started = d >= 1, last7 = [];
+    for (var i = 6; i >= 0; i--) { var dd = day - i; if (dd >= 1) last7.push(dd); }
+    var joined = (g.members || []).filter(function (m) { return m.status === 'joined'; });
+    var rows = (g.members || []).map(function (m) {
+      var isJoined = m.status === 'joined', total = ((g.progress || {})[m.user_id] || []).length;
+      return '<div class="rt-row">' + rtAv(m, false, isJoined ? '' : 'pending') + '<div style="flex:1;min-width:0"><div class="nm">' + esc(m.user_id === rt.me ? 'You' : m.name) + '</div>' +
+        (isJoined ? '<div class="st">' + total + ' day' + (total === 1 ? '' : 's') + ' finished</div>' : '<div class="st">Invited</div>') + '</div>' +
+        (isJoined && started ? '<div class="rt-dots">' + last7.map(function (dd) { return '<span class="rt-dot' + (rtDoneOn(g, m.user_id, dd) ? ' on' : '') + (dd === day ? ' today' : '') + '"></span>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('');
+    rtSheetOpen(rtHead(g.title) +
+      '<p class="rt-lead">' + esc(rtStatusText(g)) + ' · started ' + esc(rtFmt(g.start_date)) + ' · ' + joined.length + ' reading' + (started ? '<br>' + esc(rtTodayLine(g)) : '') + '</p>' +
+      (started ? '<p class="rt-lead" style="margin:-6px 0 8px">Dots show the last ' + last7.length + ' day' + (last7.length === 1 ? '' : 's') + '; the circled one is today.</p>' : '') +
+      '<div class="rt-list">' + rows + '</div><div class="rt-btns">' +
+      (started && d <= g.total_days ? '<button type="button" class="rt-btn dark" id="rtOpenDay">Open Day ' + day + '</button>' : '') +
+      '<button type="button" class="rt-btn" id="rtInviteMore">Invite friends</button>' +
+      '<button type="button" class="rt-btn" id="rtLeave">Leave group</button></div>');
+    var od = $('rtOpenDay'); if (od) od.addEventListener('click', function () { rtOpenDay(g.plan_key, day); });
+    $('rtInviteMore').addEventListener('click', function () { rtInvite({ groupId: g.id }); });
+    $('rtLeave').addEventListener('click', function () {
+      var b = $('rtLeave');
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to leave'; return; }
+      b.disabled = true;
+      rpc('leave_reading_group', { p_group: g.id }).then(function () { rtSheetClose(); rtRefreshAll(); }).catch(function (e) { b.disabled = false; b.textContent = errText(e); });
+    });
+  }
+
+  // ---- invitations + groups on the Friends screen ----
+  function rtHomeHtml(gs) {
+    if (!gs || !gs.length) return '';
+    var inv = gs.filter(function (g) { return g.my_status === 'invited'; }), act = gs.filter(function (g) { return g.my_status === 'joined'; });
+    var h = '';
+    if (inv.length) {
+      h += '<div class="rt-fr-sec"><div class="rt-fr-h">Reading invitations</div>' + inv.map(function (g) {
+        var who = (g.members || []).filter(function (m) { return m.status === 'joined'; });
+        return '<div class="rt-fr-card"><div class="rt-fr-line"><b>' + esc(g.invited_by_name || 'A friend') + '</b> invited you to read <b>' + esc(g.title) + '</b> together' +
+          '<small>Starts ' + esc(rtFmt(g.start_date)) + (who.length > 1 ? ' · ' + who.length + ' reading so far' : '') + '</small></div>' +
+          '<div class="rt-btns"><button type="button" class="rt-btn dark" data-rt-join="' + esc(g.id) + '">Join</button><button type="button" class="rt-btn" data-rt-decline="' + esc(g.id) + '">Decline</button></div></div>';
+      }).join('') + '</div>';
+    }
+    if (act.length) {
+      h += '<div class="rt-fr-sec"><div class="rt-fr-h">Reading together</div>' + act.map(function (g) {
+        return '<div class="rt-fr-card tap" data-rt-detail="' + esc(g.id) + '"><div class="rt-fr-line"><b>' + esc(g.title) + '</b><small>' + esc(rtStatusText(g)) + ' · ' + esc(rtTodayLine(g)) + '</small></div>' + rtFaces(g) + '</div>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function rtWireHome(root) {
+    root.querySelectorAll('[data-rt-detail]').forEach(function (el) { el.addEventListener('click', function () { rtDetail(el.dataset.rtDetail); }); });
+    root.querySelectorAll('[data-rt-join],[data-rt-decline]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var yes = !!b.dataset.rtJoin; b.disabled = true;
+        try { await rpc('respond_reading_group', { p_group: b.dataset.rtJoin || b.dataset.rtDecline, p_accept: yes }); notice = yes ? 'You joined. Open the plan to start reading together.' : 'Invitation declined.'; rtRefreshAll(); }
+        catch (e) { b.disabled = false; alert(errText(e)); }
+      });
+    });
+  }
+
   window.fjFriendsOpen = open;
+  window.fjRT = { slot: rtSlot, setDay: rtSetDay, invite: rtInvite, detail: rtDetail };
   window.fjFriendsStop = stopCam;
   window.fjFriendsRefresh = refreshHome;
   window.fjFriendPost = post;
