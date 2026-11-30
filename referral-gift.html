@@ -195,15 +195,9 @@ footer a{color:var(--ember)}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.pastorEmail || '')){ showErr("Please add a valid email for the pastor."); return; }
     if(d.referrerEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.referrerEmail)){ showErr("Your email doesn't look right. You can also leave it blank."); return; }
     btn.disabled = true; btn.textContent = 'Sending…';
-    // The email to info@ (as before) and the save to the database. Either one working counts as sent.
-    var mail = fetch('/.netlify/functions/submit-pastor-referral', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(d)
-    }).then(function(res){ return res.ok; }).catch(function(){ return false; });
-    var saved = saveReferral(d, 'form: thank-you page');
-    Promise.all([mail, saved]).then(function(r){
-      if(!(r[0] || r[1])) throw new Error('not sent');
+    // Saved to the Pastor Referrals database; the admin dashboard bell tells Samuel. No email is sent.
+    saveReferral(d, 'form: thank-you page').then(function(ok){
+      if(!ok) throw new Error('not sent');
       document.getElementById('referWrap').innerHTML =
         '<div class="thanks"><h3>Thank you.</h3><p>We got it. Samuel will reach out to ' +
         d.pastorName.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }) +

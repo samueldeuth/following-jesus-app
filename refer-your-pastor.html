@@ -162,12 +162,9 @@ footer a{color:var(--ember)}
     if(!d.referrerName){showErr("Please add your name.");return;}
     if(!EMAIL.test(d.referrerEmail||'')){showErr("Please add a valid email for you.");return;}
     btn.disabled=true;btn.textContent='Sending…';
-    // Two things happen: the email to info@ (as before) and the save to the database. Either one working counts as sent.
-    var mail=fetch('/.netlify/functions/submit-pastor-referral',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
-      .then(function(res){return res.ok;}).catch(function(){return false;});
-    var saved=saveReferral(d,'form: refer-your-pastor page');
-    Promise.all([mail,saved]).then(function(r){
-      if(r[0]||r[1]){window.location.href='/referral-gift.html';return;}
+    // The referral is saved to the Pastor Referrals database; the admin dashboard bell tells Samuel. No email is sent.
+    saveReferral(d,'form: refer-your-pastor page').then(function(ok){
+      if(ok){window.location.href='/referral-gift.html';return;}
       btn.disabled=false;btn.textContent='Send and get my free books';showErr("Something went wrong and it didn't send. Please try again, or email info@followingjesusbook.com.");
     });
   });

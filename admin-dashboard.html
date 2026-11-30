@@ -2340,6 +2340,23 @@ async function fillAppStatsAlert(installRows, showHidden){
       alerts.push({ key, sig: 'stale:' + newest, html: `<strong>${st.label} install numbers haven't updated since ${new Date(newest + 'T00:00:00').toLocaleDateString()}.</strong> Check the Netlify function log for scheduled-fetch-${st.source}-downloads.` });
     }
   });
+  // Pastor referrals: new ones waiting for review, and follow-ups that are due. Quiet, not urgent.
+  try {
+    const { data: prData } = await supabaseClient.rpc('list_pastor_referrals', { p_status: null, p_limit: 500, p_offset: 0 });
+    const prList = Array.isArray(prData) ? prData : [];
+    const goBtn = '<button type="button" data-go-pr style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;">Open Pastor Referrals</button>';
+    const fresh = prList.filter(r => r.status === 'new');
+    if(fresh.length){
+      alerts.push({ key: 'pastor_referrals_new', sig: 'new:' + fresh.map(r => r.id).sort().join(','),
+        html: `<strong>${fresh.length} new pastor referral${fresh.length === 1 ? '' : 's'}</strong> to review: ${fresh.slice(0, 3).map(r => escapeHtmlReport(r.pastor_name || 'Pastor')).join(', ')}${fresh.length > 3 ? '…' : ''}. ${goBtn}` });
+    }
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const due = prList.filter(r => r.status === 'contacted' && r.followup_due && String(r.followup_due).slice(0, 10) <= todayStr);
+    if(due.length){
+      alerts.push({ key: 'pastor_referrals_due', sig: 'due:' + due.map(r => r.id).sort().join(','),
+        html: `<strong>${due.length} pastor follow-up${due.length === 1 ? ' is' : 's are'} due:</strong> ${due.slice(0, 3).map(r => escapeHtmlReport(r.pastor_name || 'Pastor')).join(', ')}${due.length > 3 ? '…' : ''}. ${goBtn}` });
+    }
+  } catch(e){ /* not a super admin, or the referrals table is not set up yet */ }
   const isHidden = (a) => {
     const st = states.find(x => x.alert_key === a.key);
     if(!st) return false;
@@ -2371,6 +2388,7 @@ async function fillAppStatsAlert(installRows, showHidden){
     rerender(true);
   };
   host.querySelector('#alert-bell').addEventListener('click', (e) => { e.stopPropagation(); rerender(!open); });
+  host.querySelectorAll('[data-go-pr]').forEach(b => b.addEventListener('click', () => { renderPastorReferrals(); }));
   host.querySelectorAll('[data-alert-dismiss]').forEach(b => b.addEventListener('click', () => {
     const t = new Date(); t.setHours(24, 0, 0, 0); // start of tomorrow, local time
     save(active[Number(b.dataset.alertDismiss)], { dismissed_until: t.toISOString() }, b);
@@ -7991,6 +8009,67 @@ function drawPastorReferrals(){
   wirePastorReferrals();
 }
 
+
+// Email drafts for a referral (Samuel's own Segment 4 / Segment 5 wording). He copies each one into Gmail and sends it himself.
+function prFirstName(full, stripTitle){
+  let n = String(full || '').trim();
+  if(stripTitle) n = n.replace(/^(pastor|pst\.?|rev\.?|reverend|dr\.?)\s+/i, '');
+  n = (n.split(/\s+/)[0] || '').replace(/[,;&]+$/, '');
+  return n ? n.charAt(0).toUpperCase() + n.slice(1) : '';
+}
+const PR_SAMPLE_LINK = 'https://followingjesusbook.com/pages/pastor-referral-book-preview';
+function prDrafts(r){
+  const P = prFirstName(r.pastor_name, true) || 'friend';
+  const R = prFirstName(r.referrer_name, false);
+  const who = R || 'A friend';
+  const greet = 'Pastor ' + P + ',';
+  const church = (r.pastor_church || '').trim();
+  return {
+    intro: {
+      title: 'Intro email', from: 'samuel@followingjesusbook.com', to: r.pastor_email,
+      subject: who + ' suggested I reach out',
+      body: `${greet}\n\nMy name is Samuel Deuth. I write discipleship resources for churches, built on the foundation of the Following Jesus book and associated resources. ${R ? R : 'A friend'} mentioned you and thought this might be a good fit for you and your church family.\n\nWe put together resources that churches use for new-believer classes, baptism prep, and discipleship groups.\n\nTo learn more about the book and view a free sample, click here: ${PR_SAMPLE_LINK}\n\nI'd also like to send you a copy to look through. Reply with the best mailing address and I'll get it out. If you'd rather talk it through, reply with a good time and I'll call you.\n\nGlad to be connected,`
+    },
+    followup: {
+      title: 'Follow-up email (about a week later, if no reply)', from: 'samuel@followingjesusbook.com', to: r.pastor_email,
+      subject: 'Following up: ' + who + ' suggested I reach out',
+      body: `${greet}\n\nI wrote to you last week because ${R ? R : 'a friend'} thought Following Jesus Discipleship Resources could serve your church. I did not want my note to get buried.\n\nTo learn more about the book and view a free sample, click here: ${PR_SAMPLE_LINK}\n\nIf you are looking for a simple but effective way to disciple new believers or prepare people for baptism, I'd like to send you a copy to look through. Reply with a mailing address and I will get it out. This is my last note on this, so you won't hear from me again unless you reply.\n\nGrateful for the work you're doing,`
+    },
+    thanks: {
+      title: 'Thank-you to the person who referred them (after the pastor replies or orders)', from: 'info@followingjesusbook.com', to: r.referrer_email,
+      subject: 'Thank you, and I reached out to ' + (r.pastor_name || 'your pastor'),
+      body: `${R ? R + ',' : 'Hello,'}\n\nThank you for suggesting ${r.pastor_name || 'your pastor'}${church ? ' at ' + church : ''}. I reached out personally. It means a lot that you'd pass Following Jesus along.\n\nI'll let you know how it goes. If anyone else comes to mind, I'm glad to reach out to them too.\n\nGrateful for you,`
+    }
+  };
+}
+// When was a given email marked sent? (the intro uses contacted_at; the others are saved as dated notes)
+function prSentOn(r, kind){
+  if(kind === 'intro' && r.contacted_at) return prDate(r.contacted_at);
+  const text = kind === 'intro' ? 'Intro email sent' : kind === 'followup' ? 'Follow-up email sent' : 'Thank-you sent to referrer';
+  const line = String(r.outcome_note || '').split('\n').find(l => l.endsWith(': ' + text));
+  return line ? line.slice(0, line.length - text.length - 2) : null;
+}
+function prDraftsHtml(r){
+  const d = prDrafts(r);
+  const stage = ['replied','ordered'].includes(r.status) ? 'thanks' : (r.status === 'contacted' ? 'followup' : 'intro');
+  const block = kind => {
+    const e = d[kind], sent = prSentOn(r, kind);
+    const noTo = !e.to;
+    return `<details style="margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;" ${kind === stage ? 'open' : ''}>
+      <summary style="cursor:pointer;font-weight:600;font-size:13.5px;">${e.title}${sent ? ` <span style="color:#2F7D4F;font-weight:600;">&#10003; Sent ${sent}</span>` : ''}</summary>
+      <div style="margin-top:10px;font-size:12.5px;color:var(--ink-soft);">Send from <strong>${e.from}</strong> to <strong>${noTo ? '(no email given)' : escapeHtmlReport(e.to)}</strong>${noTo ? '' : ` <button class="mini-btn" data-pr-copyval="${escapeHtmlReport(e.to)}">Copy address</button>`}</div>
+      <div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;"><input type="text" class="field-input" id="pr-d-${kind}-subj" value="${escapeHtmlReport(e.subject)}" /><button class="mini-btn" data-pr-copyel="pr-d-${kind}-subj">Copy subject</button></div>
+      <textarea class="field-input" id="pr-d-${kind}-body" rows="11">${escapeHtmlReport(e.body)}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="mini-btn" data-pr-copyel="pr-d-${kind}-body">Copy body</button>
+        <button class="mini-btn gold" data-pr-sent="${kind}" ${sent || noTo ? 'disabled' : ''}>${sent ? '&#10003; Marked sent' : 'Mark as sent'}</button>
+      </div>
+    </details>`;
+  };
+  return `<div style="margin:14px 0 4px;font-weight:600;font-size:14px;">Email drafts <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px;">&mdash; edit if you like, copy into Gmail, send it yourself, then mark it sent.</span></div>
+    ${block('intro')}${block('followup')}${block('thanks')}`;
+}
+
 function prRowHtml(r){
   const open = prOpenId === r.id;
   const row = `<tr class="clickable" data-pr-row="${r.id}">
@@ -8013,10 +8092,11 @@ function prRowHtml(r){
     ${field('Approved', prDate(r.approved_at) || '—')}${field('Contacted', prDate(r.contacted_at) || '—')}
     ${field('Church Leaders list', r.added_to_church_leaders ? 'Added ' + prDate(r.added_at) : 'Not added')}
     ${field('Your notes', `<span style="white-space:pre-wrap;">${escapeHtmlReport(r.outcome_note || '—')}</span>`)}
-    <textarea class="field-input" id="pr-note" rows="2" placeholder="Add a note (saved with the next button you press)" style="margin:8px 0;"></textarea>
+    ${prDraftsHtml(r)}
+    <textarea class="field-input" id="pr-note" rows="2" placeholder="Add a note (saved with the next button you press)" style="margin:12px 0 8px;"></textarea>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
       ${act('checked', 'Mark checked', r.status === 'new')}${act('approved', 'Approve', ['new','checked'].includes(r.status))}
-      ${act('contacted', 'Mark contacted', ['new','checked','approved'].includes(r.status))}${act('replied', 'Replied')}${act('ordered', 'Ordered')}
+      ${act('replied', 'Replied')}${act('ordered', 'Ordered')}
       ${act('closed', 'Close', true, 'danger')}${act('duplicate', 'Duplicate', true, 'danger')}${act('note', 'Save note')}
       ${['closed','duplicate'].includes(r.status) ? act('reopen', 'Reopen') : ''}
     </div>
@@ -8028,6 +8108,16 @@ function prRowHtml(r){
 
 async function prDo(id, a){
   const note = (document.getElementById('pr-note') || {}).value || null;
+  if(a.startsWith('sent:')){
+    const kind = a.slice(5);
+    const cur = prRows.find(x => x.id === id) || {};
+    // Only move a brand-new referral to "contacted"; never pull a replied/ordered one backwards.
+    const call = kind === 'intro' ? [['new','checked','approved'].includes(cur.status) ? 'contacted' : 'note', 'Intro email sent'] : kind === 'followup' ? ['note', 'Follow-up email sent'] : ['note', 'Thank-you sent to referrer'];
+    const { error } = await supabaseClient.rpc('update_pastor_referral', { p_id: id, p_action: call[0], p_note: call[1] });
+    prMsg = error ? { text: error.message, bad: true } : { text: kind === 'intro' ? 'Marked sent. A follow-up reminder is set for 7 days from now.' : 'Marked sent.', bad: false };
+    await loadPastorReferrals();
+    return;
+  }
   if(a === 'added_to_leaders'){
     if(!confirm('Add this pastor to the Church Leaders email list now?')) return;
     const { data, error } = await supabaseClient.rpc('add_pastor_referral_to_church_leaders', { p_id: id });
@@ -8054,6 +8144,14 @@ function wirePastorReferrals(){
   if(next) next.addEventListener('click', () => { prPage++; drawPastorReferrals(); });
   content.querySelectorAll('[data-pr-row]').forEach(tr => tr.addEventListener('click', () => { prOpenId = prOpenId === tr.dataset.prRow ? null : tr.dataset.prRow; prMsg = null; drawPastorReferrals(); }));
   content.querySelectorAll('[data-pr-act]').forEach(b => b.addEventListener('click', () => prDo(prOpenId, b.dataset.prAct)));
+  content.querySelectorAll('[data-pr-sent]').forEach(b => b.addEventListener('click', () => prDo(prOpenId, 'sent:' + b.dataset.prSent)));
+  const prCopy = async (b, text, label) => {
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch(_){ b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = label; }, 1400);
+  };
+  content.querySelectorAll('[data-pr-copyval]').forEach(b => b.addEventListener('click', () => prCopy(b, b.dataset.prCopyval, b.textContent)));
+  content.querySelectorAll('[data-pr-copyel]').forEach(b => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.prCopyel); el.select(); prCopy(b, el.value, b.textContent); }));
   content.querySelectorAll('[data-pr-copy]').forEach(b => b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.prCopy); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); } catch(_){}
   }));
