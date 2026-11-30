@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Gift/office names for the Spiritual Gifts page (same file the assessments use) -->
 <script src="/assessment-data.js"></script>
@@ -303,44 +303,99 @@
   .church-tab-panel.active{display:block;}
 /* ---------- Student progress report ---------- */
 #report-overlay{
-  position:fixed;inset:0;z-index:200;background:#EFEEE8;overflow-y:auto;
+  position:fixed;inset:0;z-index:200;background:#F4F3EF;overflow-y:auto;
+  font-family:Inter,system-ui,sans-serif;color:#111;
 }
 .report-toolbar{
   position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;
   padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);
 }
 .report-page{
-  max-width:720px;margin:32px auto 80px;background:#FAF9F6;border-radius:16px;
-  padding:56px 48px;box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  box-sizing:border-box;max-width:760px;margin:32px auto 80px;padding:0 16px;
+  display:flex;flex-direction:column;gap:16px;
 }
-.report-header{text-align:center;margin-bottom:22px;}
-.report-church-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:28px;color:var(--ink);}
-.report-subtitle{font-size:13.5px;color:var(--ink-soft);margin-top:4px;}
-.report-date{font-size:12px;color:var(--ink-soft);margin-top:10px;}
-.report-verse{font-family:'Lora',serif;font-style:italic;font-size:17px;text-align:center;color:var(--ink);max-width:440px;margin:0 auto;line-height:1.6;}
-.report-verse-ref{text-align:center;font-size:12px;color:var(--ink-soft);margin:6px 0 36px;}
-.report-metrics{display:flex;gap:12px;margin-bottom:36px;}
-.report-metric{flex:1;text-align:center;background:#fff;border-radius:10px;padding:16px 10px;border:1px solid var(--line);}
-.report-metric-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--report-accent,var(--blue));}
-.report-metric-label{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
-.report-chart-block{display:flex;align-items:center;gap:32px;justify-content:center;margin-bottom:40px;flex-wrap:wrap;}
-.report-legend{display:flex;flex-direction:column;gap:8px;}
-.report-legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);}
-.report-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
-.report-legend-count{color:var(--ink-soft);font-size:12px;margin-left:2px;}
-.report-section-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;margin-bottom:14px;}
-.report-student-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);}
-.report-student-name{flex:0 0 150px;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.report-student-bar-track{flex:1;height:8px;background:#EAE8E1;border-radius:4px;overflow:hidden;}
-.report-student-bar-fill{height:100%;border-radius:4px;}
-.report-student-pct{flex:0 0 36px;text-align:right;font-size:12px;color:var(--ink-soft);}
-.report-footer{text-align:center;font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-soft);margin-top:44px;}
-
+.rp-card{background:#fff;border-radius:16px;padding:22px 24px;}
+.rp-label{font-size:13px;font-weight:600;color:#8A6A1F;}
+.rp-serif{font-family:Newsreader,Georgia,serif;}
+.rp-header{background:#0E0E0E;border-radius:16px;padding:28px 30px 26px;display:flex;flex-direction:column;gap:8px;}
+.rp-header .rp-eyebrow{font-size:13px;font-weight:600;color:#D4B25E;}
+.rp-header h1{margin:0;font-family:Newsreader,Georgia,serif;font-weight:500;font-size:40px;line-height:1.1;letter-spacing:-0.01em;color:#fff;}
+.rp-header .rp-course{font-family:Newsreader,Georgia,serif;font-size:19px;color:#CFCDC3;}
+.rp-stats{padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+.rp-stat{padding:22px 24px;display:flex;flex-direction:column;gap:4px;}
+.rp-stat + .rp-stat{border-left:1px solid #ECEAE3;}
+.rp-stat-num{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:54px;line-height:1;color:#111;}
+.rp-stat-num .rp-pct{color:#B08D3E;font-size:32px;}
+.rp-stat-label{font-size:13px;color:#55564F;}
+.rp-dist{display:flex;align-items:center;gap:32px;margin-top:18px;}
+.rp-dist-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;}
+.rp-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;}
+.rp-legend-name{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#55564F;}
+.rp-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.rp-legend-count{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:26px;line-height:1.1;color:#111;}
+.rp-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;}
+.rp-table-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8px;}
+.rp-table-note{font-size:12px;color:#6B6C65;}
+.rp-row{display:grid;grid-template-columns:24px minmax(0,1fr) 130px 112px 40px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #ECEAE3;font-size:13.5px;}
+.rp-row.rp-row-head{font-size:12px;color:#6B6C65;border-bottom:1px solid #DAD8CF;padding:8px 0;}
+.rp-row:last-child{border-bottom:none;padding-bottom:0;}
+.rp-rank{color:#6B6C65;}
+.rp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rp-name small{display:block;font-size:11px;color:#6B6C65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rp-track{height:5px;border-radius:3px;background:#ECEAE3;overflow:hidden;}
+.rp-fill{display:block;height:100%;border-radius:3px;}
+.rp-stage{color:#55564F;white-space:nowrap;}
+.rp-stage.rp-done{color:#8A6A1F;font-weight:500;}
+.rp-pct{text-align:right;font-weight:600;}
+.rp-empty{color:#6B6C65;font-size:13px;margin:6px 0 0;}
+.rp-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:4px;}
+.rp-verse{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:14px;color:#55564F;max-width:440px;line-height:1.45;}
+.rp-brand{font-size:12px;color:#6B6C65;text-align:right;}
+.rp-sheet{display:none;flex-direction:column;gap:16px;}
+.rp-sheet.active{display:flex;}
+.rp-minihead{background:#0E0E0E;border-radius:16px;padding:18px 24px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;}
+.rp-minihead-name{font-family:Newsreader,Georgia,serif;font-size:22px;font-weight:500;color:#fff;}
+.rp-minihead-meta{font-size:12.5px;font-weight:600;color:#D4B25E;}
+.rp-pager{display:flex;justify-content:center;align-items:center;gap:16px;font-size:13px;color:#55564F;}
+.rp-modal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:16px;}
+.rp-modal-card{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:380px;max-height:86vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif;color:#111;}
+.rp-modal-title{margin:0;font-family:Newsreader,Georgia,serif;font-size:26px;font-weight:500;}
+.rp-modal-sub{margin:0 0 4px;font-size:13px;color:#55564F;line-height:1.45;}
+.rp-modal-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.rp-opt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;border:1.5px solid #DAD8CF;background:#fff;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:600;color:#111;cursor:pointer;font-family:inherit;}
+.rp-opt small{font-size:12px;font-weight:400;color:#6B6C65;}
+.rp-opt:hover:not(:disabled){border-color:#111;}
+.rp-opt:disabled{opacity:.45;cursor:default;}
+@media (max-width:620px){
+  .rp-header h1{font-size:30px;}
+  .rp-stat{padding:18px 14px;}
+  .rp-stat-num{font-size:38px;}
+  .rp-stat-num .rp-pct{font-size:22px;}
+  .rp-dist{flex-direction:column;align-items:stretch;}
+  .rp-dist svg{align-self:center;}
+  .rp-row{grid-template-columns:22px minmax(0,1fr) 80px 38px;}
+  .rp-row .rp-stage{display:none;}
+  .rp-footer{flex-direction:column;align-items:flex-start;}
+}
+@page{margin:0.5in;}
 @media print{
   #admin-shell{display:none !important;}
   .report-toolbar{display:none !important;}
   #report-overlay{position:static;overflow:visible;background:#fff;}
-  .report-page{box-shadow:none;margin:0 auto;}
+  .report-page{margin:0 auto;padding:0;}
+  .rp-card{border:1px solid #D6D4CB;break-inside:avoid;}
+  .rp-sheet{display:flex !important;break-after:page;page-break-after:always;}
+  .rp-sheet.rp-last{break-after:auto;page-break-after:auto;}
+  .rp-pager{display:none !important;}
+  .rp-minihead{background:#fff;border:1.5px solid #111;}
+  .rp-minihead-name{color:#111;} .rp-minihead-meta{color:#8A6A1F;}
+  .rp-card{padding:16px 20px;} .rp-stat{padding:14px 20px;} .rp-stat-num{font-size:42px;}
+  .rp-row{padding:6px 0;} .rp-dist{margin-top:10px;}
+  .rp-header{padding:22px 26px 20px;}
+  .rp-header{background:#fff;border:1.5px solid #111;}
+  .rp-header h1{color:#111;}
+  .rp-header .rp-eyebrow{color:#8A6A1F;}
+  .rp-header .rp-course{color:#55564F;}
   * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
 }
 .delta{font-size:12px;font-weight:700;margin-left:8px;padding:2px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap;}
@@ -1015,107 +1070,204 @@ function buildDonutSegments(segments, radius = 70){
     });
 }
 
-function renderStudentReport(rows, church, courseTitle, showAggregateSections, capStudentListTo10){
-  // courseTitle only matters when church is null (a non-white-labeled
-  // course's report, via renderCourseStudents) -- defaults to Following
-  // Jesus so the existing per-church report caller (which always passes
-  // a real church) doesn't need to change at all.
+// Asks which time range the report should cover before building it. Range =
+// the year a student ENROLLED (enrolled_at), so "2025" means everyone who
+// started in 2025 and where they are now.
+function chooseReportRange(rows, onPick){
+  const byYear = {};
+  rows.forEach(r => {
+    const y = r.enrolled_at ? new Date(r.enrolled_at).getFullYear() : null;
+    if(y && !isNaN(y)) byYear[y] = (byYear[y] || 0) + 1;
+  });
+  const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
+  if(!years.length){ onPick(rows, 'All time'); return; }
+  const thisYear = new Date().getFullYear();
+  const opts = [{ label: 'All time', sub: `${rows.length} student${rows.length === 1 ? '' : 's'}`, year: null }]
+    .concat(years.map(y => ({ label: String(y), sub: `${byYear[y]} student${byYear[y] === 1 ? '' : 's'}${y === thisYear ? ' · this year' : ''}`, year: y })));
+  if(!byYear[thisYear]) opts.splice(1, 0, { label: String(thisYear), sub: 'this year · no students yet', year: thisYear, disabled: true });
+  const modal = document.createElement('div');
+  modal.className = 'rp-modal';
+  modal.innerHTML = `
+    <div class="rp-modal-card" role="dialog" aria-label="Choose report range">
+      <div class="rp-label">Progress Report</div>
+      <h3 class="rp-modal-title">Which students?</h3>
+      <p class="rp-modal-sub">Choose a time range. A year includes everyone who started in that year.</p>
+      <div class="rp-modal-opts">
+        ${opts.map((o, i) => `<button type="button" class="rp-opt" data-i="${i}" ${o.disabled ? 'disabled' : ''}><span>${o.label}</span><small>${o.sub}</small></button>`).join('')}
+      </div>
+      <button type="button" class="mini-btn rp-modal-cancel">Cancel</button>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target === modal) modal.remove(); });
+  modal.querySelector('.rp-modal-cancel').addEventListener('click', () => modal.remove());
+  modal.querySelectorAll('.rp-opt').forEach(btn => btn.addEventListener('click', () => {
+    const o = opts[Number(btn.dataset.i)];
+    modal.remove();
+    const picked = o.year === null ? rows : rows.filter(r => r.enrolled_at && new Date(r.enrolled_at).getFullYear() === o.year);
+    onPick(picked, o.label);
+  }));
+}
+
+function renderStudentReport(rows, church, courseTitle, showAggregateSections, capStudentListTo10, rangeLabel){
   courseTitle = courseTitle || 'Following Jesus';
+  rangeLabel = rangeLabel || 'All time';
   const stats = computeReportStats(rows);
-  const accent = (church && /^#[0-9a-fA-F]{6}$/.test(church.primary_color)) ? church.primary_color : '#3E82F7';
   const churchName = church ? church.name : courseTitle;
-  const radius = 70;
+  const radius = 60;
+  // Black / gold / grey palette -- the church accent color is no longer used
+  // in the report (deliberate: consistent look, prints cleanly).
+  const COLORS = { completed:'#B08D3E', wellUnderway:'#111111', justStarted:'#8C8A80', notStarted:'#DAD8CF' };
   const segments = buildDonutSegments([
-    { label: 'Completed', count: stats.buckets.completed, color: '#B08D3E' },
-    { label: 'Well underway', count: stats.buckets.wellUnderway, color: accent },
-    { label: 'Just started', count: stats.buckets.justStarted, color: '#C4C2B8' },
-    { label: 'Not yet started', count: stats.buckets.notStarted, color: '#E4E3DD' }
+    { label: 'Completed', count: stats.buckets.completed, color: COLORS.completed },
+    { label: 'Well underway', count: stats.buckets.wellUnderway, color: COLORS.wellUnderway },
+    { label: 'Just started', count: stats.buckets.justStarted, color: COLORS.justStarted },
+    { label: 'Not started', count: stats.buckets.notStarted, color: COLORS.notStarted }
   ], radius);
 
   const ringSvg = segments.length ? `
-    <svg viewBox="0 0 180 180" width="180" height="180">
-      <g transform="rotate(-90 90 90)">
-        <circle cx="90" cy="90" r="${radius}" fill="none" stroke="#F4F4F2" stroke-width="22" />
-        ${segments.map(s => `<circle cx="90" cy="90" r="${radius}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${s.dashArray}" stroke-dashoffset="${s.dashOffset}" />`).join('')}
+    <svg viewBox="0 0 170 170" width="150" height="150" style="flex-shrink:0" role="img" aria-label="Progress breakdown">
+      <g transform="rotate(-90 85 85)" fill="none" stroke-width="26">
+        ${segments.map(s => `<circle cx="85" cy="85" r="${radius}" stroke="${s.color}" stroke-dasharray="${s.dashArray}" stroke-dashoffset="${s.dashOffset}" />`).join('')}
       </g>
-      <text x="90" y="84" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="34" fill="var(--ink)">${stats.avgPct}%</text>
-      <text x="90" y="106" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--ink-soft)">avg. progress</text>
-    </svg>` : `<p style="color:var(--ink-soft);font-size:13px;">No enrollment data yet.</p>`;
+      <text x="85" y="88" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="30" font-weight="600" fill="#111">${stats.totalStudents}</text>
+      <text x="85" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#55564F">${stats.totalStudents === 1 ? 'student' : 'students'}</text>
+    </svg>` : '';
 
-  const legendHtml = segments.map(s => `
-    <div class="report-legend-item">
-      <span class="report-legend-dot" style="background:${s.color};"></span>
-      <span>${s.label}</span>
-      <span class="report-legend-count">${s.count}</span>
-    </div>`).join('');
+  const legendItems = [
+    ['Completed', stats.buckets.completed, COLORS.completed],
+    ['Well underway', stats.buckets.wellUnderway, COLORS.wellUnderway],
+    ['Just started', stats.buckets.justStarted, COLORS.justStarted],
+    ['Not started', stats.buckets.notStarted, COLORS.notStarted]
+  ];
+  const legendHtml = legendItems.map(([label, count, color]) => `
+    <div><div class="rp-legend-name"><span class="rp-legend-dot" style="background:${color};"></span>${label}</div><div class="rp-legend-count">${count}</div></div>`).join('');
+  const stackHtml = stats.totalStudents ? legendItems.filter(l => l[1] > 0).map(([label, count, color]) =>
+    `<div style="width:${(count / stats.totalStudents) * 100}%;background:${color};"></div>`).join('') : '';
 
-  // Metrics/donut above are always computed from the FULL rows regardless
-  // of capStudentListTo10 -- capping only affects the itemized list below,
-  // never the summary stats, so "all the data" still shows up in the
-  // visual chart even when the sheet only lists the top 10 names.
+  const distCardHtml = stats.totalStudents ? `
+    <div class="rp-card">
+      <div class="rp-label">Where everyone is</div>
+      <div class="rp-dist">
+        ${ringSvg}
+        <div class="rp-dist-side">
+          <div class="rp-legend">${legendHtml}</div>
+          <div class="rp-stack">${stackHtml}</div>
+        </div>
+      </div>
+    </div>` : `
+    <div class="rp-card">
+      <div class="rp-label">Where everyone is</div>
+      <p class="rp-empty">No students in this time range.</p>
+    </div>`;
+
+  const pctOf = r => r.total_items ? Math.round((r.items_completed / r.total_items) * 100) : 0;
+  const stageOf = r => {
+    if(r.completed_at) return { label:'Completed', color:COLORS.completed, done:true };
+    if(r.total_items > 0 && r.items_completed / r.total_items >= 0.5) return { label:'Well underway', color:COLORS.wellUnderway };
+    if(r.items_completed > 0) return { label:'Just started', color:COLORS.justStarted };
+    return { label:'Not started', color:COLORS.justStarted };
+  };
+  const rowHtml = (r, i, showChurch) => {
+    const pct = pctOf(r);
+    const st = stageOf(r);
+    const sub = (showChurch && r.church_name) ? `<small>${escapeHtmlReport(r.church_name)}</small>` : '';
+    return `
+      <div class="rp-row">
+        <span class="rp-rank">${i + 1}</span>
+        <span class="rp-name">${escapeHtmlReport(r.full_name || 'Unnamed student')}${sub}</span>
+        <span class="rp-track"><span class="rp-fill" style="width:${pct}%;background:${st.color};"></span></span>
+        <span class="rp-stage${st.done ? ' rp-done' : ''}">${st.label}</span>
+        <span class="rp-pct">${pct}</span>
+      </div>`;
+  };
+  const tableHead = `
+      <div class="rp-row rp-row-head"><span>#</span><span>Name</span><span>Progress</span><span class="rp-stage">Stage</span><span style="text-align:right">%</span></div>`;
+
+  // Metrics/donut are always computed from the FULL rows regardless of
+  // capStudentListTo10 -- capping only affects the itemized list.
   const sortedRows = [...rows].sort((a,b) => (b.items_completed/Math.max(b.total_items,1)) - (a.items_completed/Math.max(a.total_items,1)));
   const rowsForList = capStudentListTo10 ? sortedRows.slice(0, 10) : sortedRows;
-  const studentListTitle = (capStudentListTo10 && sortedRows.length > 10)
-    ? `Top 10 Students by Progress <span style="font-weight:400;color:var(--ink-soft);font-size:12px;">(of ${sortedRows.length} total)</span>`
-    : 'Student Progress';
-  const studentRowsHtml = rowsForList.map(r => {
-    const pct = r.total_items ? Math.round((r.items_completed / r.total_items) * 100) : 0;
-    return `
-      <div class="report-student-row">
-        <span class="report-student-name">${escapeHtmlReport(r.full_name || 'Unnamed student')}</span>
-        <div class="report-student-bar-track"><div class="report-student-bar-fill" style="width:${pct}%;background:${accent};"></div></div>
-        <span class="report-student-pct">${pct}%</span>
-      </div>`;
-  }).join('') || '<p style="color:var(--ink-soft);font-size:13px;">No students enrolled yet.</p>';
+  const capped = capStudentListTo10 && sortedRows.length > 10;
+  const studentsLabel = capped ? 'Top 10 students' : 'Student progress';
+  const totalLabel = capped ? `Top 10 of ${sortedRows.length}` : `${sortedRows.length} ${sortedRows.length === 1 ? 'student' : 'students'}`;
 
-  // Only built for the aggregate ("All Students") report -- a per-church
-  // or per-course report doesn't need a "top courses" breakdown (it's
-  // already scoped to one course, or the church's own small set) or a
-  // "top students" shortlist (the full list below is already short
-  // enough to scan). Kept as its own opt-in flag rather than inferring
-  // it from rows/church so a future caller can't accidentally trigger
-  // it by having many rows.
-  let topCoursesHtml = '';
-  let topStudentsHtml = '';
+  // ---- Build the pages. Page 1 = header + totals + chart + first rows;
+  // later pages = the remaining people (15 per page). Online the pager shows
+  // one page at a time; printing/PDF puts each page on its own sheet.
+  const FIRST_PAGE_ROWS = 10, LATER_PAGE_ROWS = 15;
+  const dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  const rangeText = rangeLabel === 'All time' ? 'All time' : rangeLabel;
+  const headerHtml = `
+      <div class="rp-header">
+        <div class="rp-eyebrow">Progress Report &middot; ${escapeHtmlReport(rangeText)} &middot; ${dateStr}</div>
+        <h1>${escapeHtmlReport(churchName)}</h1>
+        ${church ? `<div class="rp-course">${escapeHtmlReport(courseTitle)}</div>` : ''}
+      </div>`;
+  const statsHtml = `
+      <div class="rp-card rp-stats">
+        <div class="rp-stat"><div class="rp-stat-num">${stats.totalStudents}</div><div class="rp-stat-label">Students enrolled</div></div>
+        <div class="rp-stat"><div class="rp-stat-num">${stats.completedCount}</div><div class="rp-stat-label">Finished the course</div></div>
+        <div class="rp-stat"><div class="rp-stat-num">${stats.avgPct}<span class="rp-pct">%</span></div><div class="rp-stat-label">Average progress</div></div>
+      </div>`;
+  const tableCard = (label, note, slice, startIndex, showChurch) => `
+      <div class="rp-card">
+        <div class="rp-table-head"><div class="rp-label">${label}</div><div class="rp-table-note">${note}</div></div>
+        ${tableHead}
+        ${slice.map((r, i) => rowHtml(r, startIndex + i, showChurch)).join('')}
+      </div>`;
+
+  const pages = [];
+  let page1 = headerHtml + statsHtml + distCardHtml;
+
   if(showAggregateSections){
     const countsByCourse = {};
     rows.forEach(r => {
       const title = r.course_title || 'Untitled course';
       countsByCourse[title] = (countsByCourse[title] || 0) + 1;
     });
-    const topCourses = Object.entries(countsByCourse)
-      .sort((a,b) => b[1] - a[1])
-      .slice(0, 10);
+    const topCourses = Object.entries(countsByCourse).sort((a,b) => b[1] - a[1]).slice(0, 10);
     const maxCourseCount = topCourses.length ? topCourses[0][1] : 1;
-    topCoursesHtml = topCourses.length ? `
-      <div class="report-students-block">
-        <div class="report-section-title">Top 10 Courses by Enrollment</div>
-        ${topCourses.map(([title, count]) => `
-          <div class="report-student-row">
-            <span class="report-student-name">${escapeHtmlReport(title)}</span>
-            <div class="report-student-bar-track"><div class="report-student-bar-fill" style="width:${Math.round((count/maxCourseCount)*100)}%;background:${accent};"></div></div>
-            <span class="report-student-pct">${count}</span>
+    if(topCourses.length) page1 += `
+      <div class="rp-card">
+        <div class="rp-table-head"><div class="rp-label">Top courses by enrollment</div><div class="rp-table-note">Top ${topCourses.length}</div></div>
+        ${topCourses.map(([title, count], i) => `
+          <div class="rp-row">
+            <span class="rp-rank">${i + 1}</span>
+            <span class="rp-name">${escapeHtmlReport(title)}</span>
+            <span class="rp-track"><span class="rp-fill" style="width:${Math.round((count/maxCourseCount)*100)}%;background:#111;"></span></span>
+            <span class="rp-stage"></span>
+            <span class="rp-pct">${count}</span>
           </div>`).join('')}
-      </div>` : '';
-
+      </div>`;
+    pages.push(page1);
     const topStudents = sortedRows.slice(0, 10);
-    topStudentsHtml = topStudents.length ? `
-      <div class="report-students-block">
-        <div class="report-section-title">Top 10 Students by Progress</div>
-        ${topStudents.map(r => {
-          const pct = r.total_items ? Math.round((r.items_completed / r.total_items) * 100) : 0;
-          return `
-            <div class="report-student-row">
-              <span class="report-student-name" style="display:block;white-space:normal;overflow:visible;line-height:1.35;">
-                <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtmlReport(r.full_name || 'Unnamed student')}</span>
-                ${r.church_name ? `<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:var(--ink-soft);font-weight:400;">${escapeHtmlReport(r.church_name)}</span>` : ''}
-              </span>
-              <div class="report-student-bar-track"><div class="report-student-bar-fill" style="width:${pct}%;background:${accent};"></div></div>
-              <span class="report-student-pct">${pct}%</span>
-            </div>`;
-        }).join('')}
-      </div>` : '';
+    if(topStudents.length) pages.push(tableCard('Top students by progress', `Top ${topStudents.length}`, topStudents, 0, true));
+  } else if(!rowsForList.length){
+    pages.push(page1 + `<div class="rp-card"><div class="rp-label">${studentsLabel}</div><p class="rp-empty">No students enrolled${rangeLabel === 'All time' ? ' yet' : ' in this time range'}.</p></div>`);
+  } else {
+    pages.push(page1 + tableCard(studentsLabel, totalLabel, rowsForList.slice(0, FIRST_PAGE_ROWS), 0, false));
+    for(let i = FIRST_PAGE_ROWS; i < rowsForList.length; i += LATER_PAGE_ROWS){
+      pages.push('@@MINIHEAD@@' + tableCard(studentsLabel + ' (continued)', totalLabel, rowsForList.slice(i, i + LATER_PAGE_ROWS), i, false));
+    }
   }
+
+  const footerHtml = `
+      <div class="rp-footer">
+        <div class="rp-verse">&ldquo;He who began a good work in you will carry it on to completion.&rdquo; Philippians 1:6</div>
+        <div class="rp-brand">${escapeHtmlReport(courseTitle)}</div>
+      </div>`;
+  const total = pages.length;
+  const sheetsHtml = pages.map((p, i) => {
+    const mini = `
+      <div class="rp-minihead"><div class="rp-minihead-name">${escapeHtmlReport(churchName)}</div><div class="rp-minihead-meta">Progress Report &middot; ${escapeHtmlReport(rangeText)} &middot; Page ${i + 1} of ${total}</div></div>`;
+    return `<div class="rp-sheet${i === 0 ? ' active' : ''}${i === total - 1 ? ' rp-last' : ''}" data-page="${i}">${p.replace('@@MINIHEAD@@', mini)}${i === total - 1 ? footerHtml : ''}</div>`;
+  }).join('');
+  const pagerHtml = total > 1 ? `
+      <div class="rp-pager">
+        <button type="button" class="mini-btn" id="rp-prev" disabled>&larr; Previous</button>
+        <span id="rp-pager-label">Page 1 of ${total}</span>
+        <button type="button" class="mini-btn" id="rp-next">Next &rarr;</button>
+      </div>` : '';
 
   const overlay = document.createElement('div');
   overlay.id = 'report-overlay';
@@ -1127,44 +1279,31 @@ function renderStudentReport(rows, church, courseTitle, showAggregateSections, c
         <button class="mini-btn gold" id="report-pdf-btn">Download PDF</button>
       </div>
     </div>
-    <div class="report-page" style="--report-accent:${accent};">
-      <div class="report-header">
-        <div class="report-church-name">${escapeHtmlReport(churchName)}</div>
-        <div class="report-subtitle">${escapeHtmlReport(courseTitle)} &middot; Progress Report</div>
-        <div class="report-date">Generated ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</div>
-      </div>
-      <div class="report-verse">"He who began a good work in you will carry it on to completion."</div>
-      <div class="report-verse-ref">Philippians 1:6</div>
-
-      <div class="report-metrics">
-        <div class="report-metric"><div class="report-metric-num">${stats.totalStudents}</div><div class="report-metric-label">Students</div></div>
-        <div class="report-metric"><div class="report-metric-num">${stats.completedCount}</div><div class="report-metric-label">Finished the course</div></div>
-        <div class="report-metric"><div class="report-metric-num">${stats.avgPct}%</div><div class="report-metric-label">Average progress</div></div>
-      </div>
-
-      <div class="report-chart-block">
-        <div class="report-ring">${ringSvg}</div>
-        <div class="report-legend">${legendHtml}</div>
-      </div>
-
-      ${topCoursesHtml}
-      ${topStudentsHtml}
-
-      <div class="report-students-block">
-        <div class="report-section-title">${studentListTitle}</div>
-        ${studentRowsHtml}
-      </div>
-
-      <div class="report-footer">${escapeHtmlReport(courseTitle)}</div>
+    <div class="report-page">
+      ${sheetsHtml}
+      ${pagerHtml}
     </div>
   `;
   document.body.appendChild(overlay);
+
+  let cur = 0;
+  const showPage = n => {
+    cur = Math.max(0, Math.min(total - 1, n));
+    overlay.querySelectorAll('.rp-sheet').forEach((el, i) => el.classList.toggle('active', i === cur));
+    const lbl = document.getElementById('rp-pager-label'); if(lbl) lbl.textContent = `Page ${cur + 1} of ${total}`;
+    const pv = document.getElementById('rp-prev'); if(pv) pv.disabled = cur === 0;
+    const nx = document.getElementById('rp-next'); if(nx) nx.disabled = cur === total - 1;
+    overlay.scrollTop = 0;
+  };
+  document.getElementById('rp-prev')?.addEventListener('click', () => showPage(cur - 1));
+  document.getElementById('rp-next')?.addEventListener('click', () => showPage(cur + 1));
 
   document.getElementById('report-close-btn').addEventListener('click', () => overlay.remove());
   document.getElementById('report-pdf-btn').addEventListener('click', () => window.print());
   document.getElementById('report-csv-btn').addEventListener('click', () => {
     const nameSlug = churchName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    exportStudentsCSV(rows, `${nameSlug}-students-${new Date().toISOString().slice(0,10)}.csv`, false);
+    const rangeSlug = rangeLabel === 'All time' ? '' : '-' + rangeLabel;
+    exportStudentsCSV(rows, `${nameSlug}-students${rangeSlug}-${new Date().toISOString().slice(0,10)}.csv`, false);
   });
 }
 
@@ -2577,6 +2716,148 @@ function renderChurchesOverview(){
 // direct .from('leader_applications') select, same RLS reason as
 // get_approved_leader_count() above (that table's only policy is
 // "users manage their own application").
+// ---------- Disciples Made list (App page) ----------
+// A "disciple made" = a certificate for the free Following Jesus course. That
+// happens two ways: finishing every lesson, or tapping "Mark as complete" on
+// the course milestone in their discipleship dashboard. We tell them apart by
+// whether their enrollment shows every lesson done.
+async function fetchDisciplesMade(limit){
+  const { data, error } = await supabaseClient.rpc('get_disciples_made_list', { p_limit: limit });
+  if(error) throw error;
+  const fjCourseId = followingJesusCourseId;
+  return (data || []).map(d => {
+    const enr = allRows.find(r => r.student_id === d.student_id && (!fjCourseId || r.course_id === fjCourseId));
+    const finished = !!(enr && enr.total_items > 0 && enr.items_completed >= enr.total_items);
+    return {
+      studentId: d.student_id,
+      courseId: enr ? enr.course_id : null,
+      name: d.student_name || 'Unnamed',
+      email: d.student_email || '',
+      date: d.issued_at,
+      church: d.church_name || (enr && enr.church_name) || '',
+      leader: d.leader_name || '',
+      group: d.group_label || '',
+      how: finished ? 'Finished the course' : 'Marked complete in app'
+    };
+  });
+}
+
+function disciplesGroupText(d){
+  if(!d.leader && !d.group) return '';
+  return d.group ? `${d.group}${d.leader ? ' (' + d.leader + ')' : ''}` : `${d.leader}'s group`;
+}
+
+// Shared by the App page card and the full list: date-range filter.
+const DISCIPLE_RANGES = [['today','Today'],['7d','Last 7 days'],['30d','Last 30 days'],['mtd','This month'],['ytd','This year'],['all','All time']];
+function disciplesRangeStart(key){
+  const now = new Date();
+  const sod = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if(key === 'today') return sod;
+  if(key === '7d') return new Date(sod.getTime() - 6 * 86400000);
+  if(key === '30d') return new Date(sod.getTime() - 29 * 86400000);
+  if(key === 'mtd') return new Date(now.getFullYear(), now.getMonth(), 1);
+  if(key === 'ytd') return new Date(now.getFullYear(), 0, 1);
+  return null;
+}
+function filterDisciples(list, key){
+  const start = disciplesRangeStart(key);
+  return start ? list.filter(d => d.date && new Date(d.date) >= start) : list;
+}
+function disciplesRangeChipsHtml(active, attr){
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">${DISCIPLE_RANGES.map(([k, l]) =>
+    `<button type="button" class="mini-btn" ${attr}="${k}" ${k === active ? 'style="background:var(--ink);color:#fff;border-color:var(--ink);"' : ''}>${l}</button>`).join('')}</div>`;
+}
+function disciplesTableHtml(rows, linkAttr){
+  return `<div class="table-scroll"><table>
+    <thead><tr><th>Date</th><th>Name</th><th>How</th><th>Church</th><th>FJ group (leader)</th></tr></thead>
+    <tbody>${rows.map(d => `
+      <tr>
+        <td style="white-space:nowrap;">${d.date ? new Date(d.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</td>
+        <td class="student-name">${d.courseId ? `<a href="#" ${linkAttr}="${d.studentId}" data-course="${d.courseId}">${escapeHtmlReport(d.name)}</a>` : escapeHtmlReport(d.name)}${d.email ? `<div style="font-size:11.5px;color:var(--ink-soft);font-weight:400;">${escapeHtmlReport(d.email)}</div>` : ''}</td>
+        <td>${escapeHtmlReport(d.how)}</td>
+        <td>${d.church ? escapeHtmlReport(d.church) : '—'}</td>
+        <td>${disciplesGroupText(d) ? escapeHtmlReport(disciplesGroupText(d)) : '—'}</td>
+      </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+const recentDisciplesState = { list: null, range: 'all', page: 0, open: false };   // collapsed by default
+async function loadRecentDisciples(){
+  const body = document.getElementById('rd-body');
+  if(!body) return;
+  document.getElementById('rd-toggle')?.addEventListener('click', () => {
+    recentDisciplesState.open = !recentDisciplesState.open;
+    paintRecentDisciples();
+  });
+  try {
+    recentDisciplesState.list = await fetchDisciplesMade(1000);
+    recentDisciplesState.page = 0;
+    paintRecentDisciples();
+  } catch(e){
+    body.textContent = 'Could not load the list yet. (Has disciples-made-list.sql been run?)';
+  }
+}
+function paintRecentDisciples(){
+  const body = document.getElementById('rd-body');
+  if(!body) return;
+  const st = recentDisciplesState;
+  const toggle = document.getElementById('rd-toggle');
+  if(toggle) toggle.setAttribute('aria-expanded', String(st.open));
+  const chev = document.getElementById('rd-chev');
+  if(chev) chev.style.transform = st.open ? '' : 'rotate(-90deg)';
+  body.style.display = st.open ? '' : 'none';
+  if(!st.open || !st.list) return;
+
+  const PAGE = 5;
+  const filtered = filterDisciples(st.list, st.range);
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  st.page = Math.min(st.page, pages - 1);
+  const slice = filtered.slice(st.page * PAGE, st.page * PAGE + PAGE);
+  const from = filtered.length ? st.page * PAGE + 1 : 0;
+
+  body.innerHTML = `
+    ${disciplesRangeChipsHtml(st.range, 'data-rd-range')}
+    ${filtered.length ? disciplesTableHtml(slice, 'data-rd-student') : '<p style="font-size:13px;color:var(--ink-soft);margin:4px 0;">No disciples made in this range.</p>'}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink-soft);">
+      <span>${filtered.length ? `${from}&ndash;${from + slice.length - 1} of ${filtered.length}` : '0 disciples'}</span>
+      <span style="display:flex;gap:8px;">
+        <button type="button" class="mini-btn" id="rd-prev" ${st.page === 0 ? 'disabled' : ''}>&larr; Newer</button>
+        <button type="button" class="mini-btn" id="rd-next" ${st.page >= pages - 1 ? 'disabled' : ''}>Older &rarr;</button>
+      </span>
+    </div>`;
+  body.querySelectorAll('[data-rd-range]').forEach(b => b.addEventListener('click', () => { st.range = b.dataset.rdRange; st.page = 0; paintRecentDisciples(); }));
+  document.getElementById('rd-prev')?.addEventListener('click', () => { st.page--; paintRecentDisciples(); });
+  document.getElementById('rd-next')?.addEventListener('click', () => { st.page++; paintRecentDisciples(); });
+  body.querySelectorAll('[data-rd-student]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); renderStudentDetail(a.dataset.rdStudent, a.dataset.course); }));
+}
+
+async function renderDisciplesMade(){
+  const content = document.getElementById('content');
+  content.innerHTML = `<div class="back-link" id="back-to-app-page">&larr; Back to App</div><h2 style="font-family:'Space Grotesk',sans-serif;margin:0 0 8px;">Disciples Made</h2><p style="color:var(--ink-soft);font-size:13px;">Loading…</p>`;
+  document.getElementById('back-to-app-page').addEventListener('click', renderPushNotifications);
+  let list;
+  try { list = await fetchDisciplesMade(1000); }
+  catch(e){
+    content.innerHTML += `<p style="color:var(--ink-soft);">Could not load the list. (Has disciples-made-list.sql been run?)</p>`;
+    return;
+  }
+  let range = 'all';
+  const paint = () => {
+    const filtered = filterDisciples(list, range);
+    content.innerHTML = `
+      <div class="back-link" id="back-to-app-page">&larr; Back to App</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;margin:0 0 8px;">Disciples Made</h2>
+      <p style="color:var(--ink-soft);font-size:13px;margin:0 0 14px;">Everyone with a Following Jesus course certificate in the app, newest first. "Marked complete in app" means they tapped complete in their discipleship dashboard instead of finishing every lesson. Completions brought over from the old platform are counted in the total but aren't listed here.</p>
+      ${disciplesRangeChipsHtml(range, 'data-dm-range')}
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px;">${filtered.length} disciple${filtered.length === 1 ? '' : 's'}</p>
+      ${filtered.length ? disciplesTableHtml(filtered, 'data-dm-student') : '<p style="color:var(--ink-soft);">No disciples made in this range.</p>'}`;
+    document.getElementById('back-to-app-page').addEventListener('click', renderPushNotifications);
+    content.querySelectorAll('[data-dm-range]').forEach(b => b.addEventListener('click', () => { range = b.dataset.dmRange; paint(); }));
+    content.querySelectorAll('[data-dm-student]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); renderStudentDetail(a.dataset.dmStudent, a.dataset.course); }));
+  };
+  paint();
+}
+
 async function renderDiscipleMakers(){
   const content = document.getElementById('content');
   content.innerHTML = `<div class="back-link" id="back-to-overview-from-leaders">&larr; Back to Overview</div><h2 style="font-family:'Space Grotesk',sans-serif;margin:0 0 20px;">Disciple Makers</h2><p style="color:var(--ink-soft);font-size:13px;">Loading…</p>`;
@@ -3275,10 +3556,10 @@ function renderPushNotifications(){
     <h2 style="font-family:'Space Grotesk',sans-serif;margin:16px 0 4px;">App</h2>
 
     <div class="summary-row" style="margin:8px 0 18px;max-width:680px;">
-      <div class="summary-card" id="app-page-disciples-made-card">
+      <div class="summary-card clickable" id="app-page-disciples-made-card" title="Click to see the list">
         <div class="num" id="app-disciples-made-num">…</div>
         <div class="label">Disciples Made</div>
-        <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">course completions, all-time</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">course completions, all-time &middot; click to see the list</div>
       </div>
       <div class="summary-card clickable" id="app-page-disciple-makers-card" title="Click to see the list">
         <div class="num">${Number(approvedLeaderCount || 0).toLocaleString()}</div>
@@ -3287,20 +3568,21 @@ function renderPushNotifications(){
       </div>
     </div>
 
+    <div class="card" id="app-recent-disciples-card" style="margin-bottom:24px;max-width:680px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <button type="button" id="rd-toggle" aria-expanded="false" aria-controls="rd-body" style="background:none;border:none;padding:0;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;color:var(--ink);">
+          <span id="rd-chev" aria-hidden="true" style="display:inline-block;transition:transform .15s;transform:rotate(-90deg);">&#9662;</span>New disciples made
+        </button>
+      </div>
+      <div id="rd-body" style="margin-top:12px;display:none;"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
+    </div>
+
     <div class="card" style="margin-bottom:24px;max-width:680px;">
       <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:6px;">Installs
         <button type="button" class="info-icon-btn" data-info="Pulled daily from App Store Connect and Google Play. New installs counts people installing for the first time: re-downloads (a new phone, delete and reinstall) and app updates are not counted. Apple's numbers lag about 2 days, and older iPhone history fills in gradually over the first few weeks. Open More stats for the month-by-month history and active users."">i</button>
       </h3>
       <div id="app-download-summary" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
       <div id="app-download-table"></div>
-    </div>
-
-    <div class="card" style="margin-bottom:24px;max-width:680px;">
-      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:6px;">App Taps
-        <button type="button" class="info-icon-btn" data-info="What people tap inside the app: tabs, home screen buttons, Bible plans and blog posts. Each tap is counted once per button. 'People' is how many different phones or accounts tapped it. Use it to see which parts of the layout get used and which get ignored. Tracking started the day this feature went live, so earlier days are empty.">i</button>
-      </h3>
-      <div id="app-taps-range" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
-      <div id="app-taps-body"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
     </div>
 
     <h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:6px;">Push Notifications
@@ -3402,14 +3684,55 @@ function renderPushNotifications(){
       </div>
       <span id="review-reminder-status" style="font-size:12.5px;color:var(--ink-soft);display:block;margin-top:8px;"></span>
     </div>
+
+    <div class="card" style="margin-bottom:24px;max-width:680px;">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:6px;">App Taps
+        <button type="button" class="info-icon-btn" data-info="What people tap inside the app: tabs, home screen buttons, Bible plans and blog posts. Each tap is counted once per button. 'People' is how many different phones or accounts tapped it. Use it to see which parts of the layout get used and which get ignored. Tracking started the day this feature went live, so earlier days are empty.">i</button>
+      </h3>
+      <div id="app-taps-range" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+      <div id="app-taps-body"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
+    </div>
+
+    <div class="card" id="vc-card" style="margin-bottom:24px;max-width:680px;">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 4px;">Video Churches</h3>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 12px;">The channels behind the app's Video Messages page. Changes show up within about an hour.</p>
+      <div id="vc-list"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <input type="text" id="vc-link" placeholder="Paste a YouTube channel link (youtube.com/@name)" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--border,#ddd);border-radius:6px;font-size:14px;">
+        <button type="button" class="mini-btn gold" id="vc-add">Add</button>
+      </div>
+      <div id="vc-msg" style="font-size:13px;margin-top:8px;"></div>
+      <div style="border-top:1px solid var(--border,#eee);margin-top:16px;padding-top:14px;">
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:14px;margin:0 0 4px;">Hidden words</h4>
+        <p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px;">Videos with any of these words in the title are left out (promos, news, shorts). Tap a word to remove it.</p>
+        <div id="vw-hide" style="display:flex;flex-wrap:wrap;gap:6px;"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <input type="text" id="vw-input" placeholder="Add a word or phrase, e.g. giveaway" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--border,#ddd);border-radius:6px;font-size:14px;">
+          <button type="button" class="mini-btn gold" id="vw-add">Add</button>
+        </div>
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:14px;margin:16px 0 4px;">Always allow</h4>
+        <p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px;">Phrases that don't count as hidden words. For example, "good news" is allowed so "news" doesn't hide gospel messages.</p>
+        <div id="vw-keep" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <input type="text" id="vw-keep-input" placeholder="Add a phrase to allow" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--border,#ddd);border-radius:6px;font-size:14px;">
+          <button type="button" class="mini-btn" id="vw-keep-add">Add</button>
+        </div>
+        <div id="vw-msg" style="font-size:13px;margin-top:8px;"></div>
+      </div>
+    </div>
+
     </div>
   `;
   initInfoTooltips();
   const dmCard = document.getElementById('app-page-disciple-makers-card');
   if(dmCard) dmCard.addEventListener('click', renderDiscipleMakers);
+  document.getElementById('app-page-disciples-made-card')?.addEventListener('click', renderDisciplesMade);
+  loadRecentDisciples();
   supabaseClient.rpc('get_global_disciple_count').then(({ data, error }) => { const el = document.getElementById('app-disciples-made-num'); if(el) el.textContent = error ? '—' : (Number(data) || 0).toLocaleString(); }).catch(() => {});
   loadAppDownloadStats();
   loadAppTaps();
+  initVideoChurches();
+  initVideoWords();
 
   const pushDestinationSelect = document.getElementById('push-destination-select');
   if(pushDestinationSelect) pushDestinationSelect.addEventListener('change', () => {
@@ -3857,6 +4180,110 @@ let appTapsRangeKey = '30d';
 let appTapsScreen = 'all';
 let appTapsPage = 0;
 const APP_TAPS_PAGE_SIZE = 15;
+
+// ---- Video Churches (App page): list behind the app's Video Messages page ----
+async function initVideoChurches(){
+  const listEl = document.getElementById('vc-list'), msg = document.getElementById('vc-msg');
+  const linkEl = document.getElementById('vc-link'), addBtn = document.getElementById('vc-add');
+  if(!listEl) return;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const say = (t, bad) => { msg.style.color = bad ? '#b00020' : 'var(--ink-soft)'; msg.textContent = t; };
+  let rows = [];
+  async function load(){
+    const { data, error } = await supabaseClient.from('video_churches').select('*').order('sort_order').order('created_at');
+    if(error){ listEl.innerHTML = '<span style="font-size:13px;color:#b00020;">Could not load: ' + esc(error.message) + ' (has the video-churches SQL been run?)</span>'; return; }
+    rows = data || [];
+    listEl.innerHTML = rows.length ? rows.map((r, i) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border,#eee);${r.active ? '' : 'opacity:.5;'}">
+        <div style="flex:1;min-width:0;"><strong>${esc(r.name)}</strong><div style="font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;">${esc(r.channel_id)}${r.active ? '' : ' · hidden'}</div></div>
+        <button type="button" class="mini-btn" data-vc-up="${esc(r.id)}" ${i === 0 ? 'disabled' : ''} title="Move up">&uarr;</button>
+        <button type="button" class="mini-btn" data-vc-down="${esc(r.id)}" ${i === rows.length - 1 ? 'disabled' : ''} title="Move down">&darr;</button>
+        <button type="button" class="mini-btn" data-vc-toggle="${esc(r.id)}">${r.active ? 'Hide' : 'Show'}</button>
+        <button type="button" class="mini-btn danger" data-vc-del="${esc(r.id)}" >Remove</button>
+      </div>`).join('') : '<span style="font-size:13px;color:var(--ink-soft);">No churches yet.</span>';
+  }
+  async function swap(a, b){
+    if(!a || !b) return;
+    // renumber the whole list so ties never matter
+    const order = rows.map(r => r.id);
+    const i = order.indexOf(a.id), j = order.indexOf(b.id);
+    order[i] = b.id; order[j] = a.id;
+    for(let k = 0; k < order.length; k++) await supabaseClient.from('video_churches').update({ sort_order: (k + 1) * 10 }).eq('id', order[k]);
+    await load();
+  }
+  listEl.onclick = async (e) => {
+    const t = e.target.closest('button'); if(!t) return;
+    const find = id => rows.find(r => r.id === id);
+    if(t.dataset.vcUp){ const i = rows.findIndex(r => r.id === t.dataset.vcUp); await swap(rows[i], rows[i - 1]); }
+    else if(t.dataset.vcDown){ const i = rows.findIndex(r => r.id === t.dataset.vcDown); await swap(rows[i], rows[i + 1]); }
+    else if(t.dataset.vcToggle){ const r = find(t.dataset.vcToggle); await supabaseClient.from('video_churches').update({ active: !r.active }).eq('id', r.id); await load(); }
+    else if(t.dataset.vcDel){ const r = find(t.dataset.vcDel); if(t.dataset.armed){ await supabaseClient.from('video_churches').delete().eq('id', r.id); await load(); } else { t.dataset.armed = '1'; t.textContent = 'Tap again to remove ' + r.name; } }
+  };
+  addBtn.onclick = async () => {
+    const link = linkEl.value.trim();
+    if(!link){ say('Paste a YouTube channel link first.', true); return; }
+    addBtn.disabled = true; say('Looking up the channel…');
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const res = await fetch('/.netlify/functions/admin-resolve-youtube-channel', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session?.access_token || '') },
+        body: JSON.stringify({ link })
+      });
+      const out = await res.json();
+      if(!res.ok) throw new Error(out.error || res.statusText);
+      if(rows.some(r => r.channel_id === out.channelId)){ say(out.name + ' is already in the list.', true); return; }
+      let id = out.name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24) || ('ch' + Date.now());
+      if(rows.some(r => r.id === id)) id += Date.now().toString(36).slice(-3);
+      const maxOrder = rows.reduce((m, r) => Math.max(m, r.sort_order || 0), 0);
+      const { error } = await supabaseClient.from('video_churches').insert({ id, name: out.name, channel_id: out.channelId, sort_order: maxOrder + 10 });
+      if(error) throw new Error(error.message);
+      linkEl.value = ''; say('Added ' + out.name + '.'); await load();
+    } catch(err){ say(err.message || String(err), true); }
+    finally { addBtn.disabled = false; }
+  };
+  load();
+}
+
+
+// ---- Hidden words for Video Messages (App page > Video Churches card) ----
+async function initVideoWords(){
+  const hideEl = document.getElementById('vw-hide'), keepEl = document.getElementById('vw-keep'), msg = document.getElementById('vw-msg');
+  if(!hideEl) return;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const say = (t, bad) => { msg.style.color = bad ? '#b00020' : 'var(--ink-soft)'; msg.textContent = t; };
+  let rows = [];
+  const chip = r => `<button type="button" data-vw-del="${esc(r.word)}" title="Remove" style="border:1px solid var(--border,#ddd);background:var(--bg-soft,#f6f6f6);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;">${esc(r.word)} &times;</button>`;
+  async function load(){
+    const { data, error } = await supabaseClient.from('video_filter_words').select('*').order('word');
+    if(error){ hideEl.innerHTML = '<span style="font-size:13px;color:#b00020;">Could not load: ' + esc(error.message) + ' (has the video-filter-words SQL been run?)</span>'; return; }
+    rows = data || [];
+    const h = rows.filter(r => r.mode === 'hide'), k = rows.filter(r => r.mode === 'keep');
+    hideEl.innerHTML = h.length ? h.map(chip).join('') : '<span style="font-size:13px;color:var(--ink-soft);">No hidden words yet.</span>';
+    keepEl.innerHTML = k.length ? k.map(chip).join('') : '<span style="font-size:13px;color:var(--ink-soft);">None.</span>';
+  }
+  async function add(inputId, mode){
+    const el = document.getElementById(inputId);
+    const word = el.value.trim().toLowerCase();
+    if(!word){ say('Type a word or phrase first.', true); return; }
+    if(rows.some(r => r.word === word)){ say('"' + word + '" is already in a list.', true); return; }
+    const { error } = await supabaseClient.from('video_filter_words').insert({ word, mode });
+    if(error){ say(error.message, true); return; }
+    el.value = ''; say((mode === 'hide' ? 'Now hiding "' : 'Now allowing "') + word + '". Shows in the app within about an hour.'); await load();
+  }
+  const onDel = async (e) => {
+    const b = e.target.closest('[data-vw-del]'); if(!b) return;
+    const { error } = await supabaseClient.from('video_filter_words').delete().eq('word', b.dataset.vwDel);
+    if(error){ say(error.message, true); return; }
+    say('Removed "' + b.dataset.vwDel + '".'); await load();
+  };
+  hideEl.onclick = onDel; keepEl.onclick = onDel;
+  document.getElementById('vw-add').onclick = () => add('vw-input', 'hide');
+  document.getElementById('vw-keep-add').onclick = () => add('vw-keep-input', 'keep');
+  document.getElementById('vw-input').addEventListener('keydown', e => { if(e.key === 'Enter') add('vw-input', 'hide'); });
+  document.getElementById('vw-keep-input').addEventListener('keydown', e => { if(e.key === 'Enter') add('vw-keep-input', 'keep'); });
+  load();
+}
+
 async function loadAppTaps(){
   const rangeEl = document.getElementById('app-taps-range');
   const bodyEl = document.getElementById('app-taps-body');
@@ -5136,6 +5563,45 @@ function wireFormattingToolbar(textareaId, boldBtnId, headingBtnId, linkBtnId){
 // describing who this reaches (e.g. "active students at Acacia
 // Church"), shown in the heading and the recipient-count line. With no
 // opts at all, this is the original "everyone" composer.
+// Reads a Shopify Customers export. Handles quoted fields (commas and line breaks inside
+// quotes). Needs an Email column and the "Accepts Email Marketing" column -- without the
+// second one "skip people Shopify will email" could not tell who is subscribed.
+function parseShopifyCustomersCsv(text){
+  const table = [];
+  let row = [], field = '', inQuotes = false;
+  text = String(text || '').replace(/^\uFEFF/, '');
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(inQuotes){
+      if(ch === '"'){ if(text[i + 1] === '"'){ field += '"'; i++; } else inQuotes = false; }
+      else field += ch;
+    } else if(ch === '"') inQuotes = true;
+    else if(ch === ','){ row.push(field); field = ''; }
+    else if(ch === '\n' || ch === '\r'){
+      if(ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if(row.some(c => c.trim() !== '')) table.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if(row.some(c => c.trim() !== '')) table.push(row);
+  if(table.length < 2) return { error: 'That file has no customer rows.' };
+  const header = table[0].map(h => h.trim().toLowerCase());
+  const emailIdx = header.indexOf('email');
+  const mktIdx = header.findIndex(h => h === 'accepts email marketing' || h === 'email marketing' || h === 'email subscription status');
+  if(emailIdx < 0) return { error: 'No "Email" column found. Use the Customers export from Shopify (Customers, Export, All customers, CSV).' };
+  if(mktIdx < 0) return { error: 'No "Accepts Email Marketing" column found. Use the Customers export from Shopify and keep all columns.' };
+  const rows = [];
+  table.slice(1).forEach(r => {
+    const email = (r[emailIdx] || '').trim().toLowerCase();
+    if(!email || email.indexOf('@') < 0) return;
+    rows.push({ email, accepts_marketing: /^(yes|true|subscribed)$/i.test((r[mktIdx] || '').trim()) });
+  });
+  if(rows.length === 0) return { error: 'No valid email addresses found in that file.' };
+  return { rows };
+}
+
 async function renderBroadcastComposer(opts){
   opts = opts || {};
   const audience = opts.audience || 'students';
@@ -5158,7 +5624,18 @@ async function renderBroadcastComposer(opts){
   overlay.innerHTML = `
     <div style="background:#fff;border-radius:var(--radius);padding:26px 28px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;">
       <h3 style="font-family:'Space Grotesk',sans-serif;font-size:17px;margin:0 0 4px;">Send Email to ${escapeHtmlReport(audienceLabel)}</h3>
-      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 16px;" id="broadcast-recipient-count">Checking who this will reach…</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 12px;" id="broadcast-recipient-count">Checking who this will reach…</p>
+      <div id="broadcast-shopify-block" style="display:none;margin:0 0 16px;padding:12px 14px;background:var(--bg-soft);border-radius:8px;">
+        <label class="field-label" for="broadcast-shopify-mode" style="margin-top:0;">Skip people already in Shopify?</label>
+        <select class="field-input" id="broadcast-shopify-mode" style="margin-bottom:6px;">
+          <option value="none">Send to everyone on this list</option>
+          <option value="subscribed">Skip people Shopify will email</option>
+        </select>
+        <p id="broadcast-shopify-note" style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;line-height:1.5;"></p>
+        <label style="font-size:12px;display:block;margin-bottom:4px;">Update the Shopify list (upload the Customers export CSV from Shopify):</label>
+        <input type="file" accept=".csv,text/csv" id="broadcast-shopify-file" style="font-size:12px;" />
+        <span id="broadcast-shopify-upload-status" style="font-size:12px;color:var(--ink-soft);display:block;margin-top:4px;"></span>
+      </div>
       <p id="broadcast-draft-notice" style="display:none;font-size:12.5px;background:var(--bg-soft);border-radius:6px;padding:8px 10px;margin:0 0 14px;">Loaded your saved draft. <button type="button" id="broadcast-discard-draft-btn" style="background:none;border:none;padding:0;text-decoration:underline;cursor:pointer;font-size:12.5px;color:var(--ink-soft);">Discard it</button></p>
 
       <label class="field-label">Subject</label>
@@ -5207,12 +5684,91 @@ async function renderBroadcastComposer(opts){
 
   const { data: { session } } = await supabaseClient.auth.getSession();
 
+  // Church Leaders only: the "skip people already in Shopify" dropdown. Three counts are
+  // worked out up front so each choice shows exactly how many people it reaches.
+  let shopifyMode = 'none';
+  let shopifyCounts = { none: null, subscribed: null };
+  async function refreshShopifyBlock(firstLoad){
+    const countEl = document.getElementById('broadcast-recipient-count');
+    const block = document.getElementById('broadcast-shopify-block');
+    const select = document.getElementById('broadcast-shopify-mode');
+    const noteEl = document.getElementById('broadcast-shopify-note');
+    block.style.display = 'block';
+    const { data: sumRows, error: sumError } = await supabaseClient.rpc('get_shopify_contacts_summary');
+    const sum = (sumRows && sumRows[0]) || { total: 0, accepts_marketing: 0, last_updated: null };
+    const hasList = Number(sum.total) > 0;
+    const modes = ['none', 'subscribed'];
+    const lists = await Promise.all(modes.map(m => m === 'none'
+      ? fetchAllRpcRowsClient('get_subscriber_list_recipients', { p_audience: 'church_leader' })
+      : (hasList ? fetchAllRpcRowsClient('get_subscriber_list_recipients_v2', { p_audience: 'church_leader', p_shopify_mode: m }) : Promise.resolve(null))));
+    modes.forEach((m, i) => { shopifyCounts[m] = lists[i] ? lists[i].length : null; });
+    const labels = {
+      none: 'Send to everyone on this list',
+      subscribed: 'Skip people Shopify will email'
+    };
+    modes.forEach((m, i) => {
+      const opt = select.options[i];
+      opt.textContent = shopifyCounts[m] === null ? `${labels[m]} (upload the Shopify list first)` : `${labels[m]} (${shopifyCounts[m].toLocaleString()} people)`;
+      opt.disabled = m !== 'none' && !hasList;
+    });
+    if(firstLoad) shopifyMode = hasList ? 'subscribed' : 'none';
+    if(!hasList) shopifyMode = 'none';
+    select.value = shopifyMode;
+    if(sumError){
+      noteEl.textContent = 'Could not read the stored Shopify list: ' + sumError.message + ' (If this mentions a missing function, run shopify-exclusion.sql in Supabase first.)';
+    } else if(!hasList){
+      noteEl.textContent = 'No Shopify list is stored yet. Upload your Shopify Customers export below to turn this on.';
+    } else {
+      const when = new Date(sum.last_updated);
+      const days = Math.floor((Date.now() - when.getTime()) / 86400000);
+      const stale = days > 14 ? ` ⚠️ That is ${days} days old, so update it before sending.` : '';
+      noteEl.textContent = `Shopify list: ${Number(sum.total).toLocaleString()} customers (${Number(sum.accepts_marketing).toLocaleString()} accept email marketing), last updated ${when.toLocaleDateString()}.${stale} "Skip people Shopify will email" leaves out anyone who gets your Shopify emails, so nobody is emailed twice.`;
+    }
+    applyShopifyMode();
+  }
+  function applyShopifyMode(){
+    const countEl = document.getElementById('broadcast-recipient-count');
+    expectedRecipientCount = shopifyCounts[shopifyMode];
+    const what = shopifyMode === 'subscribed' ? ', skipping people Shopify will email' : '';
+    if(countEl) countEl.textContent = `This will go to ${expectedRecipientCount === null ? '…' : expectedRecipientCount.toLocaleString()} people who haven't opted out${what}.`;
+  }
+  const shopifySelectEl = document.getElementById('broadcast-shopify-mode');
+  if(shopifySelectEl) shopifySelectEl.addEventListener('change', () => {
+    shopifyMode = shopifySelectEl.value;
+    applyShopifyMode();
+  });
+  const shopifyFileEl = document.getElementById('broadcast-shopify-file');
+  if(shopifyFileEl) shopifyFileEl.addEventListener('change', async () => {
+    const file = shopifyFileEl.files[0];
+    const st = document.getElementById('broadcast-shopify-upload-status');
+    if(!file) return;
+    // No pop-up confirmation here: some browsers silently answer "cancel" to those, which
+    // looked like the upload doing nothing. Every step reports in the line below instead.
+    st.textContent = `Reading ${file.name}…`;
+    try {
+      const parsed = parseShopifyCustomersCsv(await file.text());
+      if(parsed.error){ st.textContent = parsed.error; shopifyFileEl.value = ''; return; }
+      const subscribedCount = parsed.rows.filter(r => r.accepts_marketing).length;
+      st.textContent = `Found ${parsed.rows.length.toLocaleString()} customers (${subscribedCount.toLocaleString()} accept email marketing). Saving…`;
+      const { data: saved, error } = await supabaseClient.rpc('replace_shopify_contacts', { p_rows: parsed.rows });
+      shopifyFileEl.value = '';
+      if(error){ st.textContent = 'Could not save: ' + error.message; return; }
+      st.textContent = `Saved ${Number(saved).toLocaleString()} Shopify customers (${subscribedCount.toLocaleString()} accept email marketing).`;
+      await refreshShopifyBlock(true);
+    } catch(e){
+      shopifyFileEl.value = '';
+      st.textContent = 'Something went wrong: ' + (e && e.message ? e.message : e);
+    }
+  });
+
   // Show a real recipient count up front, scoped to this audience --
   // same RPCs the send function itself will use, called here read-only.
   let expectedRecipientCount = null;
   if(session?.access_token){
     const countEl = document.getElementById('broadcast-recipient-count');
-    if(audience === 'subscribers'){
+    if(audience === 'subscribers' && subscriberAudience === 'church_leader'){
+      await refreshShopifyBlock(true);
+    } else if(audience === 'subscribers'){
       const recipients = await fetchAllRpcRowsClient('get_subscriber_list_recipients', { p_audience: subscriberAudience });
       expectedRecipientCount = recipients.length;
       if(countEl) countEl.textContent = `This will go to ${recipients.length} people who haven't opted out.`;
@@ -5339,7 +5895,8 @@ async function renderBroadcastComposer(opts){
     const sendBtn = document.getElementById('broadcast-send-btn');
     if(!subject || !message){ statusEl.textContent = 'Please fill in both the subject and message.'; return; }
     const countNote = expectedRecipientCount ? ` (${expectedRecipientCount} people)` : '';
-    if(!confirm(`Send this email to ${audienceLabel}${countNote}? This can't be undone once sent.`)) return;
+    const shopifyNote = shopifyMode === 'subscribed' ? ', skipping people Shopify will email' : '';
+    if(!confirm(`Send this email to ${audienceLabel}${shopifyNote}${countNote}? This can't be undone once sent.`)) return;
 
     sendBtn.disabled = true;
     statusEl.textContent = 'Starting...';
@@ -5347,7 +5904,7 @@ async function renderBroadcastComposer(opts){
       const res = await fetch('/.netlify/functions/send-broadcast-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null })
+        body: JSON.stringify({ subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, shopifyMode, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null })
       });
       const result = await res.json();
       if(!res.ok || !result.jobId){
@@ -5364,7 +5921,7 @@ async function renderBroadcastComposer(opts){
       fetch('/.netlify/functions/send-broadcast-email-background', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobId: result.jobId, token: session.access_token, subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null, callerRole: 'super_admin' })
+        body: JSON.stringify({ jobId: result.jobId, token: session.access_token, subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, shopifyMode, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null, callerRole: 'super_admin' })
       }).catch(err => console.error('Background trigger fetch failed:', err));
       pollBroadcastJob(result.jobId, statusEl);
     } catch (err) {
@@ -6094,7 +6651,7 @@ async function renderChurchStudents(churchId){
   });
 
   const viewReportBtn = document.getElementById('view-report-btn');
-  if(viewReportBtn) viewReportBtn.addEventListener('click', () => renderStudentReport(rows, church, null, false, true));
+  if(viewReportBtn) viewReportBtn.addEventListener('click', () => chooseReportRange(rows, (picked, label) => renderStudentReport(picked, church, null, false, false, label)));
 
   const churchSendEmailBtn = document.getElementById('church-send-email-btn');
   if(churchSendEmailBtn) churchSendEmailBtn.addEventListener('click', () => renderBroadcastComposer({ audience: 'students', churchId, audienceLabel: `active students at ${church ? church.name : 'this church'}` }));
@@ -6834,7 +7391,7 @@ async function renderCourseStudents(courseId, courseTitle){
     selectedEnrollmentIds.clear();
     renderCourseStudents(courseId, courseTitle);
   });
-  document.getElementById('student-mode-inactive-btn').addEventListener('click', () => {
+  document.getElementById('student-mode-inactive-btn')?.addEventListener('click', () => {
     studentViewMode = 'inactive';
     selectedEnrollmentIds.clear();
     renderCourseStudents(courseId, courseTitle);
@@ -6850,7 +7407,7 @@ async function renderCourseStudents(courseId, courseTitle){
     exportStudentsCSV(rows, `${nameSlug}-students-${new Date().toISOString().slice(0,10)}.csv`, true);
   });
 
-  document.getElementById('view-report-btn').addEventListener('click', () => renderStudentReport(rows, null, courseTitle));
+  document.getElementById('view-report-btn').addEventListener('click', () => chooseReportRange(rows, (picked, label) => renderStudentReport(picked, null, courseTitle, false, false, label)));
   document.getElementById('course-send-email-btn').addEventListener('click', () => renderBroadcastComposer({ audience: 'students', courseId, audienceLabel: `active students in ${courseTitle}` }));
 
   document.querySelectorAll('#course-students-tbody td.clickable-cell').forEach(td => {
@@ -7588,6 +8145,176 @@ async function renderStudentGiftsPanel(studentId){
 }
 
 init();
+</script>
+<style>
+.fj-sec-head, .fj-sec-bar { background: #111 !important; color: #fff !important; padding: 10px 14px !important; border-radius: 8px; margin: 0 0 10px !important; }
+.fj-sec-head:not(.fj-sec-open) { margin-bottom: 0 !important; }
+/* Every section bar is the same width and the bars stack with an even gap */
+.card:has(> .fj-sec-head), .card:has(.fj-sec-bar) { max-width: 680px !important; width: 100%; box-sizing: border-box; margin-bottom: 10px !important; }
+details.gifts-sec > summary { background:#111 !important; color:#fff !important; padding:10px 14px !important; border-radius:8px; margin:0 0 10px !important; font-size:16px !important; max-width:680px; box-sizing:border-box; }
+details.gifts-sec > summary span { color:rgba(255,255,255,.7) !important; }
+details.gifts-sec:not([open]) > summary { margin-bottom:10px !important; }
+h3.fj-sec-head { max-width: 680px; width: 100%; box-sizing: border-box; }
+h3.fj-sec-head:not(.fj-sec-open) { margin-bottom: 10px !important; }
+.fj-sec-head, .fj-sec-bar { box-sizing: border-box; }
+.fj-sec-bar #rd-toggle { color: #fff !important; }
+.fj-sec-bar #rd-toggle[aria-expanded="false"] { }
+.fj-sec-head .info-icon-btn, .fj-sec-bar .info-icon-btn { border-color: rgba(255,255,255,.65); color: #fff; }
+.fj-sec-head .info-icon-btn:hover, .fj-sec-head .info-icon-btn.open { background: #fff; color: #111; }
+.fj-sec-head .fj-sec-chev, .fj-sec-bar .fj-sec-chev { color: #fff; }
+.fj-sec-head .fj-sec-pin, .fj-sec-bar .fj-sec-pin { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.32); color: #e4e4e4; }
+.fj-sec-head .fj-sec-pin.on, .fj-sec-bar .fj-sec-pin.on { background: #d9b44a; border-color: #d9b44a; color: #111; }
+.fj-sec-head { cursor: pointer; user-select: none; -webkit-user-select: none; display: flex; align-items: center; gap: 8px; }
+.fj-sec-chev { display: inline-block; transition: transform .15s; font-size: 13px; color: var(--ink-soft); flex: 0 0 auto; }
+.fj-sec-head:not(.fj-sec-open) .fj-sec-chev { transform: rotate(-90deg); }
+.fj-sec-hidden { display: none !important; }
+.fj-sec-pin { margin-left: auto; flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg-soft); color: var(--ink-soft); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 500; font-family: inherit; cursor: pointer; line-height: 1.4; }
+.fj-sec-pin.on { background: #fff6dc; border-color: #d9b44a; color: #7a5b00; }
+@media print { .fj-sec-pin, .fj-sec-chev { display: none !important; } .fj-sec-hidden { display: block !important; } }
+</style>
+<script>
+// Collapsible sections on every admin page. Click a section's title to open or close it now.
+// The pill on the right sets whether that section STARTS open or closed next time. Saved in this browser.
+(function(){
+  var STORE = 'fj_admin_section_defaults';
+  var defaults = {}; try { defaults = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch(e) {}
+  var session = {}, sessionPage = null;
+  var live = [], pins = [], remoteTimer = null, remoteReady = false;
+  function saveLocal(){ try { localStorage.setItem(STORE, JSON.stringify(defaults)); } catch(e) {} }
+  // Also saved to the signed-in admin's account (table admin_ui_prefs) so phone and laptop match.
+  function save(){ saveLocal(); if (remoteReady) { clearTimeout(remoteTimer); remoteTimer = setTimeout(pushRemote, 600); } }
+  async function pushRemote(){
+    try {
+      var sb = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null); if (!sb) return;
+      var u = (await sb.auth.getUser()).data.user; if (!u) return;
+      var cur = await sb.from('admin_ui_prefs').select('prefs').eq('user_id', u.id).maybeSingle();
+      var merged = Object.assign({}, (cur.data && cur.data.prefs) || {}, defaults);   // read-merge-write
+      await sb.from('admin_ui_prefs').upsert({ user_id: u.id, prefs: merged, updated_at: new Date().toISOString() });
+    } catch(e) {}
+  }
+  async function pullRemote(tries){
+    try {
+      var sb = typeof supabaseClient !== 'undefined' ? supabaseClient : null;
+      var u = sb ? (await sb.auth.getUser()).data.user : null;
+      if (!u) { if (tries < 15) setTimeout(function(){ pullRemote(tries + 1); }, 1000); return; }
+      var r = await sb.from('admin_ui_prefs').select('prefs').eq('user_id', u.id).maybeSingle();
+      if (r.error) return;                                   // table not created yet: stay local-only
+      var remote = (r.data && r.data.prefs) || {};
+      var hadLocalOnly = Object.keys(defaults).some(function(k){ return !(k in remote); });
+      defaults = Object.assign({}, defaults, remote);        // account wins on conflicts, local-only keys kept
+      saveLocal(); remoteReady = true;
+      if (hadLocalOnly) pushRemote();
+      pins.forEach(function(p){ if (p.btn.isConnected) pinLabel(p.btn, defaults[p.key] === 'open'); });
+      live.forEach(function(l){ if (l.sec.head.isConnected && !session[l.key]) { l.sec.head.classList.toggle('fj-sec-open', defaults[l.key] === 'open'); l.sec.body = bodyOf(l.sec); setState(l.sec, defaults[l.key] === 'open'); } });
+      var tg = document.getElementById('rd-toggle');
+      if (tg && defaults[sessionPage + '|New disciples made'] === 'open' && tg.getAttribute('aria-expanded') !== 'true') tg.click();
+    } catch(e) {}
+  }
+  function titleOf(h){
+    var c = h.cloneNode(true);
+    c.querySelectorAll('button,.fj-sec-pin,.fj-sec-chev,svg').forEach(function(n){ n.remove(); });
+    return (c.textContent || '').replace(/\s+/g,' ').trim();
+  }
+  function isHeading(n){ return n && n.nodeType === 1 && /^H[2-4]$/.test(n.tagName); }
+  function pageKey(content){ var h = content.querySelector('h2'); return h ? (h.textContent || '').replace(/\s+/g,' ').trim().slice(0,60) : ''; }
+
+  function collectSections(content){
+    var out = [], seen = new Set();
+    // 1) cards that have a heading
+    content.querySelectorAll('.card').forEach(function(card){
+      if (card.parentElement.closest('.card')) return;
+      if (card.id === 'app-recent-disciples-card') { out.push({ kind:'rd', card: card }); return; }
+      var h = null;
+      for (var i = 0; i < card.children.length && !h; i++) {
+        var ch = card.children[i];
+        if (/^H3|^H4/.test(ch.tagName)) h = ch;
+        else if (ch.tagName === 'DIV' && ch.firstElementChild && /^H[34]$/.test(ch.firstElementChild.tagName) && ch.children.length <= 2) h = ch.firstElementChild;
+      }
+      if (!h || h.parentElement !== card) return;
+      out.push({ kind:'card', head: h, container: card });
+      seen.add(h);
+    });
+    // 2) stand-alone h3 headings (not inside a card) group the siblings that follow
+    content.querySelectorAll('h3').forEach(function(h){
+      if (h.closest('.card') || h.closest('.summary-card') || h.closest('table') || seen.has(h)) return;
+      if (!h.parentElement) return;
+      out.push({ kind:'h3', head: h, container: h.parentElement, group: /^Push Notifications/.test(titleOf(h)) });
+    });
+    return out;
+  }
+  function bodyOf(sec){
+    var body = [], n = sec.head.nextElementSibling;
+    while (n) {
+      if (sec.kind === 'h3') {
+        if (isHeading(n)) break;
+        if (n.classList.contains('card')) { var hh = n.querySelector(':scope > h3, :scope > h4, :scope > div > h3'); if (hh && !(sec.group && !/^App Taps/.test(titleOf(hh)))) break; }
+        if (n.classList.contains('back-link')) break;
+      }
+      body.push(n); n = n.nextElementSibling;
+    }
+    return body;
+  }
+  function setState(sec, open, key){
+    sec.open = open;
+    sec.body.forEach(function(n){ n.classList.toggle('fj-sec-hidden', !open); });
+    sec.head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function pinLabel(btn, on){ btn.classList.toggle('on', on); btn.textContent = on ? 'Starts open' : 'Starts closed'; btn.title = on ? 'This section starts open. Tap to make it start closed.' : 'This section starts closed. Tap to make it start open.'; }
+
+  function enhance(){
+    var content = document.getElementById('content'); if (!content) return;
+    var pk = pageKey(content);
+    if (pk !== sessionPage) { session = {}; sessionPage = pk; }
+    if (content.querySelector('#dashboard-body')) return;   // Overview page: no toggles
+    var secs = collectSections(content);
+    if (secs.length < 2) return;
+    secs.forEach(function(sec){
+      if (sec.kind === 'rd') {
+        var card = sec.card, tog = card.querySelector('#rd-toggle'); if (!tog) return;
+        var key = pk + '|New disciples made';
+        var head = tog.parentElement; head.classList.add('fj-sec-bar'); head.style.display = 'flex';
+        if (!head.querySelector('.fj-sec-pin')) {
+          var p = document.createElement('button'); p.type = 'button'; p.className = 'fj-sec-pin';
+          pinLabel(p, defaults[key] === 'open'); pins.push({ btn: p, key: key });
+          p.addEventListener('click', function(e){ e.stopPropagation(); var on = defaults[key] !== 'open'; defaults[key] = on ? 'open' : 'closed'; save(); pinLabel(p, on); });
+          head.appendChild(p);
+        }
+        if (!card.dataset.fjAuto) { card.dataset.fjAuto = '1'; if (defaults[key] === 'open' && tog.getAttribute('aria-expanded') !== 'true') tog.click(); }
+        return;
+      }
+      var title = titleOf(sec.head); if (!title) return;
+      var key2 = pk + '|' + title;
+      sec.body = bodyOf(sec);
+      if (!sec.head.classList.contains('fj-sec-head')) {
+        sec.head.classList.add('fj-sec-head');
+        sec.head.setAttribute('role', 'button'); sec.head.setAttribute('tabindex', '0');
+        var chev = document.createElement('span'); chev.className = 'fj-sec-chev'; chev.setAttribute('aria-hidden', 'true'); chev.innerHTML = '&#9662;';
+        sec.head.insertBefore(chev, sec.head.firstChild);
+        var pin = document.createElement('button'); pin.type = 'button'; pin.className = 'fj-sec-pin';
+        pinLabel(pin, defaults[key2] === 'open'); pins.push({ btn: pin, key: key2 });
+        pin.addEventListener('click', function(e){ e.stopPropagation(); var on = defaults[key2] !== 'open'; defaults[key2] = on ? 'open' : 'closed'; save(); pinLabel(pin, on); });
+        sec.head.appendChild(pin);
+        var toggle = function(){ var cur = sec.head.classList.contains('fj-sec-open'); sec.head.classList.toggle('fj-sec-open', !cur); session[key2] = !cur ? 'open' : 'closed'; sec.body = bodyOf(sec); setState(sec, !cur, key2); };
+        sec.head.addEventListener('click', function(e){ if (e.target.closest('button') && !e.target.closest('.fj-sec-chev')) return; if (e.target.closest('a,input,select,textarea')) return; toggle(); });
+        sec.head.addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target === sec.head) { e.preventDefault(); toggle(); } });
+        var startOpen = session[key2] ? session[key2] === 'open' : defaults[key2] === 'open';
+        sec.head.classList.toggle('fj-sec-open', startOpen);
+        live = live.filter(function(l){ return l.sec.head.isConnected; }); pins = pins.filter(function(x){ return x.btn.isConnected; }); live.push({ sec: sec, key: key2 });
+      }
+      // re-apply (new sibling content may have been added since)
+      var open = sec.head.classList.contains('fj-sec-open');
+      setState(sec, open, key2);
+    });
+  }
+  var t = null;
+  function schedule(){ clearTimeout(t); t = setTimeout(enhance, 60); }
+  function start(){
+    var content = document.getElementById('content'); if (!content) return;
+    new MutationObserver(schedule).observe(content, { childList: true, subtree: true });
+    enhance(); pullRemote(0);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 </script>
 </body>
 </html>

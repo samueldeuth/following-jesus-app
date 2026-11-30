@@ -144,6 +144,17 @@
 .rt-dot.today { outline: 2px solid rgba(10,10,10,0.35); outline-offset: 1px; }
 .rt-msg { background: #111; color: #e9d6a6; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 600; margin: 0 0 14px; }
 .rt-err { color: #b3261e; font-size: 13.5px; margin: 0 0 10px; }
+.rt-thread { max-height: 38vh; overflow-y: auto; }
+.rt-cm { padding: 12px 14px; border-top: 1px solid rgba(10,10,10,0.07); }
+.rt-cm:first-child { border-top: 0; }
+.rt-cm-h { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.rt-cm-h .rt-av { width: 32px; height: 32px; font-size: 13px; }
+.rt-cm-w { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.rt-cm-w b { font-size: 14px; }
+.rt-cm-w span { font-size: 12px; color: rgba(10,10,10,0.5); }
+.rt-cm-x { border: 0; background: none; color: rgba(10,10,10,0.45); font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 6px; }
+.rt-cm p { margin: 0; font-size: 15px; line-height: 1.5; white-space: normal; word-wrap: break-word; }
+.rt-cbox { width: 100%; box-sizing: border-box; border: 1.5px solid rgba(10,10,10,0.22); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 16px; background: #fff; color: #0a0a0a; resize: vertical; margin: 0 0 12px; }
 .rt-fr-sec { margin: 0 22px 14px; }
 .rt-fr-h { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
 .rt-fr-card { background: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 10px; }
@@ -3943,7 +3954,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     `;
     window.__ccDevoKey = planKey;
     ccRenderDevoSubRow(planKey, progress);
-    if (window.fjRT) window.fjRT.slot(document.getElementById('devoRTSlot'), { planKey, title: (DEVOTIONAL_PLANS_MANIFEST[planKey] || {}).title || planKey, total: 52, getDone: () => progress.devotional.filter(d => progress.verse.includes(d)), goDay: n => renderDevoPlanDay(planKey, n) });
+    if (window.fjRT) window.fjRT.slot(document.getElementById('devoRTSlot'), { day, planKey, title: (DEVOTIONAL_PLANS_MANIFEST[planKey] || {}).title || planKey, total: 52, getDone: () => progress.devotional.filter(d => progress.verse.includes(d)), goDay: n => renderDevoPlanDay(planKey, n) });
     if (window.fjFriendsPlanShareRow) { const fs = document.getElementById('devoFriendShare'); window.fjFriendsPlanShareRow(planKey, fs).then(() => { if (fs && fs.innerHTML) fs.hidden = false; }); }
 
     document.getElementById('devoPlanBackLink').addEventListener('click', renderDevoPlanGrid);
@@ -14288,7 +14299,7 @@ async function renderDiscipleshipApp() {
     const segDone = planSegmentDone[planDay];
     renderDayChecklist(refs, segDone);
     updateDayCompleteUI();
-    if (window.fjRT) window.fjRT.slot(document.getElementById('planRTSlot'), { planKey: '365', title: '365-Day Bible Reading Plan', total: 365, getDone: () => planCompletedDays.slice(), goDay: n => { planDay = n; savePlanProgress(); loadPlanDay(); window.scrollTo(0, 0); } });
+    if (window.fjRT) window.fjRT.slot(document.getElementById('planRTSlot'), { day: planDay, planKey: '365', title: '365-Day Bible Reading Plan', total: 365, getDone: () => planCompletedDays.slice(), goDay: n => { planDay = n; savePlanProgress(); loadPlanDay(); window.scrollTo(0, 0); } });
 
     vsClear();
     reader.innerHTML = `<div class="bible-loading">Loading Day ${planDay}…</div>`;
@@ -15845,14 +15856,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (d > g.total_days) return 'Finished';
     return 'Day ' + d + ' of ' + g.total_days;
   }
-  function rtTodayLine(g) {
-    var d = rtDayOf(g); if (d < 1) return 'Everyone starts Day 1 on ' + rtFmt(g.start_date) + '.';
-    var day = rtShownDay(g), joined = (g.members || []).filter(function (m) { return m.status === 'joined'; });
+  function rtTodayLine(g, viewDay) {
+    var d = rtDayOf(g); if (d < 1 && !viewDay) return 'Everyone starts Day 1 on ' + rtFmt(g.start_date) + '.';
+    var day = viewDay || rtShownDay(g), joined = (g.members || []).filter(function (m) { return m.status === 'joined'; });
     var n = joined.filter(function (m) { return rtDoneOn(g, m.user_id, day); }).length;
     return n + ' of ' + joined.length + ' finished Day ' + day;
   }
-  function rtFaces(g) {
-    var day = rtShownDay(g), started = rtDayOf(g) >= 1;
+  function rtFaces(g, viewDay) {
+    var day = viewDay || rtShownDay(g), started = viewDay ? true : rtDayOf(g) >= 1;
     return '<div class="rt-faces">' + (g.members || []).map(function (m) {
       var joined = m.status === 'joined';
       return '<div class="rt-face">' + rtAv(m, joined && started && rtDoneOn(g, m.user_id, day), joined ? '' : 'pending') + '<em>' + esc(m.user_id === rt.me ? 'You' : rtFirst(m.name)) + '</em></div>';
@@ -15879,16 +15890,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     } catch (e) {}
     var html = mine.map(function (g) {
-      var d = rtDayOf(g), day = rtShownDay(g), canOpen = d >= 1 && d <= g.total_days;
-      return '<div class="rt-card"><div class="rt-h"><b>Reading together</b><span>' + esc(rtStatusText(g)) + '</span></div>' + rtFaces(g) +
-        '<div class="rt-sub">' + esc(rtTodayLine(g)) + '</div><div class="rt-btns">' +
-        (canOpen ? '<button type="button" class="rt-btn dark" data-rt-open="' + esc(g.plan_key) + '" data-day="' + day + '">Open Day ' + day + '</button>' : '') +
+      var d = rtDayOf(g), gday = rtShownDay(g), canOpen = d >= 1 && d <= g.total_days;
+      var view = (o.day && o.day <= g.total_days) ? o.day : gday, nC = (g.comment_counts || {})[String(view)] || 0;
+      return '<div class="rt-card"><div class="rt-h"><b>Reading together</b><span>' + esc(view !== gday && canOpen ? 'Group is on Day ' + gday : rtStatusText(g)) + '</span></div>' + rtFaces(g, view) +
+        '<div class="rt-sub">' + esc(rtTodayLine(g, view)) + '</div><div class="rt-btns">' +
+        '<button type="button" class="rt-btn dark" data-rt-comments="' + esc(g.id) + '" data-day="' + view + '">Day ' + view + ' comments' + (nC ? ' (' + nC + ')' : '') + '</button>' +
+        (canOpen && view !== gday ? '<button type="button" class="rt-btn" data-rt-open="' + esc(g.plan_key) + '" data-day="' + gday + '">Go to Day ' + gday + '</button>' : '') +
         '<button type="button" class="rt-btn" data-rt-detail="' + esc(g.id) + '">Details</button></div></div>';
     }).join('');
     html += '<button type="button" class="rt-cta" data-rt-new>' + IC.people + '<span>' + (mine.length ? 'Start another group' : 'Read this plan with friends') + '</span></button>';
     el.innerHTML = html;
     el.querySelectorAll('[data-rt-open]').forEach(function (b) { b.addEventListener('click', function () { if (o.goDay) o.goDay(+b.dataset.day); else rtOpenDay(b.dataset.rtOpen, +b.dataset.day); }); });
     el.querySelectorAll('[data-rt-detail]').forEach(function (b) { b.addEventListener('click', function () { rtDetail(b.dataset.rtDetail); }); });
+    el.querySelectorAll('[data-rt-comments]').forEach(function (b) { b.addEventListener('click', function () { rtComments(b.dataset.rtComments, +b.dataset.day); }); });
     var nb = el.querySelector('[data-rt-new]'); if (nb) nb.addEventListener('click', function () { rtInvite({ planKey: o.planKey, title: o.title, total: o.total }); });
   }
   async function rtSetDay(planKey, day, done) {
@@ -15977,6 +15991,48 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
 
+
+  // ---- comments on a reading day ----
+  var rtPoll = null;
+  function rtAgo(iso) { return ago(iso); }
+  async function rtComments(gid, day) {
+    var g = (rt.groups || []).filter(function (x) { return x.id === gid; })[0];
+    var title = 'Day ' + day + ' comments';
+    function draw(list, keep) {
+      var html = rtHead(title) + '<p class="rt-lead">' + esc(g ? g.title : '') + ' · share what God is showing you in today\'s reading.</p>' +
+        '<div class="rt-list rt-thread" id="rtThread">' + (list.length ? list.map(function (c) {
+          return '<div class="rt-cm"><div class="rt-cm-h">' + rtAv({ name: c.name, photo: c.photo }, false) + '<div class="rt-cm-w"><b>' + esc(c.mine ? 'You' : c.name) + '</b><span>' + rtAgo(c.created_at) + '</span></div>' +
+            (c.can_delete ? '<button type="button" class="rt-cm-x" data-del="' + esc(c.id) + '" aria-label="Delete comment">Delete</button>' : '') + '</div><p>' + esc(c.body).replace(/\n/g, '<br>') + '</p></div>';
+        }).join('') : '<div class="rt-row" style="color:rgba(10,10,10,.55)">No comments yet. Be the first to share.</div>') + '</div>' +
+        '<div id="rtCErr"></div><textarea id="rtCBox" class="rt-cbox" rows="3" maxlength="1000" placeholder="What is God saying to you?">' + esc(keep || '') + '</textarea>' +
+        '<div class="rt-btns"><button type="button" class="rt-btn dark" id="rtCPost">Post</button></div>';
+      var panel = $('rtPanel'), top = panel ? panel.scrollTop : 0;
+      rtSheetOpen(html); if (panel && keep != null) panel.scrollTop = top;
+      var box = $('rtCBox');
+      $('rtCPost').addEventListener('click', async function () {
+        var txt = box.value.trim(); if (!txt) return;
+        $('rtCPost').disabled = true;
+        try { await rpc('post_group_comment', { p_group: gid, p_day: day, p_body: txt }); await load(''); rtRefreshAll(); }
+        catch (e) { $('rtCErr').innerHTML = '<p class="rt-err">' + esc(errText(e)) + '</p>'; $('rtCPost').disabled = false; }
+      });
+      $('rtPanel').querySelectorAll('[data-del]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap to confirm'; return; }
+          try { await rpc('delete_group_comment', { p_comment: b.dataset.del }); await load(box.value); rtRefreshAll(); } catch (e) {}
+        });
+      });
+      var x = $('rtPanel').querySelector('.rt-x'); if (x) x.addEventListener('click', function () { if (rtPoll) { clearInterval(rtPoll); rtPoll = null; } });
+    }
+    async function load(keep) { var list = []; try { list = (await rpc('get_group_comments', { p_group: gid, p_day: day })) || []; } catch (e) {} draw(list, keep); }
+    await load(null);
+    if (rtPoll) clearInterval(rtPoll);
+    rtPoll = setInterval(async function () {
+      var sh = $('rtSheet'); if (!sh || !sh.classList.contains('open') || !$('rtCBox')) { clearInterval(rtPoll); rtPoll = null; return; }
+      if (document.activeElement === $('rtCBox') || $('rtCBox').value) return;   // don't redraw while someone is typing
+      load('');
+    }, 20000);
+  }
+
   // ---- group details ----
   async function rtDetail(id) {
     await rtLoad();
@@ -15992,13 +16048,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (isJoined && started ? '<div class="rt-dots">' + last7.map(function (dd) { return '<span class="rt-dot' + (rtDoneOn(g, m.user_id, dd) ? ' on' : '') + (dd === day ? ' today' : '') + '"></span>'; }).join('') + '</div>' : '') + '</div>';
     }).join('');
     rtSheetOpen(rtHead(g.title) +
-      '<p class="rt-lead">' + esc(rtStatusText(g)) + ' · started ' + esc(rtFmt(g.start_date)) + ' · ' + joined.length + ' reading' + (started ? '<br>' + esc(rtTodayLine(g)) : '') + '</p>' +
+      '<p class="rt-lead">' + esc(rtStatusText(g)) + ' · started ' + esc(rtFmt(g.start_date)) + ' · ' + joined.length + ' reading<br>Everyone reads at their own pace. You\'ll see when each person finishes a day.' + (started ? '<br>' + esc(rtTodayLine(g)) : '') + '</p>' +
       (started ? '<p class="rt-lead" style="margin:-6px 0 8px">Dots show the last ' + last7.length + ' day' + (last7.length === 1 ? '' : 's') + '; the circled one is today.</p>' : '') +
       '<div class="rt-list">' + rows + '</div><div class="rt-btns">' +
       (started && d <= g.total_days ? '<button type="button" class="rt-btn dark" id="rtOpenDay">Open Day ' + day + '</button>' : '') +
+      '<button type="button" class="rt-btn" id="rtCmts">Day ' + day + ' comments</button>' +
       '<button type="button" class="rt-btn" id="rtInviteMore">Invite friends</button>' +
       '<button type="button" class="rt-btn" id="rtLeave">Leave group</button></div>');
     var od = $('rtOpenDay'); if (od) od.addEventListener('click', function () { rtOpenDay(g.plan_key, day); });
+    $('rtCmts').addEventListener('click', function () { rtComments(g.id, day); });
     $('rtInviteMore').addEventListener('click', function () { rtInvite({ groupId: g.id }); });
     $('rtLeave').addEventListener('click', function () {
       var b = $('rtLeave');
@@ -16040,7 +16098,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   window.fjFriendsOpen = open;
-  window.fjRT = { slot: rtSlot, setDay: rtSetDay, invite: rtInvite, detail: rtDetail };
+  window.fjRT = { slot: rtSlot, setDay: rtSetDay, invite: rtInvite, detail: rtDetail, comments: rtComments };
   window.fjFriendsStop = stopCam;
   window.fjFriendsRefresh = refreshHome;
   window.fjFriendPost = post;
