@@ -760,6 +760,8 @@ let viewingChurchDirectory = false;
 let viewingSpiritualGifts = false;
 let giftsAdminType = 'gifts';
 let giftsTakersRange = 'all';   // all | today | 7d | mtd
+let giftsTakersPage = 0;
+const GIFTS_TAKERS_PAGE_SIZE = 10;
 let giftsTakersType = 'all';    // all | gifts | fivefold
 let giftsAdminCache = null; // { results, profilesById, shareById }
 // Which status tab is active in the church sidebar list — 'all' shows
@@ -4194,7 +4196,8 @@ async function initVideoChurches(){
     if(error){ listEl.innerHTML = '<span style="font-size:13px;color:#b00020;">Could not load: ' + esc(error.message) + ' (has the video-churches SQL been run?)</span>'; return; }
     rows = data || [];
     listEl.innerHTML = rows.length ? rows.map((r, i) => `
-      <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border,#eee);${r.active ? '' : 'opacity:.5;'}">
+      <div data-vc-row="${esc(r.id)}" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border,#eee);background:var(--card,#fff);${r.active ? '' : 'opacity:.5;'}">
+        <div data-vc-handle="${esc(r.id)}" title="Drag to reorder" style="cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px 8px;font-size:18px;line-height:1;color:var(--ink-soft);flex:none;">&#8942;&#8942;</div>
         <div style="flex:1;min-width:0;"><strong>${esc(r.name)}</strong><div style="font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;">${esc(r.channel_id)}${r.active ? '' : ' · hidden'}</div></div>
         <button type="button" class="mini-btn" data-vc-up="${esc(r.id)}" ${i === 0 ? 'disabled' : ''} title="Move up">&uarr;</button>
         <button type="button" class="mini-btn" data-vc-down="${esc(r.id)}" ${i === rows.length - 1 ? 'disabled' : ''} title="Move down">&darr;</button>
@@ -4211,6 +4214,57 @@ async function initVideoChurches(){
     for(let k = 0; k < order.length; k++) await supabaseClient.from('video_churches').update({ sort_order: (k + 1) * 10 }).eq('id', order[k]);
     await load();
   }
+  // Drag to reorder: grab the dots on the left of a church and slide it up or down (finger or mouse).
+  let drag = null;
+  listEl.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('[data-vc-handle]'); if(!h || drag) return;
+    const els = Array.from(listEl.querySelectorAll('[data-vc-row]'));
+    const el = h.closest('[data-vc-row]');
+    drag = { id: el.dataset.vcRow, el, els, from: els.indexOf(el), to: els.indexOf(el), startY: e.clientY, startScroll: window.scrollY, pid: e.pointerId, h: el.offsetHeight, y: e.clientY };
+    try { h.setPointerCapture(e.pointerId); } catch(_){}
+    els.forEach(x => { x.style.transition = x === el ? 'none' : 'transform .12s'; });
+    el.style.position = 'relative'; el.style.zIndex = '5'; el.style.boxShadow = '0 6px 18px rgba(0,0,0,.18)'; el.style.cursor = 'grabbing';
+    e.preventDefault();
+  });
+  function dragPlace(){
+    const d = drag; if(!d) return;
+    const dy = (d.y - d.startY) + (window.scrollY - d.startScroll);
+    d.el.style.transform = 'translateY(' + dy + 'px)';
+    let to = d.from + Math.round(dy / d.h);
+    to = Math.max(0, Math.min(d.els.length - 1, to));
+    d.to = to;
+    d.els.forEach((x, i) => {
+      if(x === d.el) return;
+      let shift = 0;
+      if(d.from < to && i > d.from && i <= to) shift = -d.h;
+      else if(d.from > to && i >= to && i < d.from) shift = d.h;
+      x.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+    });
+  }
+  listEl.addEventListener('pointermove', (e) => {
+    if(!drag || e.pointerId !== drag.pid) return;
+    drag.y = e.clientY;
+    // keep the page scrolling when the finger nears the top or bottom edge
+    if(e.clientY < 70) window.scrollBy(0, -12); else if(e.clientY > window.innerHeight - 70) window.scrollBy(0, 12);
+    dragPlace();
+  });
+  async function dragEnd(e, cancel){
+    if(!drag || e.pointerId !== drag.pid) return;
+    const d = drag; drag = null;
+    d.els.forEach(x => { x.style.transform = ''; x.style.transition = ''; x.style.position = ''; x.style.zIndex = ''; x.style.boxShadow = ''; x.style.cursor = ''; });
+    if(cancel || d.to === d.from) return;
+    const order = rows.map(r => r.id);
+    order.splice(d.to, 0, order.splice(d.from, 1)[0]);
+    // show the new order right away, then save it
+    rows = order.map(id => rows.find(r => r.id === id));
+    say('Saving the new order…');
+    const results = await Promise.all(order.map((id, k) => supabaseClient.from('video_churches').update({ sort_order: (k + 1) * 10 }).eq('id', id)));
+    const bad = results.find(x => x.error);
+    say(bad ? 'Could not save the order: ' + bad.error.message : 'Order saved.', !!bad);
+    await load();
+  }
+  listEl.addEventListener('pointerup', (e) => dragEnd(e, false));
+  listEl.addEventListener('pointercancel', (e) => dragEnd(e, true));
   listEl.onclick = async (e) => {
     const t = e.target.closest('button'); if(!t) return;
     const find = id => rows.find(r => r.id === id);
@@ -7926,7 +7980,7 @@ function renderSpiritualGiftsBody(){
     ${giftFeedbackSummaryHtml(type, results, feedbackByResult, profilesById)}
 
     <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;margin:8px 0 4px;">Who's taken it <span id="gifts-takers-count" style="font-weight:400;color:var(--ink-soft);font-size:14px;"></span></h3>
-    <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">Both assessments in one list, newest first. This list is not affected by the tabs above.</p>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">Both assessments in one list, newest first, 10 at a time. Export (CSV) still includes everyone in the current filter. This list is not affected by the tabs above.</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
       ${[['today','Today'],['7d','Last 7 Days'],['mtd','This Month'],['all','All']].map(([k, l]) => `<button class="mini-btn" data-takers-range="${k}" ${k === giftsTakersRange ? 'style="background:var(--ink);color:#fff;border-color:var(--ink);"' : ''}>${l}</button>`).join('')}
     </div>
@@ -7941,6 +7995,7 @@ function renderSpiritualGiftsBody(){
       <thead><tr><th>Person</th><th>Church</th><th class="ff-only-col">Church role</th><th>Assessment</th><th>Top results</th><th>Taken</th><th>Accuracy</th></tr></thead>
       <tbody id="gifts-takers-tbody"></tbody>
     </table></div>
+    <div id="gifts-takers-pager" style="display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 18px;font-size:13px;color:var(--ink-soft);"></div>
     ${giftQuestionBankHtml(type)}
     </div>`;
 
@@ -7960,7 +8015,8 @@ function renderSpiritualGiftsBody(){
 
   const tbody = document.getElementById('gifts-takers-tbody');
   let shownRows = rowsData;
-  function drawRows(){
+  function drawRows(resetPage){
+    if(resetPage) giftsTakersPage = 0;
     const q = (document.getElementById('gifts-search').value || '').trim().toLowerCase();
     const since = giftsTakersRange === 'all' ? null : rangeStartDate(giftsTakersRange);
     shownRows = rowsData.filter(d =>
@@ -7973,8 +8029,23 @@ function renderSpiritualGiftsBody(){
     let ffStyle = document.getElementById('ff-col-style');
     if(!ffStyle){ ffStyle = document.createElement('style'); ffStyle.id = 'ff-col-style'; document.head.appendChild(ffStyle); }
     ffStyle.textContent = giftsTakersType === 'gifts' ? '.ff-only-col{display:none;}' : '';
-    if(!shownRows.length){ tbody.innerHTML = `<tr><td colspan="${colCount}" style="color:var(--ink-soft);">${(q || since || giftsTakersType !== 'all') ? 'No matches.' : 'No one yet.'}</td></tr>`; return; }
-    tbody.innerHTML = shownRows.map(d => `
+    const pager = document.getElementById('gifts-takers-pager');
+    if(!shownRows.length){ pager.innerHTML = ''; tbody.innerHTML = `<tr><td colspan="${colCount}" style="color:var(--ink-soft);">${(q || since || giftsTakersType !== 'all') ? 'No matches.' : 'No one yet.'}</td></tr>`; return; }
+    // Newest 10 at a time, with arrows to page through the rest.
+    const pageCount = Math.ceil(shownRows.length / GIFTS_TAKERS_PAGE_SIZE);
+    if(giftsTakersPage > pageCount - 1) giftsTakersPage = pageCount - 1;
+    if(giftsTakersPage < 0) giftsTakersPage = 0;
+    const pageStart = giftsTakersPage * GIFTS_TAKERS_PAGE_SIZE;
+    const pageRows = shownRows.slice(pageStart, pageStart + GIFTS_TAKERS_PAGE_SIZE);
+    pager.innerHTML = pageCount > 1
+      ? `<button type="button" class="mini-btn" id="gifts-prev" ${giftsTakersPage === 0 ? 'disabled' : ''} aria-label="Newer">&larr;</button>
+         <span>${pageStart + 1}&ndash;${pageStart + pageRows.length} of ${shownRows.length}</span>
+         <button type="button" class="mini-btn" id="gifts-next" ${giftsTakersPage >= pageCount - 1 ? 'disabled' : ''} aria-label="Older">&rarr;</button>`
+      : '';
+    const prevBtn = document.getElementById('gifts-prev'), nextBtn = document.getElementById('gifts-next');
+    if(prevBtn) prevBtn.onclick = () => { giftsTakersPage--; drawRows(); };
+    if(nextBtn) nextBtn.onclick = () => { giftsTakersPage++; drawRows(); };
+    tbody.innerHTML = pageRows.map(d => `
       <tr class="clickable" data-gifts-result="${d.r.id}">
         <td><div class="student-name">${escapeHtmlReport(d.name)}</div><div class="student-email">${escapeHtmlReport(d.email)}</div></td>
         <td>${d.takerChurch
@@ -7996,12 +8067,12 @@ function renderSpiritualGiftsBody(){
   }
   content.querySelectorAll('details.gifts-sec').forEach(d => d.addEventListener('toggle', () => { giftsSecOpen[d.dataset.gsec] = d.open; }));
   drawRows();
-  document.getElementById('gifts-search').addEventListener('input', drawRows);
+  document.getElementById('gifts-search').addEventListener('input', () => drawRows(true));
   content.querySelectorAll('[data-gifts-type]').forEach(btn => {
     btn.addEventListener('click', () => { giftsAdminType = btn.dataset.giftsType; renderSpiritualGiftsBody(); });
   });
-  content.querySelectorAll('[data-takers-range]').forEach(btn => btn.addEventListener('click', () => { giftsTakersRange = btn.dataset.takersRange; renderSpiritualGiftsBody(); }));
-  content.querySelectorAll('[data-takers-type]').forEach(btn => btn.addEventListener('click', () => { giftsTakersType = btn.dataset.takersType; renderSpiritualGiftsBody(); }));
+  content.querySelectorAll('[data-takers-range]').forEach(btn => btn.addEventListener('click', () => { giftsTakersRange = btn.dataset.takersRange; giftsTakersPage = 0; renderSpiritualGiftsBody(); }));
+  content.querySelectorAll('[data-takers-type]').forEach(btn => btn.addEventListener('click', () => { giftsTakersType = btn.dataset.takersType; giftsTakersPage = 0; renderSpiritualGiftsBody(); }));
   document.getElementById('gifts-export-btn').addEventListener('click', () => {
     // Exports exactly what the list is showing (range, assessment and search filters applied).
     const giftKeys = FJ.ASSESSMENTS.gifts.categories.map(c => c.key);
