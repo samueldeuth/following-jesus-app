@@ -7927,7 +7927,7 @@ function latestPerPerson(results, type){
 // add_pastor_referral_to_church_leaders); only a super admin can use them.
 // ---------------------------------------------------------------------------
 const PR_STATUSES = ['new','checked','approved','contacted','replied','ordered','closed','duplicate'];
-const PR_SOURCE_LABEL = { 'form: refer-your-pastor page': 'Refer page', 'form: thank-you page': 'Thank-you page', 'email reply': 'Email reply' };
+const PR_SOURCE_LABEL = { 'form: refer-your-pastor page': 'Refer page', 'form: thank-you page': 'Thank-you page', 'form: pastor-to-pastor page': 'Pastor page', 'email reply': 'Email reply' };
 function prTodayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function prDate(v){ return v ? new Date(v).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : ''; }
 function prDueDate(v){ return v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }) : ''; }
@@ -8021,7 +8021,10 @@ function prFirstName(full, stripTitle){
 const PR_SAMPLE_LINK = 'https://followingjesusbook.com/pages/pastor-referral-book-preview';
 function prDrafts(r){
   const P = prFirstName(r.pastor_name, true);
-  const R = prFirstName(r.referrer_name, false);
+  // A referral from the pastor-to-pastor page comes from a pastor, so name them as "Pastor {first}".
+  const fromPastor = r.source === 'form: pastor-to-pastor page';
+  const R0 = prFirstName(r.referrer_name, fromPastor);
+  const R = R0 && fromPastor ? 'Pastor ' + R0 : R0;
   const who = R || 'A friend';
   const whoLower = R || 'a friend';
   const greet = P ? 'Hi Pastor ' + P + ',' : 'Hello,';
@@ -8042,7 +8045,7 @@ function prDrafts(r){
     thanks: {
       title: 'Thank-you to the person who referred them (after the pastor replies or orders)', from: 'info@followingjesusbook.com', to: r.referrer_email,
       subject: 'Thank you, and I reached out to ' + pname,
-      body: `${R ? 'Hi ' + R + ',' : 'Hello,'}\n\nThank you for suggesting ${pname}${church ? ' at ' + church : ''}. I reached out personally, and it means a lot that you'd pass Following Jesus along.\n\nIf anyone else comes to mind, I'm glad to reach out to them too. You can send a name here anytime:\nhttps://followingjesus.com/refer-your-pastor${giftLine}\n\nGrateful for you,`
+      body: `${R0 ? 'Hi ' + (fromPastor ? 'Pastor ' : '') + R0 + ',' : 'Hello,'}\n\nThank you for suggesting ${pname}${church ? ' at ' + church : ''}. I reached out personally, and it means a lot that you'd pass Following Jesus along.\n\nIf anyone else comes to mind, I'm glad to reach out to them too. You can send a name here anytime:\nhttps://followingjesus.com/refer-your-pastor${giftLine}\n\nGrateful for you,`
     }
   };
 }
