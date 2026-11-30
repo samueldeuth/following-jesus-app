@@ -98,7 +98,7 @@ footer a{color:var(--ember)}
 <main>
 <section class="hero"><div class="wrap">
 <h1>Who's your pastor, or which pastor would you like to connect us with?</h1>
-<p>Tell us who to reach out to, whether it's your own pastor or a pastor friend. Samuel will email them personally, and you will get four free books as our thank-you.</p>
+<p>Tell us who to reach out to, whether it's your own pastor or a pastor friend. Pastor Samuel will email them personally. Nothing is automated. You will get four free books as our thank-you.</p>
 </div></section>
 
 <section class="page"><div class="wrap"><div class="card">
@@ -134,6 +134,26 @@ footer a{color:var(--ember)}
   var EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   var form=document.getElementById('referForm'),err=document.getElementById('referErr'),btn=document.getElementById('referBtn');
   function showErr(t){err.textContent=t;err.hidden=false;}
+  // Saves the referral to the Pastor Referrals database. Never throws and never blocks the page.
+  var SB_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZmxybWlpZmpqamJvZWltbnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTQ3NDUsImV4cCI6MjEwMjkzMDc0NX0.CeHfkR5PIH1dLW6JUPAoHSwx_AcQkFg0HtFQXV9jk5A'; // public anon key, same one the rest of the site uses
+  function saveReferral(d, source){
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 6000);
+    return fetch(SB_URL + '/rest/v1/rpc/submit_pastor_referral', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        p_referrer_name: d.referrerName || '', p_referrer_email: d.referrerEmail || '',
+        p_pastor_name: d.pastorName, p_pastor_email: d.pastorEmail,
+        p_pastor_church: d.church || null, p_note: d.note || null,
+        p_source: source, p_hp: d.website || ''
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function(r){ clearTimeout(timer); return r.ok ? r.json() : null; })
+      .then(function(j){ return !!(j && j.ok); })
+      .catch(function(){ clearTimeout(timer); return false; });
+  }
   form.addEventListener('submit',function(e){
     e.preventDefault();err.hidden=true;
     var d={};new FormData(form).forEach(function(v,k){d[k]=String(v).trim();});
@@ -142,9 +162,14 @@ footer a{color:var(--ember)}
     if(!d.referrerName){showErr("Please add your name.");return;}
     if(!EMAIL.test(d.referrerEmail||'')){showErr("Please add a valid email for you.");return;}
     btn.disabled=true;btn.textContent='Sending…';
-    fetch('/.netlify/functions/submit-pastor-referral',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
-    .then(function(res){if(!res.ok)throw new Error('bad status');window.location.href='/referral-gift.html';})
-    .catch(function(){btn.disabled=false;btn.textContent='Send and get my free books';showErr("Something went wrong and it didn't send. Please try again, or email info@followingjesusbook.com.");});
+    // Two things happen: the email to info@ (as before) and the save to the database. Either one working counts as sent.
+    var mail=fetch('/.netlify/functions/submit-pastor-referral',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(res){return res.ok;}).catch(function(){return false;});
+    var saved=saveReferral(d,'form: refer-your-pastor page');
+    Promise.all([mail,saved]).then(function(r){
+      if(r[0]||r[1]){window.location.href='/referral-gift.html';return;}
+      btn.disabled=false;btn.textContent='Send and get my free books';showErr("Something went wrong and it didn't send. Please try again, or email info@followingjesusbook.com.");
+    });
   });
 })();
 </script>

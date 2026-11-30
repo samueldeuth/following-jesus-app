@@ -166,6 +166,26 @@ footer a{color:var(--ember)}
   var err = document.getElementById('referErr');
   var btn = document.getElementById('referBtn');
   function showErr(t){ err.textContent = t; err.hidden = false; }
+  // Saves the referral to the Pastor Referrals database. Never throws and never blocks the page.
+  var SB_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZmxybWlpZmpqamJvZWltbnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTQ3NDUsImV4cCI6MjEwMjkzMDc0NX0.CeHfkR5PIH1dLW6JUPAoHSwx_AcQkFg0HtFQXV9jk5A'; // public anon key, same one the rest of the site uses
+  function saveReferral(d, source){
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 6000);
+    return fetch(SB_URL + '/rest/v1/rpc/submit_pastor_referral', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        p_referrer_name: d.referrerName || '', p_referrer_email: d.referrerEmail || '',
+        p_pastor_name: d.pastorName, p_pastor_email: d.pastorEmail,
+        p_pastor_church: d.church || null, p_note: d.note || null,
+        p_source: source, p_hp: d.website || ''
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function(r){ clearTimeout(timer); return r.ok ? r.json() : null; })
+      .then(function(j){ return !!(j && j.ok); })
+      .catch(function(){ clearTimeout(timer); return false; });
+  }
   form.addEventListener('submit', function(e){
     e.preventDefault();
     err.hidden = true;
@@ -175,12 +195,15 @@ footer a{color:var(--ember)}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.pastorEmail || '')){ showErr("Please add a valid email for the pastor."); return; }
     if(d.referrerEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.referrerEmail)){ showErr("Your email doesn't look right. You can also leave it blank."); return; }
     btn.disabled = true; btn.textContent = 'Sending…';
-    fetch('/.netlify/functions/submit-pastor-referral', {
+    // The email to info@ (as before) and the save to the database. Either one working counts as sent.
+    var mail = fetch('/.netlify/functions/submit-pastor-referral', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(d)
-    }).then(function(res){
-      if(!res.ok) throw new Error('bad status');
+    }).then(function(res){ return res.ok; }).catch(function(){ return false; });
+    var saved = saveReferral(d, 'form: thank-you page');
+    Promise.all([mail, saved]).then(function(r){
+      if(!(r[0] || r[1])) throw new Error('not sent');
       document.getElementById('referWrap').innerHTML =
         '<div class="thanks"><h3>Thank you.</h3><p>We got it. Samuel will reach out to ' +
         d.pastorName.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }) +
