@@ -8015,30 +8015,34 @@ function prFirstName(full, stripTitle){
   let n = String(full || '').trim();
   if(stripTitle) n = n.replace(/^(pastor|pst\.?|rev\.?|reverend|dr\.?)\s+/i, '');
   n = (n.split(/\s+/)[0] || '').replace(/[,;&]+$/, '');
+  if(stripTitle && /^(pastor|pst\.?|rev\.?|reverend|dr\.?)$/i.test(n)) n = ''; // a title with no name
   return n ? n.charAt(0).toUpperCase() + n.slice(1) : '';
 }
 const PR_SAMPLE_LINK = 'https://followingjesusbook.com/pages/pastor-referral-book-preview';
 function prDrafts(r){
-  const P = prFirstName(r.pastor_name, true) || 'friend';
+  const P = prFirstName(r.pastor_name, true);
   const R = prFirstName(r.referrer_name, false);
   const who = R || 'A friend';
-  const greet = 'Pastor ' + P + ',';
+  const whoLower = R || 'a friend';
+  const greet = P ? 'Hi Pastor ' + P + ',' : 'Hello,';
   const church = (r.pastor_church || '').trim();
+  const pname = (!P && /^(pastor|pst\.?|rev\.?|reverend|dr\.?)?$/i.test((r.pastor_name || '').trim())) ? 'your pastor' : (r.pastor_name || '').trim();
+  const giftLine = r.source === 'email reply' ? '\n\nYour four free books are here: https://followingjesus.com/referral-gift.html' : '';
   return {
     intro: {
       title: 'Intro email', from: 'samuel@followingjesusbook.com', to: r.pastor_email,
       subject: who + ' suggested I reach out',
-      body: `${greet}\n\nMy name is Samuel Deuth. I write discipleship resources for churches, built on the foundation of the Following Jesus book and associated resources. ${R ? R : 'A friend'} mentioned you and thought this might be a good fit for you and your church family.\n\nWe put together resources that churches use for new-believer classes, baptism prep, and discipleship groups.\n\nTo learn more about the book and view a free sample, click here: ${PR_SAMPLE_LINK}\n\nI'd also like to send you a copy to look through. Reply with the best mailing address and I'll get it out. If you'd rather talk it through, reply with a good time and I'll call you.\n\nGlad to be connected,`
+      body: `${greet}\n\nMy name is Samuel Deuth. I write discipleship resources for churches, built on the foundation of the Following Jesus book. ${who} mentioned you and thought this might be a good fit for you and your church family.\n\nChurches use these resources for new-believer classes, baptism prep, and discipleship groups.\n\nTo learn more about the book and view a free sample, click here:\n${PR_SAMPLE_LINK}\n\nI'd also like to send you a copy to look through. Reply with the best mailing address and I'll get it out. If you'd rather talk it through, reply with a good time and I'll call you.\n\nGlad to be connected,`
     },
     followup: {
       title: 'Follow-up email (about a week later, if no reply)', from: 'samuel@followingjesusbook.com', to: r.pastor_email,
       subject: 'Following up: ' + who + ' suggested I reach out',
-      body: `${greet}\n\nI wrote to you last week because ${R ? R : 'a friend'} thought Following Jesus Discipleship Resources could serve your church. I did not want my note to get buried.\n\nTo learn more about the book and view a free sample, click here: ${PR_SAMPLE_LINK}\n\nIf you are looking for a simple but effective way to disciple new believers or prepare people for baptism, I'd like to send you a copy to look through. Reply with a mailing address and I will get it out. This is my last note on this, so you won't hear from me again unless you reply.\n\nGrateful for the work you're doing,`
+      body: `${greet}\n\nI wrote to you last week because ${whoLower} thought Following Jesus Discipleship Resources could serve your church. I did not want my note to get buried.\n\nTo learn more about the book and view a free sample, click here:\n${PR_SAMPLE_LINK}\n\nIf you are looking for a simple but effective way to disciple new believers or prepare people for baptism, I'd like to send you a copy to look through. Reply with a mailing address and I will get it out. This is my last note on this, so you won't hear from me again unless you reply.\n\nGrateful for the work you're doing,`
     },
     thanks: {
       title: 'Thank-you to the person who referred them (after the pastor replies or orders)', from: 'info@followingjesusbook.com', to: r.referrer_email,
-      subject: 'Thank you, and I reached out to ' + (r.pastor_name || 'your pastor'),
-      body: `${R ? R + ',' : 'Hello,'}\n\nThank you for suggesting ${r.pastor_name || 'your pastor'}${church ? ' at ' + church : ''}. I reached out personally. It means a lot that you'd pass Following Jesus along.\n\nI'll let you know how it goes. If anyone else comes to mind, I'm glad to reach out to them too.\n\nGrateful for you,`
+      subject: 'Thank you, and I reached out to ' + pname,
+      body: `${R ? 'Hi ' + R + ',' : 'Hello,'}\n\nThank you for suggesting ${pname}${church ? ' at ' + church : ''}. I reached out personally, and it means a lot that you'd pass Following Jesus along.\n\nIf anyone else comes to mind, I'm glad to reach out to them too. You can send a name here anytime:\nhttps://followingjesus.com/refer-your-pastor${giftLine}\n\nGrateful for you,`
     }
   };
 }
