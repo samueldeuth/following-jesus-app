@@ -254,6 +254,11 @@
   .qa-reply{background:var(--bg-soft);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:8px;}
   .qa-reply .label{font-size:11px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:3px;}
 
+  .session-plain{margin-bottom:22px;}
+  .session-plain-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-weight:600;font-size:14.5px;padding:0 0 8px;margin-bottom:12px;border-bottom:1px solid var(--line);}
+  .session-plain .session-group-body{padding:0;}
+  .session-plain .session-group-body .qa-block{border:none;border-radius:0;padding:0;margin-bottom:0;}
+  .session-plain .session-group-body .qa-block + .qa-block{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;}
   .session-group{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;}
   .session-group summary{
     cursor:pointer;padding:14px 18px;font-weight:600;font-size:14.5px;
@@ -7697,13 +7702,13 @@ async function renderStudentDetail(studentId, courseId){
     // collapsed so a student with many sessions doesn't load into a
     // wall of answers.
     return `
-      <details class="session-group" ${idx===0 ? 'open' : ''}>
-        <summary>
+      <div class="session-plain">
+        <div class="session-plain-head">
           <span>${g.session.title}</span>
-          <span class="session-progress">${answeredCount}/${g.questions.length} answered <span class="chevron">›</span></span>
-        </summary>
+          <span class="session-progress">${answeredCount}/${g.questions.length} answered</span>
+        </div>
         <div class="session-group-body">${qaHtml}</div>
-      </details>`;
+      </div>`;
   }).join('');
 
   // Every enrollment this person has, across every church and course --
@@ -7735,14 +7740,15 @@ async function renderStudentDetail(studentId, courseId){
     </div>`;
 
   content.innerHTML = `
+    <div id="student-detail-page">
     <div class="back-link" id="back-to-list">&larr; Back to ${viewingAllStudents ? 'All Students' : (activeCourseId ? (NON_WHITE_LABEL_COURSES.find(c => c.id === activeCourseId)?.title || 'course') : (row?.church_name || 'students'))}</div>
     <h2 style="font-family:'Space Grotesk',sans-serif;margin-bottom:4px;">${row?.full_name || 'Student'}</h2>
     <p style="color:var(--ink-soft);font-size:13.5px;margin-top:0;margin-bottom:16px;">${row?.student_email || ''}</p>
     ${enrollmentsTableHtml}
     <div id="student-gifts-panel"></div>
     <h3 style="font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 12px;">${row?.course_title || 'This course'} — Discussion Answers</h3>
-    ${sessionGroups.length ? `<div style="margin-bottom:14px;"><button class="mini-btn" id="expand-all-btn">Expand All</button> <button class="mini-btn" id="collapse-all-btn">Collapse All</button></div>` : ''}
     ${sessionsHtml || '<p style="color:var(--ink-soft);">No discussion questions found for this course.</p>'}
+    </div>
   `;
 
   renderStudentGiftsPanel(studentId);
@@ -7966,11 +7972,13 @@ async function loadPastorReferrals(){
 
 function drawPastorReferrals(){
   const content = document.getElementById('content');
-  const counts = { all: prRows.length };
+  const isDone = r => r.status === 'closed' || r.status === 'duplicate';
+  const counts = { all: prRows.filter(r => !isDone(r)).length };
   prRows.forEach(r => { counts[r.status] = (counts[r.status] || 0) + 1; });
   const dueN = prRows.filter(prIsDue).length;
   const q = prSearch.trim().toLowerCase();
-  const shown = prRows.filter(r => (prFilter === 'all' || r.status === prFilter) &&
+  // The Active view hides closed and duplicate referrals so they drop off the list. Search still finds them.
+  const shown = prRows.filter(r => (prFilter === 'all' ? (!isDone(r) || !!q) : r.status === prFilter) &&
     (!q || [r.pastor_name, r.pastor_church, r.pastor_email, r.referrer_name, r.referrer_email].join(' ').toLowerCase().includes(q)));
   const pageCount = Math.max(1, Math.ceil(shown.length / PR_PAGE_SIZE));
   if(prPage > pageCount - 1) prPage = pageCount - 1;
@@ -7991,7 +7999,7 @@ function drawPastorReferrals(){
       <div class="summary-card"><div class="num">${(counts.replied || 0) + (counts.ordered || 0)}</div><div class="label">Replied or ordered</div></div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-      ${btn('all', 'All')}${PR_STATUSES.map(s => btn(s, s.charAt(0).toUpperCase() + s.slice(1))).join('')}
+      ${btn('all', 'Active')}${PR_STATUSES.map(s => btn(s, s.charAt(0).toUpperCase() + s.slice(1))).join('')}
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
       <input type="text" class="field-input" id="pr-search" placeholder="Search pastor, church, email, referrer…" value="${escapeHtmlReport(prSearch)}" style="width:280px;" />
@@ -8105,7 +8113,7 @@ function prRowHtml(r){
       ${act('checked', 'Mark checked', r.status === 'new')}${act('approved', 'Approve', ['new','checked'].includes(r.status))}
       ${act('replied', 'Replied')}${act('ordered', 'Ordered')}
       ${act('closed', 'Close', true, 'danger')}${act('duplicate', 'Duplicate', true, 'danger')}${act('note', 'Save note')}
-      ${['closed','duplicate'].includes(r.status) ? act('reopen', 'Reopen') : ''}
+      ${['closed','duplicate'].includes(r.status) ? act('reopen', 'Reopen') + act('delete', 'Delete permanently', true, 'danger') : ''}
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 2px;">
       <button class="mini-btn gold" data-pr-act="added_to_leaders" ${ready && !r.added_to_church_leaders ? '' : 'disabled'}>Add to Church Leaders list</button>
@@ -8122,6 +8130,15 @@ async function prDo(id, a){
     const call = kind === 'intro' ? [['new','checked','approved'].includes(cur.status) ? 'contacted' : 'note', 'Intro email sent'] : kind === 'followup' ? ['note', 'Follow-up email sent'] : ['note', 'Thank-you sent to referrer'];
     const { error } = await supabaseClient.rpc('update_pastor_referral', { p_id: id, p_action: call[0], p_note: call[1] });
     prMsg = error ? { text: error.message, bad: true } : { text: kind === 'intro' ? 'Marked sent. A follow-up reminder is set for 7 days from now.' : 'Marked sent.', bad: false };
+    await loadPastorReferrals();
+    return;
+  }
+  if(a === 'delete'){
+    if(!confirm('Permanently delete this referral? This cannot be undone. (Closing it already hides it from the Active list.)')) return;
+    const { data, error } = await supabaseClient.rpc('delete_pastor_referral', { p_id: id });
+    prMsg = error ? { text: error.message.includes('delete_pastor_referral') ? 'Run pastor-referrals-delete.sql in Supabase first.' : error.message, bad: true }
+      : { text: data === 'deleted' ? 'Deleted.' : (data === 'not_closed' ? 'Close it first, then delete.' : 'That referral was not found.'), bad: data !== 'deleted' };
+    if(data === 'deleted') prOpenId = null;
     await loadPastorReferrals();
     return;
   }
@@ -8490,7 +8507,7 @@ async function renderStudentGiftsPanel(studentId){
   const part = (type, label) => {
     const r = byType[type];
     if(!r) return `<p style="font-size:13px;color:var(--ink-soft);margin:0 0 12px;"><strong>${label}:</strong> not taken yet</p>`;
-    return `<details style="margin-bottom:12px;"><summary style="cursor:pointer;font-size:13.5px;"><strong>${label}:</strong> ${(r.ranked || []).slice(0, window.FJ_ASSESSMENT.ASSESSMENTS[type].topCount).map(k => escapeHtmlReport(giftName(type, k))).join(', ')} <span style="color:var(--ink-soft);font-size:12px;">· ${new Date(r.created_at).toLocaleDateString()}</span></summary>${giftScoresHtml(type, r)}</details>`;
+    return `<div style="margin-bottom:12px;"><div style="font-size:13.5px;margin-bottom:6px;"><strong>${label}:</strong> ${(r.ranked || []).slice(0, window.FJ_ASSESSMENT.ASSESSMENTS[type].topCount).map(k => escapeHtmlReport(giftName(type, k))).join(', ')} <span style="color:var(--ink-soft);font-size:12px;">· ${new Date(r.created_at).toLocaleDateString()}</span></div>${giftScoresHtml(type, r)}</div>`;
   };
   slot.innerHTML = `<div class="panel" style="margin-bottom:20px;"><h3>Spiritual Gifts</h3>${part('gifts', 'Spiritual Gifts')}${part('fivefold', 'Five-Fold Office')}</div>`;
 }
@@ -8617,6 +8634,7 @@ h3.fj-sec-head:not(.fj-sec-open) { margin-bottom: 10px !important; }
     var pk = pageKey(content);
     if (pk !== sessionPage) { session = {}; sessionPage = pk; }
     if (content.querySelector('#dashboard-body')) return;   // Overview page: no toggles
+    if (content.querySelector('#student-detail-page')) return;   // one person's page: plain, everything open
     var secs = collectSections(content);
     if (secs.length < 2) return;
     secs.forEach(function(sec){
