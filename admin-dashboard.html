@@ -430,6 +430,7 @@ details.gifts-sec[open] > summary .gs-chev{transform:rotate(90deg);}
     <a class="sidebar-link" id="sidebar-spiritual-gifts-link">Spiritual Gifts</a>
     <a class="sidebar-link" id="sidebar-annual-link">Annual Review</a>
     <a class="sidebar-link" id="sidebar-pastor-referrals-link">Pastor Referrals</a>
+    <a class="sidebar-link" id="sidebar-church-tracker-link">Church Tracker</a>
     <div class="sidebar-section-title">Churches (<span id="sidebar-church-count">0</span>)</div>
     <div class="sidebar-status-filters" id="sidebar-status-filters">
       <button class="status-filter-btn" data-status-filter="all">All</button>
@@ -530,11 +531,14 @@ let viewingDashboard = false;
 let viewingAnnual = false;
 let viewingWebsite = false;
 let viewingPastorReferrals = false;
+let viewingChurchTracker = false;
+let ctRows = [], ctSeg = 'all', ctRel = '', ctStatus = '', ctType = '', ctQuery = '', ctShown = 50, ctOpenId = null, ctDetail = {}, ctMsg = null, ctImportOpen = false, ctPre = null, ctPreEmail = '';
 function setViewHash(hash){
   viewingDashboard = (hash === 'dashboard');
   viewingAnnual = (hash === 'annual');
   viewingWebsite = (hash === 'website');
   viewingPastorReferrals = (hash === 'pastor-referrals');
+  viewingChurchTracker = (hash === 'church-tracker');
   history.replaceState(null, '', hash ? '#' + hash : window.location.pathname + window.location.search);
 }
 
@@ -565,6 +569,7 @@ function restoreViewFromHash(){
   if(hash === '#annual'){ renderAnnual(); return; }
   if(hash === '#website'){ renderWebsite(); return; }
   if(hash === '#pastor-referrals'){ renderPastorReferrals(); return; }
+  if(hash === '#church-tracker'){ renderChurchTracker(); return; }
   renderDashboard();
 }
 
@@ -580,7 +585,7 @@ function restoreViewFromHash(){
 // whole point of what lets a page refresh land back where the admin
 // actually was (a specific church or course) instead of always
 // bouncing to Overview.
-if(window.location.hash && !window.location.hash.includes('access_token') && !/^#(church|course|dashboard|annual|website|pastor-referrals|all-students|push-notifications|church-directory|spiritual-gifts):?/.test(window.location.hash)){
+if(window.location.hash && !window.location.hash.includes('access_token') && !/^#(church|course|dashboard|annual|website|pastor-referrals|church-tracker|all-students|push-notifications|church-directory|spiritual-gifts):?/.test(window.location.hash)){
   history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
@@ -673,7 +678,7 @@ window.addEventListener('beforeunload', (e) => {
 // click handler -- stopImmediatePropagation on cancel is what actually
 // prevents that handler from ever firing and discarding the edit.
 document.querySelector('.admin-sidebar').addEventListener('click', (e) => {
-  const navTarget = e.target.closest('#sidebar-dashboard-link, #sidebar-overview-link, #sidebar-push-notifications-link, #sidebar-church-directory-link, #sidebar-spiritual-gifts-link, .sidebar-church-item, #sidebar-annual-link, #sidebar-website-link, #sidebar-pastor-referrals-link');
+  const navTarget = e.target.closest('#sidebar-dashboard-link, #sidebar-overview-link, #sidebar-push-notifications-link, #sidebar-church-directory-link, #sidebar-spiritual-gifts-link, .sidebar-church-item, #sidebar-annual-link, #sidebar-website-link, #sidebar-pastor-referrals-link, #sidebar-church-tracker-link');
   if(!navTarget || !hasUnsavedChurchEdits) return;
   if(!confirm('You have unsaved changes on this page. Leave without saving?')){
     e.preventDefault();
@@ -877,6 +882,7 @@ async function init(){
   document.getElementById('sidebar-annual-link').addEventListener('click', renderAnnual);
   document.getElementById('sidebar-website-link').addEventListener('click', renderWebsite);
   document.getElementById('sidebar-pastor-referrals-link').addEventListener('click', renderPastorReferrals);
+  document.getElementById('sidebar-church-tracker-link').addEventListener('click', renderChurchTracker);
   document.getElementById('sidebar-church-search').addEventListener('input', renderSidebar);
   wireAddChurchForm();
   restoreViewFromHash();
@@ -1375,13 +1381,14 @@ function renderSidebar(){
   });
 
   document.getElementById('sidebar-dashboard-link').classList.toggle('active', viewingDashboard);
-  document.getElementById('sidebar-overview-link').classList.toggle('active', !viewingDashboard && !viewingAnnual && !viewingWebsite && !viewingPastorReferrals && activeChurchId === null && activeCourseId === null && !viewingNoChurch && !viewingPushNotifications && !viewingChurchDirectory && !viewingSpiritualGifts);
+  document.getElementById('sidebar-overview-link').classList.toggle('active', !viewingDashboard && !viewingAnnual && !viewingWebsite && !viewingPastorReferrals && !viewingChurchTracker && activeChurchId === null && activeCourseId === null && !viewingNoChurch && !viewingPushNotifications && !viewingChurchDirectory && !viewingSpiritualGifts);
   document.getElementById('sidebar-push-notifications-link').classList.toggle('active', viewingPushNotifications);
   document.getElementById('sidebar-church-directory-link').classList.toggle('active', viewingChurchDirectory);
   document.getElementById('sidebar-spiritual-gifts-link').classList.toggle('active', viewingSpiritualGifts);
   document.getElementById('sidebar-annual-link').classList.toggle('active', viewingAnnual);
   document.getElementById('sidebar-website-link').classList.toggle('active', viewingWebsite);
   document.getElementById('sidebar-pastor-referrals-link').classList.toggle('active', viewingPastorReferrals);
+  document.getElementById('sidebar-church-tracker-link').classList.toggle('active', viewingChurchTracker);
 
   positionSidebarToggleBtn();
 }
@@ -8185,6 +8192,261 @@ function wirePastorReferrals(){
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = `pastor-referrals-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  });
+}
+
+// ===== Church Tracker (church outreach records + touch log). Nothing here sends email. =====
+const CT_TYPES = [['first_order_email','First-order email'],['day14_followup','Day-14 follow-up'],['third_touch','Third touch (sample)'],['warm_checkin','Warm check-in'],['reorder_nudge','Reorder nudge'],['lapsed_checkin','Lapsed check-in'],['winback','Win-back'],['easter','Easter email'],['christmas','Christmas email'],['referral_ask','Referral ask'],['subscription_rescue','Subscription rescue'],['retention_email','Retention email'],['topic_email','Topic email'],['call','Call'],['voicemail','Voicemail'],['reply_received','Reply received'],['order_received','Order received'],['bounce','Bounce'],['deferred','Deferred'],['other','Other']];
+const CT_SEGS = [['all','Everyone'],['A','Lapsed 4-6 months'],['B','Lapsed 7-12 months'],['C','Lapsed 13+ months'],['nudge','Reorder nudge window'],['recent','Touched in last 30 days'],['due','Deferred, date reached']];
+function ctLabel(k){ return (CT_TYPES.find(t => t[0] === k) || [k, k])[1]; }
+function ctDate(d){ return d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : ''; }
+function ctMonthsSince(d){ return d ? (Date.now() - new Date(String(d).slice(0, 10) + 'T12:00:00').getTime()) / 86400000 / 30.44 : null; }
+function ctDaysSince(d){ return d ? Math.floor((Date.now() - new Date(String(d).slice(0, 10) + 'T12:00:00').getTime()) / 86400000) : null; }
+// Business rules (from Church_Outreach_Cadence_Plan.md): change them there first if the strategy changes.
+function ctTier(r){
+  if(r.relationship !== 'customer' || r.church_type !== 'church' || r.subscription !== 'none') return '';
+  const m = ctMonthsSince(r.last_order);
+  if(m === null || m < 4) return '';
+  return m < 7 ? 'A' : m < 13 ? 'B' : 'C';
+}
+function ctNudge(r){
+  if(r.relationship !== 'customer' || r.subscription !== 'none' || r.n_orders !== 1 || r.n_renewals > 0) return false;
+  const a = ctDaysSince(r.last_order);
+  return a !== null && a >= 35 && a <= 90;
+}
+function ctSegMatch(r, seg){
+  if(seg === 'A' || seg === 'B' || seg === 'C') return ctTier(r) === seg;
+  if(seg === 'nudge') return ctNudge(r);
+  if(seg === 'recent'){ const d = ctDaysSince(r.last_touch_on); return d !== null && d <= 30; }
+  if(seg === 'due') return r.outreach_status === 'deferred' && !!r.defer_until && String(r.defer_until).slice(0, 10) <= prTodayStr();
+  return true;
+}
+function ctMatch(r){
+  if(!ctSegMatch(r, ctSeg)) return false;
+  if(ctRel && r.relationship !== ctRel) return false;
+  if(ctStatus && r.outreach_status !== ctStatus) return false;
+  if(ctType && r.church_type !== ctType) return false;
+  const q = ctQuery.trim().toLowerCase();
+  if(q && ![r.church_name, r.primary_name, r.primary_email, r.contacts, r.notes].join(' ').toLowerCase().includes(q)) return false;
+  return true;
+}
+function ctPill(text, color){
+  return `<span style="display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;color:${color};background:color-mix(in srgb, ${color} 12%, #fff);border:1px solid color-mix(in srgb, ${color} 30%, #fff);white-space:nowrap;">${escapeHtmlReport(text)}</span>`;
+}
+async function renderChurchTracker(){
+  activeChurchId = null; activeCourseId = null; viewingNoChurch = false; viewingAllStudents = false; viewingSubscriberList = false;
+  viewingPushNotifications = false; viewingChurchDirectory = false; viewingSpiritualGifts = false;
+  setViewHash('church-tracker');
+  renderSidebar();
+  document.getElementById('content').innerHTML = '<div class="loading">Loading church tracker…</div>';
+  await loadChurchTracker();
+}
+async function loadChurchTracker(){
+  const content = document.getElementById('content');
+  const { data, error } = await supabaseClient.rpc('list_church_tracker');
+  if(error){
+    content.innerHTML = `<p>${error.message === 'Not authorized' ? 'Only the super admin can see the Church Tracker.' : 'Could not load the church tracker: ' + escapeHtmlReport(error.message) + ' (has church-tracker.sql been run?)'}</p>`;
+    return;
+  }
+  ctRows = data || [];
+  drawChurchTracker();
+}
+function drawChurchTracker(){
+  const content = document.getElementById('content');
+  const n = f => ctRows.filter(f).length, L = x => x.toLocaleString('en-US');
+  const customers = n(r => r.relationship === 'customer'), leads = n(r => r.relationship === 'lead');
+  const counts = {}; CT_SEGS.forEach(s => { counts[s[0]] = ctRows.filter(r => ctSegMatch(r, s[0])).length; });
+  const list = ctRows.filter(ctMatch);
+  const pageRows = list.slice(0, ctShown);
+  const btn = (k, label) => `<button class="mini-btn" data-ct-seg="${k}" ${k === ctSeg ? 'style="background:var(--ink);color:#fff;border-color:var(--ink);"' : ''}>${label} (${counts[k] || 0})</button>`;
+  const sel = (id, opts, val) => `<select class="field-input" id="${id}" style="width:auto;min-width:150px;background:#fff;">${opts.map(o => `<option value="${o[0]}" ${o[0] === val ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  let pre = '';
+  if(ctPre){
+    if(ctPre.error) pre = `<div style="background:#FFF6E0;border:1px solid #F0D58A;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px;color:#7A5410;">${escapeHtmlReport(ctPre.error)}</div>`;
+    else if(ctPre.data.match === 'none') pre = `<div style="background:#E4F4EA;border:1px solid #B9DFC6;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px;color:#1D6B3F;">No record for that address or its domain.</div>`;
+    else { const d = ctPre.data, fl = d.flags || [];
+      pre = `<div style="background:${fl.length ? '#FFF6E0' : '#E4F4EA'};border:1px solid ${fl.length ? '#F0D58A' : '#B9DFC6'};border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px;color:${fl.length ? '#7A5410' : '#1D6B3F'};"><strong>${escapeHtmlReport(d.church_name || d.primary_email)}</strong> (${escapeHtmlReport(d.relationship)}; matched by ${escapeHtmlReport(d.match)})${fl.length ? '<br>' + fl.map(escapeHtmlReport).join('<br>') : '<br>No flags.'}</div>`; }
+  }
+  content.innerHTML = `
+    <h2 style="font-family:'Space Grotesk',sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:6px;">Church Tracker
+      <button type="button" class="info-icon-btn" data-info="One record per church or account, plus a log of every outreach touch. Nothing on this page sends email. You send each email yourself, then log it here. Order facts come from the CSV imports the sales chat builds; your status and notes are never overwritten by an import." aria-label="About this page">i</button>
+    </h2>
+    <p style="font-size:13px;color:var(--ink-soft);margin:0 0 16px;">Records and a log of what you have sent. Nothing here sends email.</p>
+    ${ctMsg ? `<p style="font-size:13px;margin:0 0 12px;font-weight:600;color:${ctMsg.bad ? 'var(--red)' : '#2F7D4F'};">${escapeHtmlReport(ctMsg.text)}</p>` : ''}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 20px;">
+      <div class="summary-card"><div class="num">${L(customers)}</div><div class="label">Customers</div></div>
+      <div class="summary-card"><div class="num">${L(leads)}</div><div class="label">Leads</div></div>
+      <div class="summary-card"><div class="num">${L(counts.A + counts.B + counts.C)}</div><div class="label">Lapsed churches</div></div>
+      <div class="summary-card"><div class="num">${L(counts.nudge)}</div><div class="label">In reorder window</div></div>
+      <div class="summary-card ${counts.due ? 'emphasis' : ''}"><div class="num">${L(counts.due)}</div><div class="label">Deferred and due</div></div>
+    </div>
+    <div style="margin:0 0 20px;max-width:680px;">
+      <div style="font-weight:600;font-size:14px;margin-bottom:2px;">Pre-send check</div>
+      <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;">Type an email to see what we know before you send.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" class="field-input" id="ct-pc" placeholder="pastor@church.org" value="${escapeHtmlReport(ctPreEmail)}" style="flex:1;min-width:200px;width:auto;" /><button class="mini-btn" id="ct-pcb">Check</button></div>${pre}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${CT_SEGS.map(s => btn(s[0], s[1])).join('')}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" class="field-input" id="ct-q" placeholder="Search name, church, email…" value="${escapeHtmlReport(ctQuery)}" style="width:260px;" />
+      ${sel('ct-rel', [['','All records'],['customer','Customers'],['lead','Leads']], ctRel)}
+      ${sel('ct-status', [['','Any status'],['active','Active'],['deferred','Deferred'],['closed','Closed'],['hold','Hold']], ctStatus)}
+      ${sel('ct-type', [['','Churches and individuals'],['church','Churches only'],['individual','Individuals only']], ctType)}
+      <button class="mini-btn" id="ct-export">Export (CSV)</button>
+      <button class="mini-btn" id="ct-import-toggle">${ctImportOpen ? 'Hide import' : 'Import data'}</button>
+    </div>
+    ${ctImportOpen ? `<div style="background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;max-width:680px;">
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 8px;">Church records: upload <strong>Church_Tracker_Import.csv</strong> (customers refresh order facts and never overwrite your status or notes; leads never overwrite an existing record). Touch history: upload <strong>Church_Tracker_Touches_Import.csv</strong>. Safe to run again.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select class="field-input" id="ct-imptype" style="width:auto;background:#fff;"><option value="rec">Church records CSV</option><option value="tch">Touch history CSV</option></select>
+        <input type="file" id="ct-impf" accept=".csv,text/csv" style="font-size:13px;max-width:100%;" />
+        <button class="mini-btn gold" id="ct-impb">Import</button>
+      </div><div id="ct-impr" style="font-size:12.5px;color:var(--ink-soft);margin-top:8px;"></div></div>` : ''}
+    <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;">${L(list.length)} of ${L(ctRows.length)} records</div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Church</th><th>Type</th><th>Orders</th><th>Last touch</th><th>Status</th></tr></thead>
+      <tbody>${pageRows.length ? pageRows.map(ctRowHtml).join('') : `<tr><td colspan="5" style="color:var(--ink-soft);">${ctRows.length ? 'No matches.' : 'No records yet. Use Import data to load the church records.'}</td></tr>`}</tbody>
+    </table></div>
+    ${list.length > ctShown ? `<div style="text-align:center;margin:12px 0 18px;"><button class="mini-btn" id="ct-more">Show 50 more (${L(list.length - ctShown)} left)</button></div>` : ''}`;
+  if(typeof initInfoTooltips === 'function') initInfoTooltips();
+  wireChurchTracker();
+}
+function ctRowHtml(r){
+  const open = ctOpenId === r.id, t = ctTier(r);
+  const orders = r.relationship === 'customer' ? `${r.n_orders} order${r.n_orders === 1 ? '' : 's'}<div class="student-email">last ${ctDate(r.last_order) || '—'}</div>` : '<span style="color:var(--ink-soft);">Lead</span>';
+  const touch = r.last_touch_on ? `${ctDate(r.last_touch_on)}<div class="student-email">${escapeHtmlReport(ctLabel(r.last_touch_type || ''))}</div>` : '<span style="color:var(--ink-soft);">None</span>';
+  const pills = [
+    ctPill(r.relationship, r.relationship === 'customer' ? '#2F7D4F' : 'var(--blue)'),
+    t ? ctPill('Lapsed ' + t, '#B08D3E') : '',
+    r.subscription && r.subscription !== 'none' ? ctPill('Subscriber', '#2F7D4F') : '',
+    r.outreach_status && r.outreach_status !== 'active' ? ctPill(r.outreach_status, r.outreach_status === 'closed' ? 'var(--ink-soft)' : '#B08D3E') : ''
+  ].filter(Boolean).join(' ');
+  const row = `<tr class="clickable" data-ct-row="${r.id}">
+    <td><div class="student-name">${escapeHtmlReport(r.church_name || r.primary_name || r.primary_email)}</div><div class="student-email">${escapeHtmlReport(r.primary_name && r.church_name ? r.primary_name + ' · ' : '')}${escapeHtmlReport(r.primary_email || '')}</div></td>
+    <td>${escapeHtmlReport(r.church_type || '')}</td><td>${orders}</td><td class="date-started">${touch}</td><td><div style="display:flex;gap:4px;flex-wrap:wrap;">${pills}</div></td></tr>`;
+  return open ? row + `<tr><td colspan="5" style="background:var(--bg-soft);" data-ct-detail="${r.id}">${ctDetailHtml(r)}</td></tr>` : row;
+}
+function ctDetailHtml(r){
+  const d = ctDetail[r.id];
+  const field = (label, html) => `<div style="margin:0 0 6px;"><span style="color:var(--ink-soft);font-size:12.5px;display:inline-block;min-width:120px;vertical-align:top;">${label}</span><span style="display:inline-block;max-width:calc(100% - 130px);">${html}</span></div>`;
+  const touches = !d ? '<p style="font-size:13px;color:var(--ink-soft);margin:6px 0;">Loading…</p>'
+    : (d.touches && d.touches.length ? d.touches.map(t => `<div style="border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0;font-size:13px;"><strong>${ctDate(t.touched_on)}</strong> · ${escapeHtmlReport(ctLabel(t.touch_type))} · ${escapeHtmlReport(t.channel || '')}${t.outcome ? ' · ' + escapeHtmlReport(t.outcome) : ''}${t.note ? `<div style="color:var(--ink-soft);">${escapeHtmlReport(t.note)}</div>` : ''}<div style="color:var(--ink-soft);font-size:12px;">${escapeHtmlReport(t.source || '')}</div></div>`).join('')
+      : '<p style="font-size:13px;color:var(--ink-soft);margin:6px 0;">No touches logged.</p>');
+  return `
+    ${field('Type', escapeHtmlReport(r.church_type))}
+    ${field('All contacts', escapeHtmlReport((r.contacts || '').split(';').join(', ') || '—'))}
+    ${field('Domains', escapeHtmlReport((r.domains || '').split(';').join(', ') || '—'))}
+    ${field('Orders', `${r.n_orders} orders (+${r.n_renewals} renewals) · $${Number(r.total_spent || 0).toFixed(2)} · first ${ctDate(r.first_order) || '—'} · last ${ctDate(r.last_order) || '—'} (${r.last_order_books == null ? '?' : r.last_order_books} books; biggest ${r.biggest_order_books == null ? '?' : r.biggest_order_books})`)}
+    ${field('Subscription', escapeHtmlReport(r.subscription))}
+    ${field('Outreach', escapeHtmlReport(r.outreach_status) + (r.defer_until ? ' until ' + ctDate(r.defer_until) : ''))}
+    ${field('Order data as of', ctDate(r.data_as_of) || '—')}
+    <div style="margin:8px 0;"><button class="mini-btn" data-ct-copy="${escapeHtmlReport(r.primary_email || '')}">Copy email</button></div>
+    <div style="font-weight:600;font-size:13.5px;margin:12px 0 4px;">Touch log</div>${touches}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+      <input type="date" class="field-input" id="ct-td" value="${prTodayStr()}" style="width:auto;" />
+      <select class="field-input" id="ct-tt" style="width:auto;background:#fff;">${CT_TYPES.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
+      <input type="text" class="field-input" id="ct-to" placeholder="Outcome (sent, replied…)" style="flex:1;min-width:140px;width:auto;" />
+      <button class="mini-btn gold" data-ct-act="touch">Add touch</button>
+    </div>
+    <textarea class="field-input" id="ct-nt" rows="2" placeholder="Notes about this church" style="margin:4px 0 8px;">${escapeHtmlReport(r.notes || '')}</textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:12.5px;color:var(--ink-soft);">Outreach status:</span>
+      <button class="mini-btn" data-ct-act="s-active" ${r.outreach_status === 'active' ? 'disabled' : ''}>Active</button>
+      <button class="mini-btn" data-ct-act="s-deferred">Defer until</button>
+      <input type="date" class="field-input" id="ct-df" value="${escapeHtmlReport(String(r.defer_until || '').slice(0, 10))}" style="width:auto;" />
+      <button class="mini-btn" data-ct-act="s-hold">Hold</button>
+      <button class="mini-btn danger" data-ct-act="s-closed">Close</button>
+      <button class="mini-btn" data-ct-act="s-note">Save note only</button>
+    </div>`;
+}
+async function ctOpenRow(id){
+  ctOpenId = ctOpenId === id ? null : id; ctMsg = null;
+  drawChurchTracker();
+  if(ctOpenId && !ctDetail[id]){
+    const { data, error } = await supabaseClient.rpc('get_church_tracker', { p_id: id });
+    if(error){ ctMsg = { text: error.message, bad: true }; drawChurchTracker(); return; }
+    ctDetail[id] = data; if(ctOpenId === id) drawChurchTracker();
+  }
+}
+async function ctDo(id, a){
+  const r = ctRows.find(x => x.id === id); if(!r) return;
+  const val = sel => { const el = document.getElementById(sel); return el ? el.value : ''; };
+  if(a === 'touch'){
+    const { error } = await supabaseClient.rpc('add_church_touch', { p_church_id: id, p_touched_on: val('ct-td') || prTodayStr(), p_touch_type: val('ct-tt'), p_channel: 'email', p_outcome: val('ct-to') || null, p_note: null });
+    if(error){ ctMsg = { text: error.message, bad: true }; drawChurchTracker(); return; }
+    delete ctDetail[id]; ctMsg = { text: 'Touch added.', bad: false };
+    const keep = ctOpenId;
+    const { data: fresh } = await supabaseClient.rpc('list_church_tracker'); if(fresh) ctRows = fresh;
+    ctOpenId = keep;                                   // the card must stay open after adding a touch
+    const g = await supabaseClient.rpc('get_church_tracker', { p_id: id }); if(!g.error) ctDetail[id] = g.data;
+    drawChurchTracker(); return;
+  }
+  const st = a === 's-note' ? r.outreach_status : a.slice(2);
+  const df = st === 'deferred' ? (val('ct-df') || null) : null;
+  if(st === 'deferred' && !df){ ctMsg = { text: 'Pick a date to defer until.', bad: true }; drawChurchTracker(); return; }
+  if(st === 'closed' && !confirm('Close this church? Outreach will stop until you reopen it.')) return;
+  const { error } = await supabaseClient.rpc('update_church_tracker', { p_id: id, p_outreach_status: st, p_defer_until: df, p_notes: val('ct-nt') || null });
+  if(error){ ctMsg = { text: error.message, bad: true }; drawChurchTracker(); return; }
+  ctMsg = { text: 'Saved.', bad: false };
+  const keep = ctOpenId;
+  const { data: fresh } = await supabaseClient.rpc('list_church_tracker'); if(fresh) ctRows = fresh;
+  ctOpenId = keep; drawChurchTracker();
+}
+async function ctPrecheck(){
+  const e = (document.getElementById('ct-pc').value || '').trim(); ctPreEmail = e;
+  if(!e){ ctPre = null; drawChurchTracker(); return; }
+  const { data, error } = await supabaseClient.rpc('church_tracker_precheck', { p_email: e });
+  ctPre = error ? { error: error.message } : { data };
+  drawChurchTracker();
+}
+function ctParseCSV(t){
+  const out = []; let row = [], f = '', q = false; t = t.replace(/^﻿/, '');
+  for(let i = 0; i < t.length; i++){ const c = t[i];
+    if(q){ if(c === '"'){ if(t[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if(c === '"') q = true; else if(c === ','){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if(row.length > 1 || row[0] !== '') out.push(row); row = []; }
+    else f += c; }
+  if(f !== '' || row.length){ row.push(f); out.push(row); }
+  const h = out.shift() || [];
+  return out.map(r => Object.fromEntries(h.map((k, i) => [k.trim(), r[i] == null ? '' : r[i]])));
+}
+async function ctImport(){
+  const file = (document.getElementById('ct-impf').files || [])[0];
+  const msg = document.getElementById('ct-impr');
+  if(!file){ msg.textContent = 'Choose a CSV file first.'; return; }
+  const fn = document.getElementById('ct-imptype').value === 'rec' ? 'import_church_tracker' : 'import_church_touches';
+  const recs = ctParseCSV(await file.text()); const tot = {};
+  for(let i = 0; i < recs.length; i += 400){
+    msg.textContent = `Importing ${Math.min(i + 400, recs.length)} of ${recs.length}…`;
+    const { data, error } = await supabaseClient.rpc(fn, { p_rows: recs.slice(i, i + 400) });
+    if(error){ msg.textContent = 'Stopped at row ' + i + ': ' + error.message; return; }
+    Object.entries(data || {}).forEach(([k, v]) => { tot[k] = (tot[k] || 0) + v; });
+  }
+  ctDetail = {};
+  const { data: fresh } = await supabaseClient.rpc('list_church_tracker'); if(fresh) ctRows = fresh;
+  ctMsg = { text: 'Import done: ' + Object.entries(tot).map(([k, v]) => k + ' ' + v).join(', '), bad: false };
+  drawChurchTracker();
+}
+function wireChurchTracker(){
+  const content = document.getElementById('content');
+  const refocus = id => { const el = document.getElementById(id); if(el){ el.focus(); if(el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } };
+  content.querySelectorAll('[data-ct-seg]').forEach(b => b.addEventListener('click', () => { ctSeg = b.dataset.ctSeg; ctShown = 50; ctMsg = null; drawChurchTracker(); }));
+  document.getElementById('ct-q').addEventListener('input', e => { ctQuery = e.target.value; ctShown = 50; drawChurchTracker(); refocus('ct-q'); });
+  [['ct-rel', v => ctRel = v], ['ct-status', v => ctStatus = v], ['ct-type', v => ctType = v]].forEach(([id, set]) => document.getElementById(id).addEventListener('change', e => { set(e.target.value); ctShown = 50; drawChurchTracker(); }));
+  const more = document.getElementById('ct-more'); if(more) more.addEventListener('click', () => { ctShown += 50; drawChurchTracker(); });
+  content.querySelectorAll('[data-ct-row]').forEach(tr => tr.addEventListener('click', () => ctOpenRow(tr.dataset.ctRow)));
+  content.querySelectorAll('[data-ct-act]').forEach(b => b.addEventListener('click', () => ctDo(ctOpenId, b.dataset.ctAct)));
+  content.querySelectorAll('[data-ct-copy]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.ctCopy); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy email'; }, 1200); } catch(e) { b.textContent = 'Select and copy'; } }));
+  document.getElementById('ct-pcb').addEventListener('click', ctPrecheck);
+  document.getElementById('ct-pc').addEventListener('keydown', e => { if(e.key === 'Enter') ctPrecheck(); });
+  document.getElementById('ct-import-toggle').addEventListener('click', () => { ctImportOpen = !ctImportOpen; drawChurchTracker(); });
+  const ib = document.getElementById('ct-impb'); if(ib) ib.addEventListener('click', ctImport);
+  document.getElementById('ct-export').addEventListener('click', () => {
+    const cols = ['relationship','church_name','church_type','primary_name','primary_email','contacts','domains','n_orders','n_renewals','total_spent','last_order_books','biggest_order_books','first_order','last_order','subscription','outreach_status','defer_until','notes','last_touch_on','last_touch_type','touch_count','data_as_of'];
+    const lines = [cols.join(',')].concat(ctRows.map(r => cols.map(c => csvEscape(r[c] == null ? '' : r[c])).join(',')));
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `church-tracker-${prTodayStr()}.csv`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
   });
 }
