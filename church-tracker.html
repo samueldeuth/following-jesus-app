@@ -46,6 +46,7 @@ details summary{cursor:pointer;font-weight:600}
 <details class="panel"><summary>Import data (from the sales chat)</summary>
 <p class="mut">Church records: upload <b>Church_Tracker_Import.csv</b> (customers refresh order facts and never overwrite your status or notes; leads never overwrite an existing record). Touch history: upload <b>Church_Tracker_Touches_Import.csv</b>. Safe to re-run.</p>
 <div class="bar"><select id="imptype"><option value="rec">Church records CSV</option><option value="tch">Touch history CSV</option></select><input type="file" id="impf" accept=".csv,text/csv"><button class="p" id="impb">Import</button></div><div id="impr" class="mut"></div></details>
+<div id="sum" style="font-weight:600;margin:6px 0"></div>
 <div class="bar" id="seg"></div>
 <div class="bar"><input type="text" id="q" placeholder="Search name, church, email" style="flex:1;min-width:200px">
 <select id="frel"><option value="">All records</option><option value="customer">Customers</option><option value="lead">Leads</option></select>
@@ -90,6 +91,8 @@ async function load(){
 }
 function render(){
   const counts={};SEGS.forEach(s=>{seg=s[0];counts[s[0]]=rows.filter(match).length});seg=window._seg||seg;
+  {const n=(f)=>rows.filter(f).length,L=x=>x.toLocaleString(),cu=n(r=>r.relationship==='customer'),le=n(r=>r.relationship==='lead'),tc=k=>n(r=>tier(r)===k),nd=n(nudge),du=n(r=>r.outreach_status==='deferred'&&r.defer_until&&r.defer_until<=today());
+  $('#sum').textContent=L(cu)+' customers \u00b7 '+L(le)+' leads \u00b7 '+tc('A')+' lapsed 4-6 mo \u00b7 '+tc('B')+' lapsed 7-12 mo \u00b7 '+tc('C')+' lapsed 13+ mo \u00b7 '+nd+' in reorder window \u00b7 '+du+' deferred and due'}
   $('#seg').innerHTML=SEGS.map(s=>`<button class="chip ${window._seg===s[0]||(!window._seg&&s[0]==='all')?'on':''}" data-seg="${s[0]}">${s[1]} (${counts[s[0]]})</button>`).join('');
   seg=window._seg||'all';
   const v=rows.filter(match);
