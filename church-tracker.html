@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Church Tracker | Following Jesus Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2933;--mut:#6b7280;--line:#e5e1d8;--acc:#1d4e5f;--ok:#2f7d4f;--warn:#b7791f;--bad:#b83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--acc);color:#fff}
+header h1{font-size:18px;margin:0}header small{opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:14px}
+button,select,input[type=text],input[type=date],textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.bad{color:var(--bad)}button:disabled{opacity:.4;cursor:not-allowed}
+input[type=text],input[type=date],select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+textarea{width:100%;min-height:54px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;align-items:center}
+.chip{border-radius:999px;padding:6px 12px;font-size:13px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;cursor:pointer}
+.name{font-weight:600}.mut{color:var(--mut);font-size:13px}
+.st{font-size:12px;border-radius:999px;padding:2px 9px;background:#eee;white-space:nowrap}
+.st.customer{background:#e4f4ea;color:var(--ok)}.st.lead{background:#e8f0fe;color:#1a56b8}.st.deferred,.st.hold{background:#fff3d6;color:var(--warn)}.st.closed{background:#eee;color:#666}
+.det{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.row.open .det{display:block}
+dl{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin:0 0 10px}dt{color:var(--mut)}dd{margin:0;word-break:break-word}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.touch{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:4px 0}
+.flag{background:#fff6e0;border:1px solid #f0d58a;border-radius:8px;padding:8px 10px;margin:6px 0;color:#7a5410}
+.good{background:#e4f4ea;border:1px solid #b9dfc6;border-radius:8px;padding:8px 10px;margin:6px 0;color:#1d6b3f}
+#login{max-width:420px;margin:60px auto;text-align:center}#msg{padding:8px 12px;border-radius:8px;margin-bottom:10px;display:none}
+#msg.err{display:block;background:#fde8e8;color:var(--bad)}#msg.ok{display:block;background:#e4f4ea;color:var(--ok)}
+details summary{cursor:pointer;font-weight:600}
+@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:4px}}
+</style></head><body>
+<header><div><h1>Church Tracker</h1><small>Records and a log of what you have sent. Nothing here sends email.</small></div>
+<div id="hdrR" style="display:none"><button id="csv">Export CSV</button> <button id="out">Sign out</button></div></header>
+<main>
+<div id="login" style="display:none"><p>Admin only. Sign in with the Google account you use for the Following Jesus admin.</p><button class="p" id="gbtn">Sign in with Google</button></div>
+<div id="app" style="display:none">
+<div id="msg"></div>
+<div class="panel"><b>Pre-send check</b> <span class="mut">Type an email to see what we know before you send.</span>
+<div class="bar"><input type="text" id="pc" placeholder="pastor@church.org" style="flex:1;min-width:200px"><button class="p" id="pcb">Check</button></div><div id="pcr"></div></div>
+<details class="panel"><summary>Import data (from the sales chat)</summary>
+<p class="mut">Church records: upload <b>Church_Tracker_Import.csv</b> (customers refresh order facts and never overwrite your status or notes; leads never overwrite an existing record). Touch history: upload <b>Church_Tracker_Touches_Import.csv</b>. Safe to re-run.</p>
+<div class="bar"><select id="imptype"><option value="rec">Church records CSV</option><option value="tch">Touch history CSV</option></select><input type="file" id="impf" accept=".csv,text/csv"><button class="p" id="impb">Import</button></div><div id="impr" class="mut"></div></details>
+<div class="bar" id="seg"></div>
+<div class="bar"><input type="text" id="q" placeholder="Search name, church, email" style="flex:1;min-width:200px">
+<select id="frel"><option value="">All records</option><option value="customer">Customers</option><option value="lead">Leads</option></select>
+<select id="fst"><option value="">Any status</option><option>active</option><option>deferred</option><option>closed</option><option>hold</option></select>
+<select id="fty"><option value="">Churches and individuals</option><option value="church">Churches only</option><option value="individual">Individuals only</option></select></div>
+<div class="mut" id="count"></div>
+<div id="list"></div><div class="bar"><button id="more" style="display:none">Show more</button></div>
+</div></main>
+<script>
+const SB=window.supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZmxybWlpZmpqamJvZWltbnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTQ3NDUsImV4cCI6MjEwMjkzMDc0NX0.CeHfkR5PIH1dLW6JUPAoHSwx_AcQkFg0HtFQXV9jk5A');
+const TYPES=[['first_order_email','First-order email'],['day14_followup','Day-14 follow-up'],['third_touch','Third touch (sample)'],['warm_checkin','Warm check-in'],['reorder_nudge','Reorder nudge'],['lapsed_checkin','Lapsed check-in'],['winback','Win-back'],['easter','Easter email'],['christmas','Christmas email'],['referral_ask','Referral ask'],['subscription_rescue','Subscription rescue'],['retention_email','Retention email'],['topic_email','Topic email'],['call','Call'],['voicemail','Voicemail'],['reply_received','Reply received'],['order_received','Order received'],['bounce','Bounce'],['deferred','Deferred'],['other','Other']];
+const SEGS=[['all','Everyone'],['A','Lapsed 4-6 months'],['B','Lapsed 7-12 months'],['C','Lapsed 13+ months'],['nudge','Reorder nudge window'],['recent','Touched in last 30 days'],['due','Deferred, date reached']];
+let rows=[],seg='all',openId=null,shown=50,detail={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function say(t,k){const m=$('#msg');m.className=k||'err';m.textContent=t;if(k==='ok')setTimeout(()=>m.className='',3000)}
+function fmt(d){return d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}
+function months(d){if(!d)return null;return (Date.now()-new Date(String(d).slice(0,10)+'T12:00:00').getTime())/86400000/30.44}
+function days(d){return d?Math.floor((Date.now()-new Date(String(d).slice(0,10)+'T12:00:00').getTime())/86400000):null}
+function tier(r){if(r.relationship!=='customer'||r.church_type!=='church'||r.subscription!=='none')return '';const m=months(r.last_order);if(m===null||m<4)return '';return m<7?'A':m<13?'B':'C'}
+function nudge(r){if(r.relationship!=='customer'||r.subscription!=='none'||r.n_orders!==1||r.n_renewals>0)return false;const a=days(r.last_order);return a!==null&&a>=35&&a<=90}
+function match(r){
+  if(seg==='A'||seg==='B'||seg==='C'){if(tier(r)!==seg)return false}
+  if(seg==='nudge'&&!nudge(r))return false;
+  if(seg==='recent'){const d=days(r.last_touch_on);if(d===null||d>30)return false}
+  if(seg==='due'&&!(r.outreach_status==='deferred'&&r.defer_until&&r.defer_until<=today()))return false;
+  const f=$('#frel').value;if(f&&r.relationship!==f)return false;
+  const s=$('#fst').value;if(s&&r.outreach_status!==s)return false;
+  const t=$('#fty').value;if(t&&r.church_type!==t)return false;
+  const q=$('#q').value.trim().toLowerCase();
+  if(q&&![r.church_name,r.primary_name,r.primary_email,r.contacts,r.notes].join(' ').toLowerCase().includes(q))return false;
+  return true;
+}
+async function load(){
+  const {data:{session}}=await SB.auth.getSession();
+  if(!session){$('#login').style.display='block';$('#app').style.display='none';$('#hdrR').style.display='none';return}
+  $('#login').style.display='none';$('#hdrR').style.display='block';$('#app').style.display='block';
+  const {data,error}=await SB.rpc('list_church_tracker');
+  if(error){say(error.message==='Not authorized'?'This account is not a super admin.':'Could not load: '+error.message);rows=[];render();return}
+  rows=data||[];render();
+}
+function render(){
+  const counts={};SEGS.forEach(s=>{seg=s[0];counts[s[0]]=rows.filter(match).length});seg=window._seg||seg;
+  $('#seg').innerHTML=SEGS.map(s=>`<button class="chip ${window._seg===s[0]||(!window._seg&&s[0]==='all')?'on':''}" data-seg="${s[0]}">${s[1]} (${counts[s[0]]})</button>`).join('');
+  seg=window._seg||'all';
+  const v=rows.filter(match);
+  $('#count').textContent=v.length+' of '+rows.length+' records';
+  $('#list').innerHTML=v.length?v.slice(0,shown).map(card).join(''):'<p class="mut">Nothing here yet. Open "Import data" to load the church records.</p>';
+  $('#more').style.display=v.length>shown?'inline-block':'none';
+}
+function card(r){
+  const o=openId===r.id,t=tier(r);
+  const sub=r.subscription!=='none'?`<span class="st">subscriber (${r.subscription})</span>`:'';
+  return `<div class="row ${o?'open':''}" data-id="${r.id}"><div class="top" data-t="${r.id}"><div><div class="name">${esc(r.church_name||r.primary_name||r.primary_email)} <span class="mut">${esc(r.primary_name||'')}</span></div>
+  <div class="mut">${esc(r.primary_email)} · ${r.relationship==='customer'?r.n_orders+' orders, last '+fmt(r.last_order):'lead'}${r.last_touch_on?' · last touch '+fmt(r.last_touch_on)+' ('+esc(r.last_touch_type||'')+')':''}</div></div>
+  <div><span class="st ${r.relationship}">${r.relationship}</span> ${t?`<span class="st">lapsed ${t}</span>`:''} ${sub} ${r.outreach_status!=='active'?`<span class="st ${r.outreach_status}">${r.outreach_status}</span>`:''}</div></div>
+  <div class="det">${o?detailHtml(r):''}</div></div>`;
+}
+function detailHtml(r){
+  const d=detail[r.id];
+  return `<dl><dt>Type</dt><dd>${esc(r.church_type)}</dd><dt>All contacts</dt><dd>${esc((r.contacts||'').split(';').join(', '))}</dd><dt>Domains</dt><dd>${esc((r.domains||'').split(';').join(', ')||'-')}</dd>
+  <dt>Orders</dt><dd>${r.n_orders} orders (+${r.n_renewals} renewals) · $${Number(r.total_spent||0).toFixed(2)} · first ${fmt(r.first_order)||'-'} · last ${fmt(r.last_order)||'-'} (${r.last_order_books??'?'} books; biggest ${r.biggest_order_books??'?'})</dd>
+  <dt>Subscription</dt><dd>${esc(r.subscription)}</dd><dt>Outreach</dt><dd>${esc(r.outreach_status)}${r.defer_until?' until '+fmt(r.defer_until):''}</dd><dt>Order data as of</dt><dd>${fmt(r.data_as_of)||'-'}</dd></dl>
+  <div class="acts"><button data-copy="${esc(r.primary_email)}">Copy email</button></div>
+  <b>Touch log</b>${d?(d.touches.length?d.touches.map(t=>`<div class="touch"><b>${fmt(t.touched_on)}</b> · ${esc(labelOf(t.touch_type))} · ${esc(t.channel)}${t.outcome?' · '+esc(t.outcome):''}${t.note?'<div class="mut">'+esc(t.note)+'</div>':''}<div class="mut">${esc(t.source)}</div></div>`).join(''):'<p class="mut">No touches logged.</p>'):'<p class="mut">Loading...</p>'}
+  <div class="acts"><input type="date" id="td-${r.id}" value="${today()}"><select id="tt-${r.id}">${TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
+  <input type="text" id="to-${r.id}" placeholder="Outcome (sent, replied...)" style="flex:1;min-width:140px"><button class="p" data-a="touch">Add touch</button></div>
+  <textarea id="nt-${r.id}" placeholder="Notes about this church">${esc(r.notes||'')}</textarea>
+  <div class="acts"><span class="mut">Outreach status:</span>
+  <button data-a="s-active" ${r.outreach_status==='active'?'disabled':''}>Active</button><button data-a="s-deferred">Defer until</button><input type="date" id="df-${r.id}" value="${r.defer_until||''}">
+  <button data-a="s-hold">Hold</button><button class="bad" data-a="s-closed">Close</button><button data-a="s-note">Save note only</button></div>`;
+}
+const labelOf=k=>(TYPES.find(t=>t[0]===k)||[k,k])[1];
+async function openRow(id){
+  openId=openId===id?null:id;render();
+  if(openId&&!detail[id]){const {data,error}=await SB.rpc('get_church_tracker',{p_id:id});if(error)return say(error.message);detail[id]=data;render()}
+}
+async function act(id,a){
+  const r=rows.find(x=>x.id===id);
+  if(a==='touch'){
+    const {error}=await SB.rpc('add_church_touch',{p_church_id:id,p_touched_on:$('#td-'+id).value||today(),p_touch_type:$('#tt-'+id).value,p_channel:'email',p_outcome:$('#to-'+id).value||null,p_note:null});
+    if(error)return say(error.message);delete detail[id];say('Touch added','ok');await load();openId=id;render();const g=await SB.rpc('get_church_tracker',{p_id:id});if(!g.error){detail[id]=g.data;render()}return;
+  }
+  const st=a==='s-note'?r.outreach_status:a.slice(2);
+  const df=st==='deferred'?($('#df-'+id).value||null):null;
+  if(st==='deferred'&&!df)return say('Pick a date to defer until.');
+  if(st==='closed'&&!confirm('Close this church? Outreach will stop until you reopen it.'))return;
+  const {error}=await SB.rpc('update_church_tracker',{p_id:id,p_outreach_status:st,p_defer_until:df,p_notes:$('#nt-'+id).value||null});
+  if(error)return say(error.message);say('Saved','ok');const keep=openId;await load();openId=keep;render();
+}
+async function precheck(){
+  const e=$('#pc').value.trim();if(!e)return;
+  const {data,error}=await SB.rpc('church_tracker_precheck',{p_email:e});
+  if(error)return $('#pcr').innerHTML='<div class="flag">'+esc(error.message)+'</div>';
+  if(data.match==='none')return $('#pcr').innerHTML='<div class="good">No record for that address or its domain.</div>';
+  $('#pcr').innerHTML=`<div class="${data.flags.length?'flag':'good'}"><b>${esc(data.church_name||data.primary_email)}</b> (${esc(data.relationship)}; matched by ${esc(data.match)})${data.flags.length?'<br>'+data.flags.map(esc).join('<br>'):'<br>No flags.'}</div>`;
+}
+function parseCSV(t){const out=[];let row=[],f='',q=false;t=t.replace(/^﻿/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')out.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  const h=out.shift();return out.map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),r[i]??''])))}
+async function doImport(){
+  const file=$('#impf').files[0];if(!file)return say('Choose a CSV file first.');
+  const type=$('#imptype').value;const recs=parseCSV(await file.text());
+  const fn=type==='rec'?'import_church_tracker':'import_church_touches';
+  const tot={};let n=0;
+  for(let i=0;i<recs.length;i+=400){
+    $('#impr').textContent=`Importing ${Math.min(i+400,recs.length)} of ${recs.length}...`;
+    const {data,error}=await SB.rpc(fn,{p_rows:recs.slice(i,i+400)});
+    if(error){$('#impr').textContent='Stopped at row '+i+': '+error.message;return}
+    Object.entries(data).forEach(([k,v])=>tot[k]=(tot[k]||0)+v);n+=1}
+  $('#impr').textContent='Done: '+Object.entries(tot).map(([k,v])=>k+' '+v).join(', ');
+  detail={};await load();
+}
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.id==='gbtn'){await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});return}
+  if(t.id==='out'){await SB.auth.signOut();location.reload();return}
+  if(t.id==='csv')return exportCsv();
+  if(t.id==='pcb')return precheck();
+  if(t.id==='impb')return doImport();
+  if(t.id==='more'){shown+=50;return render()}
+  if(t.dataset.seg){window._seg=t.dataset.seg==='all'?null:t.dataset.seg;shown=50;return render()}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);t.textContent='Copied';setTimeout(()=>t.textContent='Copy email',1200)}catch(_){}return}
+  if(t.dataset.a){const id=t.closest('.row').dataset.id;return act(id,t.dataset.a)}
+  const top=t.closest('[data-t]');if(top&&!t.closest('button'))openRow(top.dataset.t);
+});
+['#q','#frel','#fst','#fty'].forEach(s=>document.querySelector(s).addEventListener('input',()=>{shown=50;render()}));
+$('#pc').addEventListener('keydown',e=>{if(e.key==='Enter')precheck()});
+function exportCsv(){
+  const cols=['relationship','church_name','church_type','primary_name','primary_email','contacts','domains','n_orders','n_renewals','total_spent','last_order_books','biggest_order_books','first_order','last_order','subscription','outreach_status','defer_until','notes','last_touch_on','last_touch_type','touch_count','data_as_of'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const out=[cols.join(',')].concat(rows.map(r=>cols.map(c=>q(r[c])).join(','))).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));
+  a.download='church-tracker-'+today()+'.csv';a.click();
+}
+SB.auth.onAuthStateChange(()=>{});load();
+</script></body></html>
