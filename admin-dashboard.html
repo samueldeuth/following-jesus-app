@@ -4643,6 +4643,7 @@ function paintWebsiteReport(r, start){
   const devHtml = devs.map(d => `<div class="summary-card" style="min-width:110px;"><div class="num">${Math.round(Number(d.visits) / devTotal * 100)}%</div><div class="label">${escapeHtmlReport(({ mobile: 'Phone', tablet: 'Tablet', desktop: 'Computer', unknown: 'Unknown' })[d.device] || d.device)}</div></div>`).join('');
 
   bodyEl.innerHTML = `
+    <div style="margin:0 0 14px;"><button class="mini-btn" id="website-export-btn" title="Download everything on this page for the selected range as a spreadsheet (CSV)">Export data (CSV)</button></div>
     ${sinceNote}
     <div class="summary-row" style="margin-bottom:18px;">
       <div class="summary-card"><div class="num">${n(t.visits)}${websiteDelta(t.visits, t.prev_visits)}</div><div class="label">Visits</div></div>
@@ -4674,7 +4675,7 @@ function paintWebsiteReport(r, start){
       ${h3('Phone or computer')}
       <div class="summary-row">${devHtml || '<span style="font-size:13px;color:var(--ink-soft);">No visits in this range.</span>'}</div>
     </div>
-    <button class="mini-btn" id="website-export-btn">Export (CSV)</button>`;
+`;
 
   bodyEl.querySelectorAll('.geo-toggle').forEach(btn => btn.addEventListener('click', () => {
     const row = btn.closest('tr');
@@ -4704,6 +4705,7 @@ function paintWebsiteReport(r, start){
     add('Totals', 'Pages viewed', '', t.page_views, '', t.prev_page_views);
     add('Totals', 'Button & link taps', '', t.clicks, '', t.prev_clicks);
     add('Totals', 'Visits from inside the app', '', t.in_app_visits, '', t.prev_in_app_visits);
+    (r.daily || []).slice().sort((x, y) => String(x.day).localeCompare(String(y.day))).forEach(d => add('Day', d.day, '', d.visits, '', ''));
     sources.forEach(s => add('Source', WEBSITE_SOURCE_NAMES[s.source] || s.source, '', s.visits, '', s.prev_visits));
     (r.referrers || []).forEach(x => add('Referring site', x.host, x.source, x.visits, '', ''));
     (r.campaigns || []).forEach(x => add('Campaign', x.campaign, [x.source, x.medium].filter(Boolean).join(' / '), x.visits, '', ''));
@@ -4712,7 +4714,7 @@ function paintWebsiteReport(r, start){
     pages.forEach(p => add('Page', WEBSITE_PAGE_NAMES[p.path] || p.path, p.path, p.views, p.visitors, p.prev_views));
     clicks.forEach(c => add('Tap', c.label, [c.area, c.path].filter(Boolean).join(' '), c.clicks, c.people, c.prev_clicks));
     devs.forEach(d => add('Device', d.device, '', d.visits, '', ''));
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'website-' + websiteRangeKey + '-' + new Date().toISOString().slice(0, 10) + '.csv';
