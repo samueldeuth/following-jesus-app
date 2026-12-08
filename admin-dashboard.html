@@ -3147,8 +3147,9 @@ async function renderChurchDirectory(){
       <span id="add-directory-status" style="font-size:12.5px;color:var(--ink-soft);margin-left:10px;"></span>
     </div>
 
-    <div style="max-width:640px;margin-bottom:12px;">
-      <input type="text" class="sidebar-search" id="directory-search" placeholder="Search churches by name…" style="width:100%;margin-bottom:0;" />
+    <div style="max-width:640px;margin-bottom:12px;display:flex;gap:8px;align-items:center;">
+      <input type="text" class="sidebar-search" id="directory-search" placeholder="Search churches by name…" style="flex:1;min-width:0;margin-bottom:0;" />
+      <button type="button" class="mini-btn" id="directory-export-btn" title="Download every church in the directory as a spreadsheet (CSV)">Export CSV</button>
     </div>
     <div id="directory-list" style="max-width:640px;">Loading…</div>
     </div>
@@ -3156,6 +3157,7 @@ async function renderChurchDirectory(){
 
   await loadChurchDirectoryList();
 
+  document.getElementById('directory-export-btn').addEventListener('click', () => exportChurchDirectoryCsv());
   document.getElementById('add-directory-btn').addEventListener('click', async () => {
     const name = document.getElementById('new-directory-name').value.trim();
     const address = document.getElementById('new-directory-address').value.trim();
@@ -3200,6 +3202,28 @@ async function renderChurchDirectory(){
 }
 
 let allDirectoryRows = [];
+// Downloads the whole directory (every church, every column) as a CSV so it can be handed to Claude.
+function directoryCsvText(rows){
+  const first = ['name','address','status','contact_email','website','source','featured','latitude','longitude','hold_reason','hold_note','admin_approved_at','church_confirmed_at','created_at'];
+  const keys = [];
+  rows.forEach(r => Object.keys(r).forEach(k => { if(!keys.includes(k)) keys.push(k); }));
+  const cols = first.filter(k => keys.includes(k)).concat(keys.filter(k => !first.includes(k)));
+  const lines = [cols.map(csvEscape).join(',')];
+  rows.forEach(r => lines.push(cols.map(k => {
+    const v = r[k];
+    return csvEscape(v !== null && typeof v === 'object' ? JSON.stringify(v) : v);
+  }).join(',')));
+  return lines.join('\r\n');
+}
+function exportChurchDirectoryCsv(){
+  if(!allDirectoryRows.length){ alert('The directory is still loading, or empty. Try again in a moment.'); return; }
+  const blob = new Blob(['\ufeff' + directoryCsvText(allDirectoryRows)], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'church-directory-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 // Reasons for parking a church. A held church is hidden from Find a Church and gets no emails.
 const HOLD_REASONS = {
   waiting_first_order: 'Waiting on first book order',
