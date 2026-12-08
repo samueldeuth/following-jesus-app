@@ -42,6 +42,20 @@
     var qs = new URLSearchParams(loc.search);
     if (qs.get('notrack') === '1') set(ls, 'fj_no_track', '1');
     if (qs.get('notrack') === '0') { try { ls && ls.removeItem('fj_no_track'); } catch (e) {} }
+    if (qs.get('notrack') === '1') {
+      // Mark this browser as yours so its earlier visits are hidden from the Website page too.
+      try {
+        var oldVid = get(ls, 'fj_vid');
+        if (oldVid && !get(ls, 'fj_mine_marked')) {
+          var ra = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(ra);
+          var rs = Array.prototype.map.call(ra, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+          var mark = JSON.stringify({ event: 'click', visitor_id: oldVid, session_id: rs, first: false, path: '/', label: '__mine__', area: '', source: 'direct', device: 'desktop', in_app: false });
+          var okSent = navigator.sendBeacon && navigator.sendBeacon('/.netlify/functions/track-site-event', new Blob([mark], { type: 'application/json' }));
+          if (!okSent) fetch('/.netlify/functions/track-site-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: mark, keepalive: true }).catch(function () {});
+          set(ls, 'fj_mine_marked', '1');
+        }
+      } catch (e) {}
+    }
     if (get(ls, 'fj_no_track') === '1') return;
 
     function rid() {
@@ -59,6 +73,8 @@
     var ownHost = /(^|\.)followingjesus\.com$/i;
     var refHost = '';
     try { refHost = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '').toLowerCase() : ''; } catch (e) {}
+    // Sign-in pages are where people come back from, not where they came from.
+    if (/^(accounts\.google\.com|appleid\.apple\.com)$/.test(refHost)) refHost = '';
     var utmSource = (qs.get('utm_source') || '').toLowerCase(), utmMedium = (qs.get('utm_medium') || '').toLowerCase();
     var utmCampaign = qs.get('utm_campaign') || '';
     var inApp = /gonative|median/i.test(ua) || utmSource === 'app' || qs.get('src') === 'app';
@@ -66,6 +82,7 @@
     function classify() {
       if (inApp) return 'app';
       if (utmMedium === 'email' || utmSource === 'email' || utmMedium === 'newsletter') return 'email';
+      if (/^(com\.google\.android\.gm|mail\.google\.com|outlook\.live\.com|outlook\.office\.com|mail\.yahoo\.com|com\.microsoft\.office\.outlook)$/.test(refHost)) return 'email';
       if (/^(google|bing|duckduckgo|yahoo|ecosia|brave|baidu|yandex|startpage|search\.)/i.test(refHost) || /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|baidu|yandex)\./i.test(refHost)) return 'search';
       if (/(chatgpt|openai|perplexity|claude\.ai|gemini\.google|copilot\.microsoft)/i.test(refHost) || utmSource === 'chatgpt.com') return 'ai';
       if (/(facebook|instagram|fb\.com|l\.messenger|t\.co|twitter|(^|\.)x\.com|youtube|youtu\.be|linkedin|pinterest|tiktok|reddit)/i.test(refHost) || utmMedium === 'social') return 'social';

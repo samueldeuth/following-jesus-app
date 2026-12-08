@@ -3751,7 +3751,7 @@ function renderPushNotifications(){
 
     <div class="card" style="margin-bottom:24px;max-width:680px;">
       <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:6px;">App Taps
-        <button type="button" class="info-icon-btn" data-info="What people tap inside the app: tabs, home screen buttons, Bible plans and blog posts. Each tap is counted once per button. 'People' is how many different phones or accounts tapped it. Use it to see which parts of the layout get used and which get ignored. Tracking started the day this feature went live, so earlier days are empty.">i</button>
+        <button type="button" class="info-icon-btn" data-info="What people tap inside the app: tabs, home screen buttons, Bible plans and blog posts. Each tap is counted once per button. 'People' is how many different phones or accounts tapped it. Use it to see which parts of the layout get used and which get ignored. Tracking started the day this feature went live, so earlier days are empty. Your own taps (super admin accounts) and single-letter popup buttons are left out, and a few same-button names are merged. The 'previous period' counts can look low because tracking has grown since it started.">i</button>
       </h3>
       <div id="app-taps-range" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
       <div id="app-taps-body"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
@@ -4531,7 +4531,7 @@ function renderWebsite(){
   renderSidebar();
   document.getElementById('content').innerHTML = `
     <div style="text-align:left;">
-    <h2 style="font-family:'Space Grotesk',sans-serif;margin:16px 0 4px;">Website <button type="button" class="info-icon-btn" data-info="Visits to followingjesus.com (the homepage, free course, assessments and course pages). A visit is one person's trip to the site; a person who comes back later is a new visit. Counting started the day tracking went live, so earlier days are empty. No names, emails or IP addresses are stored. To leave your own visits out, open followingjesus.com/?notrack=1 once on each of your devices.">i</button></h2>
+    <h2 style="font-family:'Space Grotesk',sans-serif;margin:16px 0 4px;">Website <button type="button" class="info-icon-btn" data-info="Visits to followingjesus.com (the homepage, free course, assessments and course pages). A visit is one person's trip to the site; a person who comes back later is a new visit. Counting started the day tracking went live, so earlier days are empty. No names, emails or IP addresses are stored. To leave your own visits out, open followingjesus.com/?notrack=1 once on each of your devices: that browser stops counting and its earlier visits disappear from this page.">i</button></h2>
     <div id="website-range" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px;"></div>
     <div id="website-body"><span style="font-size:13px;color:var(--ink-soft);">Loading…</span></div>
     </div>`;
