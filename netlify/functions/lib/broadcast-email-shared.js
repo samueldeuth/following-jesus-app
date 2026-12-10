@@ -117,13 +117,23 @@ async function fetchAllRpcRows(rpcName, rpcParams, token) {
   const deduped = [];
   for (const row of allRows) {
     const key = (row.email || '').toLowerCase().trim();
+    // Resend rejects an ENTIRE batch of 100 (422 validation_error) if any one
+    // address is malformed, so skip anything that isn't a plain address.
+    if (!isValidEmail(key)) continue;
     if (key && !seen.has(key)) {
       seen.add(key);
-      deduped.push(row);
+      deduped.push({ ...row, email: key });
     }
   }
 
   return deduped;
+}
+
+// Strict-enough check for a plain address (no spaces, one @, dotted domain).
+function isValidEmail(e) {
+  return typeof e === 'string' && e.length <= 254 &&
+    /^[^\s@<>(),;:"\[\]\\]+@[^\s@<>(),;:"\[\]\\]+\.[A-Za-z]{2,}$/.test(e) &&
+    !e.includes('..');
 }
 
 // Calls a Supabase RPC once, as the given user token -- used for the
