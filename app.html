@@ -16486,5 +16486,97 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   new MutationObserver(vis).observe(logo, { attributes: true, attributeFilter: ['style'] });
 })();
 </script>
+<!-- ===== "Get the app" popup for phone browsers =====
+     Shown only to people on an iPhone/iPad/Android phone using a regular browser
+     (never inside the installed Following Jesus app, never on desktop, never when
+     the page is already installed to the home screen). The button goes straight to
+     the App Store (Apple) or Google Play (Android). "Not now" hides it for 14 days.
+     Add ?noappprompt=1 to any /app link to suppress it. -->
+<script>
+(function () {
+  var IOS_URL = 'https://apps.apple.com/us/app/following-jesus/id1460179217';
+  var ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.customchurchapps.appazzfb19a';
+  var KEY = 'fj_app_prompt_hidden_until';
+  var HIDE_DAYS = 14;
+
+  try {
+    var ua = navigator.userAgent || '';
+    var low = ua.toLowerCase();
+    if (low.indexOf('median') > -1 || low.indexOf('gonative') > -1) return;      // installed app
+    if (/[?&]noappprompt=1/.test(location.search)) return;
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+    if (window.navigator.standalone) return;
+
+    var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);                      // iPadOS
+    var isAndroid = /Android/i.test(ua);
+    if (!isIOS && !isAndroid) return;                                              // desktop
+    var url = isIOS ? IOS_URL : ANDROID_URL;
+    var storeName = isIOS ? 'the App Store' : 'Google Play';
+
+    try {
+      var until = parseInt(localStorage.getItem(KEY) || '0', 10);
+      if (until && Date.now() < until) return;
+    } catch (e) {}
+
+    function hideFor(days) {
+      try { localStorage.setItem(KEY, String(Date.now() + days * 86400000)); } catch (e) {}
+    }
+
+    function show() {
+      if (document.getElementById('fjAppPrompt')) return;
+      var css = document.createElement('style');
+      css.textContent =
+        '#fjAppPrompt{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;' +
+        'padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;font-family:var(--font-body,Inter,-apple-system,Helvetica,Arial,sans-serif);' +
+        'transform:translateY(120%);transition:transform .35s ease;}' +
+        '#fjAppPrompt.fj-in{transform:translateY(0);}' +
+        '#fjAppPrompt .fj-card{pointer-events:auto;width:100%;max-width:520px;background:#f6f4ef;color:#0a0a0a;border-radius:18px;' +
+        'padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35);border:1px solid rgba(10,10,10,.1);display:flex;flex-direction:column;gap:12px;position:relative;}' +
+        '#fjAppPrompt .fj-top{display:flex;gap:12px;align-items:center;padding-right:28px;}' +
+        '#fjAppPrompt .fj-icon{flex:0 0 52px;width:52px;height:52px;border-radius:12px;background:#000;display:block;object-fit:cover;}' +
+        '#fjAppPrompt .fj-title{font-size:16px;font-weight:700;line-height:1.25;margin:0;}' +
+        '#fjAppPrompt .fj-sub{font-size:13px;line-height:1.4;color:#57534d;margin:2px 0 0;}' +
+        '#fjAppPrompt .fj-go{display:block;text-align:center;text-decoration:none;background:#0a0a0a;color:#fff;font-weight:700;' +
+        'font-size:15px;padding:13px 16px;border-radius:12px;}' +
+        '#fjAppPrompt .fj-later{background:none;border:0;color:#57534d;font:inherit;font-size:13px;padding:2px;cursor:pointer;align-self:center;}' +
+        '#fjAppPrompt .fj-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;background:none;color:#57534d;' +
+        'font-size:22px;line-height:1;cursor:pointer;}' +
+        '@media (prefers-reduced-motion:reduce){#fjAppPrompt{transition:none;}}';
+      document.head.appendChild(css);
+
+      var box = document.createElement('div');
+      box.id = 'fjAppPrompt';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-label', 'Get the Following Jesus app');
+      box.innerHTML =
+        '<div class="fj-card">' +
+          '<button type="button" class="fj-x" aria-label="Close" data-track="App prompt: close">&times;</button>' +
+          '<div class="fj-top"><img class="fj-icon" src="/assets/apple-touch-icon.png" alt="" width="52" height="52">' +
+            '<div><p class="fj-title">Get the Following Jesus app</p>' +
+            '<p class="fj-sub">Your daily Bible reading, verse of the day and discipleship courses, right on your phone.</p></div></div>' +
+          '<a class="fj-go" href="' + url + '" data-track="App prompt: open store">Open in ' + storeName + '</a>' +
+          '<button type="button" class="fj-later" data-track="App prompt: not now">Not now</button>' +
+        '</div>';
+      document.body.appendChild(box);
+
+      function close(days) {
+        hideFor(days);
+        box.classList.remove('fj-in');
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 400);
+      }
+      box.querySelector('.fj-later').addEventListener('click', function () { close(HIDE_DAYS); });
+      box.querySelector('.fj-x').addEventListener('click', function () { close(HIDE_DAYS); });
+      box.querySelector('.fj-go').addEventListener('click', function () { hideFor(HIDE_DAYS); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('fj-in'); }); });
+    }
+
+    function start() { setTimeout(show, 2500); }
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
+  } catch (e) { /* never let this break the app */ }
+})();
+</script>
+
 </body>
 </html>
