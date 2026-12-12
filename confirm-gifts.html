@@ -44,7 +44,7 @@
   const app = document.getElementById('app');
   const token = new URLSearchParams(window.location.search).get('token') || '';
   // Shown to the confirmer; the email to the person words "yes" as "Yes, I see this in you".
-  const RATINGS = [ { v:'yes', label:'Yes, I see this in them' }, { v:'somewhat', label:'Somewhat' }, { v:'not_yet', label:'Not yet' } ];
+  const RATINGS = [ { v:'yes', label:'Yes, I see this in them' }, { v:'somewhat', label:'Somewhat' }, { v:'not_yet', label:'Not yet' }, { v:'cant_observe', label:'No ability to observe' } ];
   const ratingLabel = v => (RATINGS.find(r => r.v === v) || {}).label || '';
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

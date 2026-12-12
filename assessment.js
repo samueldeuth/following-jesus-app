@@ -724,7 +724,7 @@
   // ---------- Pastor / five-fold confirmation ----------
   // Up to 3 invitations per result. Invitees get a private link (no sign-in)
   // to /confirm-gifts, where they mark the top results Yes / Somewhat / Not yet.
-  const CONFIRM_LABELS = { yes: 'Yes, I see this in you', somewhat: 'Somewhat', not_yet: 'Not yet' };
+  const CONFIRM_LABELS = { yes: 'Yes, I see this in you', somewhat: 'Somewhat', not_yet: 'Not yet', cant_observe: 'No ability to observe' };
   async function fillConfirmSlot(resultId, topKeys){
     const slot = document.getElementById('confirmSlot');
     if (!slot || !user) return;
