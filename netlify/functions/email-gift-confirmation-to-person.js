@@ -15,7 +15,7 @@ const FJ = require('../../assessment-data.js');
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://onflrmiifjjjboeimnva.supabase.co';
 const SITE = 'https://followingjesus.com';
 const FROM = 'Following Jesus <results@mail.followingjesus.com>';
-const RATING_LABELS = { yes: 'Yes, I see this in you', somewhat: 'Somewhat', not_yet: 'Not yet' };
+const RATING_LABELS = { yes: 'Yes, I see this in you', somewhat: 'Somewhat', not_yet: 'Not yet', cant_observe: 'No ability to observe' };
 
 function json(statusCode, body) {
   return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
