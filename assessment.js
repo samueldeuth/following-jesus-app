@@ -145,6 +145,7 @@
             : '<button class="btn btn-ember" id="startBtn">' + esc(startLabel) + '</button>' +
               (lastResult ? '<button class="btn btn-ghost" id="viewLastBtn">See your latest results</button>' : '')) +
           (inProgress ? '<button class="btn btn-ghost" id="restartBtn">Start over</button>' : '') +
+          '<button class="btn btn-ghost" id="shareBtn">' + SHARE_ICON + 'Share this assessment</button>' +
         '</div>' +
       '</div></div>' +
       '<section><div class="wrap">' +
@@ -164,6 +165,7 @@
     if (vl) vl.onclick = () => renderResults({ id:lastResult.id, answers:lastResult.answers, scores:lastResult.scores, ranked:lastResult.ranked, created_at:lastResult.created_at });
     const rs = document.getElementById('restartBtn');
     if (rs) rs.onclick = () => { clearState(); renderIntro(); };
+    document.getElementById('shareBtn').onclick = openShare;
     scrollTop();
   }
 
@@ -791,15 +793,84 @@
   }
 
   // ---------- Invite a friend (shares the assessment link only) ----------
-  async function inviteFriend(){
-    const url = window.location.origin + A.path;
-    const text = "I just took the free " + A.title + " from Following Jesus. It helps you discover how God has gifted you to serve. Take it here:";
-    const status = document.getElementById('inviteStatus');
-    if (navigator.share) {
-      try { await navigator.share({ title: A.title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(text + ' ' + url); status.textContent = 'Link copied. Paste it into a text or email to a friend.'; }
-    catch (e) { status.textContent = 'Share this link: ' + url; }
+  function inviteFriend(){ openShare(); }
+
+  // ---------- Share this assessment (pop-up: text, email, social, copy link) ----------
+  // Shares the assessment link only, never anyone's results. The link carries
+  // utm tags so the Website admin page can show how many visits came from shares.
+  const SHARE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+
+  function shareLink(){
+    return window.location.origin + A.path + '?utm_source=share&utm_medium=assessment&utm_campaign=' + encodeURIComponent(TYPE);
+  }
+  function shareText(){
+    return 'I found a free ' + A.title + ' from Following Jesus. It helps you discover how God has gifted you. Take it here:';
+  }
+  function injectShareCss(){
+    if (document.getElementById('fjShareCss')) return;
+    const st = document.createElement('style'); st.id = 'fjShareCss';
+    st.textContent =
+      '#fjShare{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);}' +
+      '#fjShare .sh-card{background:#f6f4ef;color:#1c1a17;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.3);max-height:92vh;overflow:auto;}' +
+      '@media (min-width:560px){#fjShare{align-items:center;}#fjShare .sh-card{border-radius:18px;padding-bottom:20px;}}' +
+      '#fjShare .sh-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px;}' +
+      '#fjShare h3{margin:0;font-size:19px;line-height:1.25;}' +
+      '#fjShare .sh-x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#57534d;padding:2px 6px;}' +
+      '#fjShare .sh-sub{margin:0 0 14px;font-size:14px;color:#57534d;}' +
+      '#fjShare .sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}' +
+      '#fjShare .sh-opt{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d9d3c7;border-radius:12px;padding:13px 14px;font:inherit;font-size:15px;font-weight:600;color:#1c1a17;text-decoration:none;cursor:pointer;text-align:left;}' +
+      '#fjShare .sh-opt:active{transform:translateY(1px);}' +
+      '#fjShare .sh-opt span.ic{width:30px;height:30px;border-radius:8px;background:#0a0a0a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:0 0 30px;}' +
+      '#fjShare .sh-link{display:flex;gap:8px;margin-top:14px;}' +
+      '#fjShare .sh-link input{flex:1;min-width:0;border:1.5px solid #d9d3c7;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;color:#1c1a17;}' +
+      '#fjShare .sh-copy{border:0;border-radius:10px;background:#c89b3c;color:#0a0a0a;font:inherit;font-weight:700;padding:0 18px;cursor:pointer;}' +
+      '#fjShare .sh-status{min-height:20px;margin-top:8px;font-size:13px;color:#8f6a1f;}';
+    document.head.appendChild(st);
+  }
+  function openShare(){
+    if (document.getElementById('fjShare')) return;
+    injectShareCss();
+    const url = shareLink(), text = shareText();
+    const full = text + ' ' + url;
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const sms = 'sms:' + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(full);
+    const mail = 'mailto:?subject=' + encodeURIComponent(A.title + ' from Following Jesus') + '&body=' + encodeURIComponent(full);
+    const fb = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+    const tw = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(full);
+    const opt = (href, ic, label, ext) => '<a class="sh-opt" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '><span class="ic">' + ic + '</span>' + label + '</a>';
+    const box = document.createElement('div');
+    box.id = 'fjShare'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Share this assessment');
+    box.innerHTML =
+      '<div class="sh-card">' +
+        '<div class="sh-head"><h3>Share the ' + esc(A.title) + '</h3><button type="button" class="sh-x" aria-label="Close">&times;</button></div>' +
+        '<p class="sh-sub">Send a friend the link to take it free. Your own results are never shared.</p>' +
+        '<div class="sh-grid">' +
+          opt(sms, '&#9993;', 'Text message', false) +
+          opt(mail, '@', 'Email', false) +
+          opt(fb, 'f', 'Facebook', true) +
+          opt(tw, 'X', 'X (Twitter)', true) +
+          opt(wa, 'W', 'WhatsApp', true) +
+          (navigator.share ? '<button type="button" class="sh-opt" id="shMore"><span class="ic">&hellip;</span>More options</button>' : '') +
+        '</div>' +
+        '<div class="sh-link"><input type="text" readonly id="shUrl" value="' + esc(url) + '" aria-label="Link to share"><button type="button" class="sh-copy" id="shCopy">Copy link</button></div>' +
+        '<div class="sh-status" id="shStatus" aria-live="polite"></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    const prevFocus = document.activeElement;
+    const close = () => { document.removeEventListener('keydown', onKey); box.remove(); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    box.querySelector('.sh-x').onclick = close;
+    box.querySelector('.sh-x').focus();
+    const status = box.querySelector('#shStatus');
+    box.querySelector('#shCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(url); status.textContent = 'Link copied. Paste it into a text, email or post.'; }
+      catch (e) { const i = box.querySelector('#shUrl'); i.focus(); i.select(); status.textContent = 'Press and hold the link to copy it.'; }
+    };
+    const more = box.querySelector('#shMore');
+    if (more) more.onclick = async () => { try { await navigator.share({ title: A.title, text, url }); } catch (e) {} };
   }
 
   // ---------- Email my results (sent to the signed-in email address) ----------
