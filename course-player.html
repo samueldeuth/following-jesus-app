@@ -1799,6 +1799,46 @@ window.addEventListener('popstate', () => {
 
 init();
 </script>
+<script>
+/* Names the course page's key buttons for the Website report. fj-track.js only counts elements that carry a
+   data-track label (so nothing like a student's name is ever recorded); this adds the label at tap time.
+   It runs before fj-track's own click listener because this script is not deferred. */
+(function () {
+  try {
+    var MAP = {
+      'start-btn': 'Course: Start course',
+      'signin-link': 'Course: Sign In (top)',
+      'apple-btn': 'Course: Continue with Apple',
+      'google-btn': 'Course: Continue with Google',
+      'auth-close': 'Course: Close sign-in',
+      'continue-btn': 'Course: Continue to next lesson',
+      'prev-btn': 'Course: Previous lesson',
+      'toggle-complete': 'Course: Mark complete / incomplete',
+      'cert-btn': 'Course: Go to certificate',
+      'menu-toggle-btn': 'Course: Lesson menu',
+      'submit-survey-btn': 'Course: Submit survey',
+      'skip-survey-btn': 'Course: Skip survey',
+      'profile-chip-link': 'Course: Profile (top)',
+      'profile-signout-btn': 'Course: Sign out',
+      'purchase-required-back-link': 'Course: Back to overview'
+    };
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target && e.target.closest ? e.target.closest('button, a') : null;
+        if (!t || t.hasAttribute('data-track')) return;
+        var label = (t.id && MAP[t.id]) || '';
+        if (!label && t.classList) {
+          if (t.classList.contains('profile-cert-link')) label = 'Course: Certificate (profile)';
+          else if (t.classList.contains('btn-blue') && t.tagName === 'A') label = 'Course: Purchase button';
+          else if (t.classList.contains('btn-dark') && t.tagName === 'A' && /Download/i.test(t.textContent || '')) label = 'Course: Download resource';
+          else if (t.getAttribute('href') === 'https://qrco.de/fjapp') label = 'Course: App link (top)';
+        }
+        if (label) t.setAttribute('data-track', label);
+      } catch (err) {}
+    }, true);
+  } catch (err) {}
+})();
+</script>
 <script src="/fj-track.js" defer></script>
 </body>
 </html>

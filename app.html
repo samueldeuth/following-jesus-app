@@ -4329,7 +4329,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       rows[k] = { n, N, done: n >= N };
       if (st && st.plan === k && !st.stopped && n < N) curKey = k;
     }
-    const rowHtml = (k, extra) => `<button type="button" class="mv-pick" data-plan="${k}" style="--pk:${MV_PACKS[k].color || '#c89b3c'};--pb:${MV_PACKS[k].bar || MV_PACKS[k].color || '#c89b3c'};" data-track="Memory Verse: Open pack ${k}">
+    const rowHtml = (k, extra) => `<button type="button" class="mv-pick" data-plan="${k}" style="--pk:${MV_PACKS[k].color || '#c89b3c'};--pb:${MV_PACKS[k].bar || MV_PACKS[k].color || '#c89b3c'};" data-track="Memory Verse: Open pack ${String((MV_PACKS[k] && MV_PACKS[k].title) || k).replace(/^Verses (on|for) /, '')}">
         <span class="mv-pick-title">${escapeHtmlMain(MV_PACKS[k].title)}${rows[k].done ? ' <span class="mv-badge">Done ✓</span>' : ''}</span>
         <span class="mv-pick-sub">${rows[k].n} of ${rows[k].N} memorized${extra || ''}</span>
         <span class="mv-bar" style="margin-top:8px;display:block;"><i style="width:${Math.round(rows[k].n / rows[k].N * 100)}%"></i></span>
@@ -5145,7 +5145,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       document.getElementById('featureTipBody').textContent = tip.body;
       const go = document.getElementById('featureTipGo');
       go.textContent = tip.cta;
-      go.setAttribute('data-track', 'Feature tip: ' + tip.id);
+      go.setAttribute('data-track', 'Feature tip: ' + (tip.title || tip.id));
       go.onclick = () => { ov.classList.remove('open'); tip.go(); };
       ov.classList.add('open');
     } catch (e) {}
@@ -9198,7 +9198,16 @@ const fjTap = (function(){
     }
     const popup = el.closest(POPUP_SEL);
     if (popup) {
-      const name = POPUP_NAMES[popup.id] || 'Popup';
+      let name = POPUP_NAMES[popup.id] || 'Popup';
+      // A bare Close / Dismiss / Cancel in an unnamed popup is useless on its own: use the popup's own heading.
+      if (name === 'Popup' && /^(Close|Dismiss|Cancel|Done|OK|Got it|Not now|No thanks|Maybe later)$/i.test(label)) {
+        try {
+          const ctx = el.closest('[role="dialog"], [class*="modal"], [class*="sheet"], [class*="card"]') || popup;
+          const h = ctx && ctx.querySelector('h1, h2, h3, [class*="title"]');
+          const ht = h ? clean(h.textContent) : '';
+          if (ht && ht.length <= 36 && ht.toLowerCase() !== label.toLowerCase()) name = ht;
+        } catch (e) {}
+      }
       if (label.toLowerCase().indexOf(name.toLowerCase()) !== 0) label = name + ': ' + label;
     } else if (currentScreen() === 'bible') {
       if (/^\d+$/.test(label)) return 'Bible: chapter number';       // chapter buttons: one name, not one per chapter
@@ -13561,6 +13570,7 @@ async function renderDiscipleshipApp() {
     share: '<svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     bell: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+    memorize: '<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/><path d="M12 7.5v5M9.5 10h5"/></svg>',
     expand: '<svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>'
   };
   function votdFmt(n) {
@@ -13692,7 +13702,8 @@ async function renderDiscipleshipApp() {
       '<div class="votd-dots" id="votdDots"></div><div class="votd-swipehint" id="votdSwipeHint">Swipe ›</div>' +
       '<div class="votd-actions"><button type="button" class="votd-heart" aria-label="Heart today’s verse">' + VOTD_SVG.heart + '<span class="votd-count"><span class="votd-n"></span></span></button>' +
       '<button type="button" class="votd-sharebtn" aria-label="Share today’s verse as an image">' + VOTD_SVG.share + '<span class="votd-count"><span class="votd-share-n"></span></span></button>' +
-      '<button type="button" class="votd-sharefull" aria-label="Share the full SOAP as an image">' + VOTD_SVG.share + '<span class="votd-count">SOAP</span></button></div>';
+      '<button type="button" class="votd-sharefull" aria-label="Share the full SOAP as an image">' + VOTD_SVG.share + '<span class="votd-count">SOAP</span></button>' +
+      '<button type="button" class="votd-memb" data-track="Verse of the Day: Memorize this verse" aria-label="Memorize this verse">' + VOTD_SVG.memorize + '<span class="votd-count">Memorize</span></button></div>';
     document.body.appendChild(ov);
     ov.querySelector('#votdClose').addEventListener('click', votdClose);
     ov.querySelector('#votdFullBell').addEventListener('click', () => {
@@ -13702,6 +13713,18 @@ async function renderDiscipleshipApp() {
     ov.querySelector('.votd-heart').addEventListener('click', votdToggleHeart);
     ov.querySelector('.votd-sharebtn').addEventListener('click', (ev) => votdShare(ev.currentTarget));
     ov.querySelector('.votd-sharefull').addEventListener('click', (ev) => votdShare(ev.currentTarget, true));
+    // "Memorize this verse": saves today's verse to My Memory Verses, then opens that list where Memorize starts it.
+    ov.querySelector('.votd-memb').addEventListener('click', async () => {
+      try {
+        const m = /^([A-Z0-9]{3}) (\d+):(\d+)(?:-(\d+))?$/.exec(votd.ref || '');
+        if (!m || !window.fjMemoryBankAdd || !window.fjOpenMemoryBank) return;
+        const s1 = +m[3], e1 = m[4] ? +m[4] : s1;
+        const label = bookName(m[1]) + ' ' + m[2] + ':' + (s1 === e1 ? s1 : s1 + '-' + e1);
+        await window.fjMemoryBankAdd({ b: m[1], c: +m[2], s: s1, e: e1 }, label);
+        votdClose();
+        window.fjOpenMemoryBank();
+      } catch (err) { /* never get in the way of the verse itself */ }
+    });
     const panels = ov.querySelector('#votdPanels');
     let t = null;
     panels.addEventListener('scroll', () => {
@@ -16559,6 +16582,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<button type="button" class="fj-later" data-track="App prompt: not now">Not now</button>' +
         '</div>';
       document.body.appendChild(box);
+
+      // Count this prompt (and which button gets tapped) in the Website report. The site tracker is loaded
+      // only here, so it never runs inside the installed app or for desktop visitors.
+      try {
+        if (!window.__fjTrack && !document.getElementById('fjTrackLoader')) {
+          var ts = document.createElement('script');
+          ts.id = 'fjTrackLoader'; ts.src = '/fj-track.js'; ts.async = true;
+          document.head.appendChild(ts);
+        }
+      } catch (e) {}
 
       function close(days) {
         hideFor(days);
