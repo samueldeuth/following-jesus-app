@@ -13877,20 +13877,20 @@ async function renderDiscipleshipApp() {
         }
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#c89b3c'; ctx.fillRect(W / 2 - 40, 150, 80, 5);
-      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.font = '700 32px Archivo, sans-serif';
-      ctx.fillText('FOLLOWING JESUS', W / 2, 212);
-      ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = '700 24px Archivo, sans-serif';
-      ctx.fillText('VERSE OF THE DAY', W / 2, 258);
       const blockH = lines.length * lh + 110;
-      let y = TOP + Math.max(0, ((BOTTOM - TOP) - blockH) / 2);
+      const vTop = 190; // the name now sits at the bottom, so the verse can sit a little higher
+      let y = vTop + Math.max(0, ((BOTTOM - vTop) - blockH) / 2);
       ctx.fillStyle = '#ffffff'; ctx.font = 'italic 500 ' + fs + 'px Fraunces, serif';
       lines.forEach(line => { y += lh; ctx.fillText(line, W / 2, y - Math.round(lh * 0.28)); });
       ctx.fillStyle = '#c89b3c'; ctx.fillRect(W / 2 - 28, y + 38, 56, 3);
       ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = '700 34px Archivo, sans-serif';
       ctx.fillText(sections[0].ref, W / 2, y + 96);
-      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '600 28px Archivo, sans-serif';
-      ctx.fillText('followingjesus.com', W / 2, 1700);
+      // Branding at the bottom (no website line): gold line, then the two-line name.
+      ctx.fillStyle = '#c89b3c'; ctx.fillRect(W / 2 - 40, 1660, 80, 5);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.font = '700 32px Archivo, sans-serif';
+      ctx.fillText('FOLLOWING JESUS', W / 2, 1722);
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = '700 24px Archivo, sans-serif';
+      ctx.fillText('VERSE OF THE DAY', W / 2, 1768);
       return;
     }
     const font = (sec, size) => (sec.italic ? 'italic 500 ' : '400 ') + size + 'px Fraunces, serif';
