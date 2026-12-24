@@ -13502,11 +13502,12 @@ async function renderDiscipleshipApp() {
   // simply skipped, and the day after carries on as normal.
   //   * Christmas is always Dec 25.
   //   * Easter Sunday moves every year, so it is calculated (standard Gregorian computus).
+  //   * Good Friday is Easter minus two days.
   //   * Thanksgiving (US) is the fourth Thursday of November.
   // To use a different verse in a particular year, add it to HOLIDAY_VERSE_OVERRIDES, e.g.
   //   const HOLIDAY_VERSE_OVERRIDES = { 2027: { easter: 'LUK 24:5-6' } };
   // The same block lives in app.html AND netlify/functions/verse-of-day-data.js: change both together.
-  const HOLIDAY_VERSES = { christmas: 'ISA 9:6', easter: '1CO 15:54-57', thanksgiving: '1TH 5:18' };
+  const HOLIDAY_VERSES = { christmas: 'ISA 9:6', goodfriday: 'ISA 53:5', easter: '1CO 15:54-57', thanksgiving: '1TH 5:18' };
   const HOLIDAY_VERSE_OVERRIDES = {};
   // A holiday verse can start part-way through its first verse so the card stays a readable length.
   // Key = the reference, value = the words the card begins at (shown with a leading "…").
@@ -13535,12 +13536,17 @@ async function renderDiscipleshipApp() {
     const day = 1 + ((4 - firstDow + 7) % 7) + 21;               // first Thursday + three weeks
     return `${year}-11-${String(day).padStart(2, '0')}`;
   }
+  function addDaysISO(iso, n) {
+    const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
   function holidayVerseFor(isoDate) {
     const year = Number(String(isoDate).slice(0, 4));
     if (!year) return null;
     let key = null;
     if (isoDate === `${year}-12-25`) key = 'christmas';
     else if (isoDate === easterISODate(year)) key = 'easter';
+    else if (isoDate === addDaysISO(easterISODate(year), -2)) key = 'goodfriday'; // Easter minus two days
     else if (isoDate === thanksgivingISODate(year)) key = 'thanksgiving';
     if (!key) return null;
     return (HOLIDAY_VERSE_OVERRIDES[year] && HOLIDAY_VERSE_OVERRIDES[year][key]) || HOLIDAY_VERSES[key];
