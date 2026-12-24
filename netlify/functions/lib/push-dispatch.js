@@ -24,7 +24,7 @@
 //   * A failure in one device / one campaign never aborts the rest.
 
 const { READING_PLAN, BOOKS } = require('../reading-plan-data.js');
-const { VERSE_OF_DAY_LIST, VERSE_OF_DAY_EPOCH } = require('../verse-of-day-data.js');
+const { VERSE_OF_DAY_LIST, VERSE_OF_DAY_EPOCH, verseRefForDate } = require('../verse-of-day-data.js');
 
 const PAGE_SIZE = 2000;
 const SEND_CONCURRENCY = 50;
@@ -68,9 +68,8 @@ function planDayFor(localDate) {
   return Math.min(Math.max(diff, 1), 365);
 }
 function verseRefFor(localDate) {
-  const len = VERSE_OF_DAY_LIST.length;
-  const diff = daysBetween(VERSE_OF_DAY_EPOCH, localDate);
-  return VERSE_OF_DAY_LIST[((diff % len) + len) % len];
+  // Holiday-aware (Christmas / Easter / Thanksgiving verses) and otherwise the normal rotation.
+  return verseRefForDate(localDate);
 }
 function truncateForPush(text, maxLen) {
   if (!text || text.length <= maxLen) return text;
