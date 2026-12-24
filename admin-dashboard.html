@@ -464,6 +464,17 @@ const SUPABASE_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZmxybWlpZmpqamJvZWltbnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTQ3NDUsImV4cCI6MjEwMjkzMDc0NX0.CeHfkR5PIH1dLW6JUPAoHSwx_AcQkFg0HtFQXV9jk5A';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// The admin page can stay open for hours, and a session object captured at page load goes stale
+// (Supabase login tokens last about an hour). Ask the client for the current one each time; it
+// refreshes automatically if expired. Fixes "Something went wrong: Invalid session" on test/send.
+async function freshAccessToken() {
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    if (data && data.session && data.session.access_token) return data.session.access_token;
+  } catch (e) {}
+  return '';
+}
+
 let currentAdminId = null;
 
 // Sidebar starts collapsed on narrow screens (mobile) so the content is
@@ -5997,7 +6008,7 @@ async function renderBroadcastComposer(opts){
     try {
       const res = await fetch('/.netlify/functions/send-broadcast-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await freshAccessToken()}` },
         body: JSON.stringify({ subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, testOnly: true })
       });
       const result = await res.json();
@@ -6021,7 +6032,7 @@ async function renderBroadcastComposer(opts){
     try {
       const res = await fetch('/.netlify/functions/send-broadcast-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await freshAccessToken()}` },
         body: JSON.stringify({ subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, shopifyMode, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null })
       });
       const result = await res.json();
@@ -6039,7 +6050,7 @@ async function renderBroadcastComposer(opts){
       fetch('/.netlify/functions/send-broadcast-email-background', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobId: result.jobId, token: session.access_token, subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, shopifyMode, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null, callerRole: 'super_admin' })
+        body: JSON.stringify({ jobId: result.jobId, token: await freshAccessToken(), subject, message, imageUrl: uploadedImageUrl, linkText, linkUrl, audience, subscriberAudience, shopifyMode, expectedCount: expectedRecipientCount, churchId: opts.churchId || null, courseId: opts.courseId || null, callerRole: 'super_admin' })
       }).catch(err => console.error('Background trigger fetch failed:', err));
       pollBroadcastJob(result.jobId, statusEl);
     } catch (err) {
@@ -6451,7 +6462,7 @@ async function doSendLegacyInvite({ email, firstName, churchId, churchName, chur
   try {
     const res = await fetch('/.netlify/functions/send-legacy-student-invite', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await freshAccessToken()}` },
       body: JSON.stringify({ email, firstName, churchId, churchName, churchSlug })
     });
     if(!res.ok) return { ok: false };
@@ -7602,7 +7613,7 @@ async function triggerAdminInviteSend(){
   try {
     const res = await fetch('/.netlify/functions/send-admin-invites', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${session.access_token}` }
+      headers: { Authorization: `Bearer ${await freshAccessToken()}` }
     });
     return { ok: res.ok };
   } catch (e) {
