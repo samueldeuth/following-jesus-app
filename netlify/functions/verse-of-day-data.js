@@ -69,8 +69,56 @@ function verseOfDayIndex() {
   return ((diff % len) + len) % len; // safe for any date, past or future
 }
 
-function todaysVerseRef() {
-  return VERSE_OF_DAY_LIST[verseOfDayIndex()];
+
+// ---------- Holiday verses ----------
+// On Christmas, Easter and Thanksgiving the Verse of the Day is a fixed, on-theme verse instead of
+// the next one in the 458-day rotation. The rotation itself is untouched: that day's rotation verse is
+// simply skipped, and the day after carries on as normal.
+//   * Christmas is always Dec 25.
+//   * Easter Sunday moves every year, so it is calculated (standard Gregorian computus).
+//   * Thanksgiving (US) is the fourth Thursday of November.
+// To use a different verse in a particular year, add it to HOLIDAY_VERSE_OVERRIDES, e.g.
+//   const HOLIDAY_VERSE_OVERRIDES = { 2027: { easter: 'LUK 24:5-6' } };
+// The same block lives in app.html AND netlify/functions/verse-of-day-data.js: change both together.
+const HOLIDAY_VERSES = { christmas: 'ISA 9:6', easter: '1CO 15:54-57', thanksgiving: '1TH 5:18' };
+const HOLIDAY_VERSE_OVERRIDES = {};
+
+function easterISODate(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+function thanksgivingISODate(year) {
+  const firstDow = new Date(Date.UTC(year, 10, 1)).getUTCDay(); // 0 = Sunday ... 4 = Thursday
+  const day = 1 + ((4 - firstDow + 7) % 7) + 21;               // first Thursday + three weeks
+  return `${year}-11-${String(day).padStart(2, '0')}`;
+}
+function holidayVerseFor(isoDate) {
+  const year = Number(String(isoDate).slice(0, 4));
+  if (!year) return null;
+  let key = null;
+  if (isoDate === `${year}-12-25`) key = 'christmas';
+  else if (isoDate === easterISODate(year)) key = 'easter';
+  else if (isoDate === thanksgivingISODate(year)) key = 'thanksgiving';
+  if (!key) return null;
+  return (HOLIDAY_VERSE_OVERRIDES[year] && HOLIDAY_VERSE_OVERRIDES[year][key]) || HOLIDAY_VERSES[key];
+}
+// The verse for a given 'YYYY-MM-DD': the holiday verse if it is a holiday, otherwise the rotation.
+function verseRefForDate(isoDate) {
+  const held = holidayVerseFor(isoDate);
+  if (held) return held;
+  const len = VERSE_OF_DAY_LIST.length;
+  const diff = daysBetween(VERSE_OF_DAY_EPOCH, isoDate);
+  return VERSE_OF_DAY_LIST[((diff % len) + len) % len];
 }
 
-module.exports = { VERSE_OF_DAY_LIST, verseOfDayIndex, todaysVerseRef, VERSE_OF_DAY_EPOCH };
+function todaysVerseRef() {
+  return verseRefForDate(todayISODate());
+}
+
+module.exports = { VERSE_OF_DAY_LIST, verseOfDayIndex, todaysVerseRef, VERSE_OF_DAY_EPOCH,
+  verseRefForDate, holidayVerseFor, easterISODate, thanksgivingISODate, HOLIDAY_VERSES };
