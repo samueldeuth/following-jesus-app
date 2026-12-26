@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#718571">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ls281vGoGXmi0RFNUUiEIw5ID5tj73mrPoHZ89ctJ+Q=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F/cdGJP3odiiujwizXt0pN3JANS5UvQCTpZSm34YnPA=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -83,7 +83,7 @@ main{padding-top:26px}.sec{font-size:22px;margin:38px 0 6px}.list,.it,.lt{border
 .pics button{border-radius:16px;padding:6px 6px 10px}.pics img,.hero{border-radius:12px}.pill{border-radius:999px;padding:3px 11px}.chips{gap:10px;margin-top:12px}
 .sug{border:1.5px solid var(--line);border-radius:20px;padding:0 16px 14px}.sug .it .big{font-size:17px}.empty{padding:40px 0}.empty h2{font-size:26px;margin-bottom:10px}
 #foot{border-top:1px solid var(--line);padding-block:16px calc(16px + env(safe-area-inset-bottom,0px))}#foot button{font-size:18px}#fpay:disabled{background:none;border:1.5px solid var(--line)}
-dialog{border-radius:28px 28px 0 0}@media(min-width:640px){dialog{border-radius:28px}}.sh{padding:30px 24px calc(26px + env(safe-area-inset-bottom,0px));gap:18px}.sh h2{font-size:28px}.sh h3{font-size:20px;margin-top:8px}
+dialog{border-radius:28px 28px 0 0}dialog:focus{outline:none}@media(min-width:640px){dialog{border-radius:28px}}.sh{padding:30px 24px calc(26px + env(safe-area-inset-bottom,0px));gap:18px}.sh h2{font-size:28px}.sh h3{font-size:20px;margin-top:8px}
 .step b{font-size:28px}.step button{width:52px}.opt{border:1.5px solid var(--line);border-radius:20px;padding:16px;gap:14px}.cam{border-radius:20px}.msg{border-radius:20px;padding:12px 16px}
 .res h2{font-size:40px;color:inherit}.res button{background:#ffffff2e;color:inherit}.res.maybe button{background:#00000017}.res .main{background:#fff;color:#1d251f}.res.maybe .main{background:#1d251f;color:#fff}.res .text{background:none!important}
 .chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:#fff;color:#111411}#toast{border-radius:18px}.sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--line)}.sw::-webkit-scrollbar{display:none}.sw>:first-child{flex:0 0 100%;border:0;scroll-snap-align:start}.sw>.act{flex:0 0 88px;border-radius:0;padding:0;font-size:15px;background:var(--mid)!important;color:#111411}.sw>.del{background:var(--no)!important;color:#fff}.sw>.act:last-child{scroll-snap-align:end}#aopts .sw{border:0}.sw .opt{border:1.5px solid var(--line)}
@@ -91,7 +91,7 @@ dialog{border-radius:28px 28px 0 0}@media(min-width:640px){dialog{border-radius:
 .phw{display:flex;gap:16px;align-items:center}.tile{position:relative;width:112px;height:112px;flex:none;padding:0;border-radius:20px;background:var(--soft)}.tile img{width:100%;height:100%;object-fit:contain;border-radius:20px;display:block}.dot{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--mainink);display:grid;place-items:center}.empty1{flex-direction:column;gap:6px;font-size:14px;font-weight:600;line-height:1.2;color:var(--mute);padding:8px}.camera{width:28px;height:28px;order:-1}.menu{display:grid;gap:8px;flex:1}.menu>*{font-size:15px;min-height:46px;padding:8px 12px}
 .code{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}.code .grow{text-align:start;font-weight:500}
 </style>
-<dialog id="dlg" aria-label="Item"></dialog>
+<dialog id="dlg" aria-label="Item" tabindex="-1" autofocus></dialog>
 <div id="toast" popover="manual" role="status"></div>
 <datalist id="secs"><option>Produce<option>Meat<option>Dairy<option>Bakery<option>Frozen<option>Pantry<option>Drinks<option>Household<option>Paint<option>Hardware</datalist>
 <script>
@@ -366,7 +366,7 @@ function assignSheet(){
   show('assign',`<form id="asf" class="sh"><h2>Who’s shopping?</h2><div class="chips"><button type="button" data-a="setto" data-id="" aria-pressed="${!to}">Anyone</button>${people.map(p=>`<button type="button" data-a="setto" data-id="${esc(p.id)}" aria-pressed="${p.id===to}">${esc(p.name)}</button>`).join('')}</div><label>Add someone<input id="asname" maxlength="30" autocomplete="off" placeholder="First name"></label><button class="main">Add and assign</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
 }
 function familySheet(){
-  show('family',`<form id="ff" class="sh"><h2>Our family</h2><p>Everyone who opens your family link sees every list.</p><div>${people.map(p=>`<div class="sw"><div class="lt"><span class="grow"><b>${esc(p.name)}</b><br><span class="mute">${p.id===me()?.id?'You, on this phone':esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join('')}</div><label>${people.length?'Add someone':'Start with your name'}<input id="fname" maxlength="30" autocomplete="off" placeholder="First name"></label><button>Add</button><button type="button" class="main" data-a="invite">Text the family link</button><button type="button" class="text" data-a="close">Done</button></form>`);
+  show('family',`<form id="ff" class="sh"><h2>Our family</h2><p>Everyone who opens your family link sees every list.</p><div>${[...people].sort((x,y)=>(y.id===me()?.id)-(x.id===me()?.id)||x.name.localeCompare(y.name)).map(p=>`<div class="sw"><div class="lt"><span class="grow"><b>${esc(p.name)}</b><br><span class="mute">${p.id===me()?.id?'You, on this phone':esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join('')}</div><label>${people.length?'Add someone':'Start with your name'}<input id="fname" maxlength="30" autocomplete="off" placeholder="First name"></label><button>Add</button><button type="button" class="main" data-a="invite">Text the family link</button><button type="button" class="text" data-a="close">Done</button></form>`);
 }
 function addPerson(n){const p=people.find(x=>norm(x.name)===norm(n));if(p)return p.id;const id=uid();store.write('people',id,'set',{name:n,t:Date.now(),by:TAB});return id}
 function setTo(id){
@@ -447,7 +447,8 @@ function render(){
 }
 
 /* ---------- sheets ---------- */
-function show(kind,html,data){ping();stopCam();sheet={kind,...data};dlg._h=null;dlg.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function show(kind,html,data){ping();stopCam();sheet={kind,...data};dlg._h=null;dlg.innerHTML=html;const acts=dlg.querySelectorAll('.act');if(!dlg.open){for(const x of acts)x.inert=true;dlg.showModal();setTimeout(()=>{for(const x of acts)x.inert=false},400)}rest();requestAnimationFrame(rest)}
+function rest(){dlg.focus({preventScroll:true});dlg.scrollTop=0;for(const w of dlg.querySelectorAll('.sw')){w.style.scrollBehavior='auto';w.scrollLeft=0;w.style.scrollBehavior=''}}
 function close(){ping();stopCam();sheet=null;draft=null;if(dlg.open)dlg.close();render()}
 dlg.addEventListener('close',()=>{if(dlg.open)return;stopCam();sheet=null;draft=null});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&sheet?.kind!=='edit')close()});
