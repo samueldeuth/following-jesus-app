@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#718571">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DyASGcJNSdqict97bMZXweA02COTFdlRVVF32z8fEhQ=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xDyuUxGBiNxnbU7dxoYewQa4oPJ+vS/dzC7xrPi7xyA=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -86,7 +86,10 @@ main{padding-top:26px}.sec{font-size:22px;margin:38px 0 6px}.list,.it,.lt{border
 dialog{border-radius:28px 28px 0 0}@media(min-width:640px){dialog{border-radius:28px}}.sh{padding:30px 24px calc(26px + env(safe-area-inset-bottom,0px));gap:18px}.sh h2{font-size:28px}.sh h3{font-size:20px;margin-top:8px}
 .step b{font-size:28px}.step button{width:52px}.opt{border:1.5px solid var(--line);border-radius:20px;padding:16px;gap:14px}.cam{border-radius:20px}.msg{border-radius:20px;padding:12px 16px}
 .res h2{font-size:40px;color:inherit}.res button{background:#ffffff2e;color:inherit}.res.maybe button{background:#00000017}.res .main{background:#fff;color:#1d251f}.res.maybe .main{background:#1d251f;color:#fff}.res .text{background:none!important}
-.chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:#fff;color:#111411}#toast{border-radius:18px}.sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--line)}.sw::-webkit-scrollbar{display:none}.sw .it{flex:0 0 100%;border:0;scroll-snap-align:start}.sw>button:not(.it){flex:0 0 88px;border-radius:0;padding:0;background:var(--mid);color:#111411}.sw>.del{background:var(--no)!important;color:#fff!important;scroll-snap-align:end}.th{object-fit:contain}.for{display:inline-block;background:var(--soft);font-weight:600;font-size:14px;border-radius:999px;padding:3px 11px}.none{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.none svg{width:26px;height:26px}
+.chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:#fff;color:#111411}#toast{border-radius:18px}.sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--line)}.sw::-webkit-scrollbar{display:none}.sw>:first-child{flex:0 0 100%;border:0;scroll-snap-align:start}.sw>.act{flex:0 0 88px;border-radius:0;padding:0;font-size:15px;background:var(--mid)!important;color:#111411}.sw>.del{background:var(--no)!important;color:#fff}.sw>.act:last-child{scroll-snap-align:end}#aopts .sw{border:0}.sw .opt{border:1.5px solid var(--line)}
+.th{object-fit:contain}.for{display:inline-block;background:var(--soft);font-weight:600;font-size:14px;border-radius:999px;padding:3px 11px}.none{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.none svg{width:26px;height:26px}#all .note{margin-bottom:14px}.pen{width:18px;height:18px;flex:none}header .title{background:none;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;text-align:start;display:flex;align-items:center;gap:10px;border-radius:8px}.title .pen{opacity:.75}
+.phw{display:flex;gap:16px;align-items:center}.tile{position:relative;width:112px;height:112px;flex:none;padding:0;border-radius:20px;background:var(--soft)}.tile img{width:100%;height:100%;object-fit:contain;border-radius:20px;display:block}.dot{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--mainink);display:grid;place-items:center}.empty1{flex-direction:column;gap:6px;font-size:14px;font-weight:600;line-height:1.2;color:var(--mute);padding:8px}.camera{width:28px;height:28px;order:-1}.menu{display:grid;gap:8px;flex:1}.menu>*{font-size:15px;min-height:46px;padding:8px 12px}
+.code{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}.code .grow{text-align:start;font-weight:500}
 </style>
 <dialog id="dlg" aria-label="Item"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -254,11 +257,13 @@ function row(i){
 }
 const optName=(o,n)=>o?.name||'Option '+(n+1);
 const answerText=(a,i)=>[a.pick!=null?'Get '+(swapOf(i)?.name||'option '+(a.pick+1)):'',a.text].filter(Boolean).join('. ');
-const swipe=i=>`<div class="sw">${row(i)}<button data-a="tolater" data-id="${esc(i.id)}" aria-label="Save ${esc(i.name)} for later">Later</button><button class="del" data-a="delitem" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.name)}">Delete</button></div>`;
+const act=(a,t,d='',c='')=>`<button type="button" class="act ${c}" data-a="${a}" ${d}>${t}</button>`;
+const sw=(inner,acts)=>`<div class="sw">${inner}${acts}</div>`;
+const swipe=i=>`<div class="sw">${row(i)}<button class="act" data-a="tolater" data-id="${esc(i.id)}" aria-label="Save ${esc(i.name)} for later">Later</button><button class="act del" data-a="delitem" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.name)}">Delete</button></div>`;
 function groups(a){const m=new Map;for(const i of a){const s=i.section||'';m.set(s,[...(m.get(s)||[]),i])}
   return[...m].sort((x,y)=>!x[0]-!y[0]||x[0].localeCompare(y[0],undefined,{numeric:true})).map(([s,v])=>(m.size>1||s?`<h2 class="sec">${esc(s||'Everything else')}</h2>`:'')+v.map(mode==='make'?swipe:row).join('')).join('')}
 /* what this household has found, or not found, at each store */
-const STORES=['Albertsons','Vons','Target','Costco','Ralphs','Walmart','Trader Joe’s','Sprouts','Home Depot','Lowe’s'];
+const STORES=['Albertsons','Vons','Target','Costco','Ralphs','Walmart','Trader Joe’s','Sprouts','Whole Foods','Jimbo’s','Lunds & Byerlys','Home Depot','Lowe’s'];
 const norm=t=>String(t||'').toLowerCase().replace(/[’']/g,'').trim();
 const guessStore=n=>STORES.find(x=>norm(n).includes(norm(x)))||'';
 const onShelf=(st,x)=>shelf.find(h=>norm(h.store)===norm(st)&&((x.code&&same(x.code,h.code))||norm(h.name)===norm(x.name)));
@@ -300,12 +305,12 @@ function renderProds(){
   const q=$('#pq')?.value||'';
   if(!$('#pq')){main._h=null;main.innerHTML='<button class="main" data-a="scanlib" style="width:100%;min-height:58px;font-size:20px">Scan a product</button><label style="margin-top:14px">Find a product<input id="pq" type="search" autocomplete="off"></label><div id="plist"></div>'}
   const g=prods().filter(x=>norm(x[0].name+' '+x[0].detail).includes(norm(q)));
-  setHTML($('#plist'),g.length?g.slice(0,200).map(x=>{const h=x.find(y=>y.photo)||x[0],s=x.map(y=>y.store).filter(Boolean);return`<button class="it" data-a="prod" data-id="${esc(x[0].id)}">${img(h.photo,'th')}<span class="grow"><span class="big">${esc(h.name)}</span> ${h.code?'<span class="bc" role="img" aria-label="Has a barcode"></span>':''}<br><span class="mute">${esc([h.detail,s.join(', ')].filter(Boolean).join(' · '))}</span></span></button>`}).join(''):`<div class="empty"><h2>${q?'No match':'Start with your pantry'}</h2><p>${q?'Try another word.':'Scan the things you buy again and again. They’ll come up first when you make a list.'}</p></div>`);
+  setHTML($('#plist'),g.length?g.slice(0,200).map(x=>{const h=x.find(y=>y.photo)||x[0],s=x.map(y=>y.store).filter(Boolean);return`<div class="sw"><button class="it" data-a="prod" data-id="${esc(x[0].id)}">${img(h.photo,'th')}<span class="grow"><span class="big">${esc(h.name)}</span> ${h.code?'<span class="bc" role="img" aria-label="Has a barcode"></span>':''}<br><span class="mute">${esc([h.detail,s.join(', ')].filter(Boolean).join(' · '))}</span></span></button>${act('delprod','Delete',`data-id="${esc(x[0].id)}"`,'del')}</div>`}).join(''):`<div class="empty"><h2>${q?'No match':'Start with your pantry'}</h2><p>${q?'Try another word.':'Scan the things you buy again and again. They’ll come up first when you make a list.'}</p></div>`);
 }
 function prodSheet(p,ids){
   draft={photo:p.photo||'',code:p.code||'',ids:ids||[],base:p};
   const have=shelf.filter(h=>draft.ids.includes(h.id)).map(h=>h.store).filter(Boolean),all=[...new Set([...STORES,...lists.map(l=>l.store),...shelf.map(h=>h.store)].filter(Boolean))].filter((x,n,a)=>a.findIndex(y=>norm(y)===norm(x))===n);
-  show('prod',`<form id="pf" class="sh"><h2>${ids?'Edit product':'New product'}</h2>${ids||p.name?'':'<p>No match for that barcode, so tell us what it is.</p>'}<label>Product<input id="p-name" required maxlength="80" value="${esc(p.name)}" autocomplete="off"></label><label>Brand and size<input id="p-detail" maxlength="120" value="${esc(p.detail)}" autocomplete="off"></label><div id="ph"></div>${p.code?`<p class="mute">Barcode ${esc(pretty(p.code))}</p>`:''}<h3>Where do you buy it?</h3><div class="chips">${all.map(x=>`<button type="button" data-a="tog" data-s="${esc(x)}" aria-pressed="${have.some(y=>norm(y)===norm(x))}">${esc(x)}</button>`).join('')}</div>${ids?'':'<button class="main" value="next">Save and scan the next one</button>'}<button class="${ids?'main':''}">Save</button><div class="two">${ids?'<button type="button" data-a="delprod">Delete</button>':'<span></span>'}<button type="button" data-a="close">Cancel</button></div></form>`,{});
+  show('prod',`<form id="pf" class="sh"><h2>${ids?'Edit product':'New product'}</h2>${ids||p.name?'':'<p>No match for that barcode, so tell us what it is.</p>'}<label>Product<input id="p-name" required maxlength="80" value="${esc(p.name)}" autocomplete="off"></label><label>Brand and size<input id="p-detail" maxlength="120" value="${esc(p.detail)}" autocomplete="off"></label><div id="ph"></div>${p.code?`<p class="mute">Barcode ${esc(pretty(p.code))}</p>`:''}<h3>Where do you buy it?</h3><div class="chips">${all.map(x=>`<button type="button" data-a="tog" data-s="${esc(x)}" aria-pressed="${have.some(y=>norm(y)===norm(x))}">${esc(x)}</button>`).join('')}</div>${ids?'':'<button class="main" value="next">Save and scan the next one</button>'}<button class="${ids?'main':''}">Save</button><button type="button" class="text" data-a="close">Cancel</button></form>`,{});
   drawEdit();
 }
 function saveProd(){
@@ -329,7 +334,7 @@ function assignSheet(){
   show('assign',`<form id="asf" class="sh"><h2>Who’s shopping?</h2><div class="chips"><button type="button" data-a="setto" data-id="" aria-pressed="${!to}">Anyone</button>${people.map(p=>`<button type="button" data-a="setto" data-id="${esc(p.id)}" aria-pressed="${p.id===to}">${esc(p.name)}</button>`).join('')}</div><label>Add someone<input id="asname" maxlength="30" autocomplete="off" placeholder="First name"></label><button class="main">Add and assign</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
 }
 function familySheet(){
-  show('family',`<form id="ff" class="sh"><h2>Our family</h2><p>Everyone who opens your family link sees every list.</p><div>${people.map(p=>`<div class="lt"><b class="grow">${esc(p.name)}</b>${p.id===me()?.id?'<span class="for">This phone</span>':`<button type="button" data-a="iam" data-id="${esc(p.id)}">This is me</button>`}<button type="button" class="text" data-a="delperson" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')}</div><label>${people.length?'Add someone':'Start with your name'}<input id="fname" maxlength="30" autocomplete="off" placeholder="First name"></label><button>Add</button><button type="button" class="main" data-a="invite">Text the family link</button><button type="button" class="text" data-a="close">Done</button></form>`);
+  show('family',`<form id="ff" class="sh"><h2>Our family</h2><p>Everyone who opens your family link sees every list.</p><div>${people.map(p=>`<div class="sw"><div class="lt"><b class="grow">${esc(p.name)}</b>${p.id===me()?.id?'<span class="for">This phone</span>':`<button type="button" data-a="iam" data-id="${esc(p.id)}">This is me</button>`}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join('')}</div><label>${people.length?'Add someone':'Start with your name'}<input id="fname" maxlength="30" autocomplete="off" placeholder="First name"></label><button>Add</button><button type="button" class="main" data-a="invite">Text the family link</button><button type="button" class="text" data-a="close">Done</button></form>`);
 }
 function addPerson(n){const p=people.find(x=>norm(x.name)===norm(n));if(p)return p.id;const id=uid();store.write('people',id,'set',{name:n,t:Date.now()});return id}
 function setTo(id){
@@ -342,7 +347,7 @@ function storeSheet(){
 }
 function laterBox(here,wish){
   const a=wish?saved():later();if(!a.length)return'';
-  return`<section class="note"><h2>${wish?'Saved for later':'Still need to get'}</h2><p class="mute">${wish?'Your family’s wish list. Add something when you’re ready to buy it.':'Skipped at the store. Every detail is saved, so there’s nothing to retype.'}</p>${a.map(i=>`<div class="lt">${img(i.photo,'th')}<div class="grow"><b>${esc(i.name)}</b>${leftQty(i)>1?` × ${leftQty(i)}`:''}<br><span class="mute">${esc([i.detail,lists.find(l=>l.id===i.list)?.name&&'from '+lists.find(l=>l.id===i.list).name].filter(Boolean).join(' · '))}</span></div><div class="row">${here?`<button data-a="bring" data-id="${esc(i.id)}" aria-label="Add ${esc(i.name)} to this list">Add</button>`:''}<button class="text" data-a="drop" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}, no longer needed">Don’t need</button></div></div>`).join('')}${wish?'':`<button class="main" data-a="${here?'bringall':'laterlist'}" style="margin-top:12px">${here?'Add all to this list':'Start a new list with these'}</button>`}</section>`;
+  return`<section class="note"><h2>${wish?'Saved for later':'Still need to get'}</h2><p class="mute">${wish?'Your family’s wish list. Add something when you’re ready to buy it.':'Skipped at the store. Every detail is saved, so there’s nothing to retype.'}</p>${a.map(i=>`<div class="sw"><div class="lt">${img(i.photo,'th')}<div class="grow"><b>${esc(i.name)}</b>${leftQty(i)>1?` × ${leftQty(i)}`:''}<br><span class="mute">${esc([i.detail,lists.find(l=>l.id===i.list)?.name&&'from '+lists.find(l=>l.id===i.list).name].filter(Boolean).join(' · '))}</span></div><div class="row">${here?`<button data-a="bring" data-id="${esc(i.id)}" aria-label="Add ${esc(i.name)} to this list">Add</button>`:''}</div></div>${act('drop','Delete',`data-id="${esc(i.id)}" aria-label="Delete ${esc(i.name)}"`,'del')}</div>`).join('')}${wish?'':`<button class="main" data-a="${here?'bringall':'laterlist'}" style="margin-top:12px">${here?'Add all to this list':'Start a new list with these'}</button>`}</section>`;
 }
 function checkoutSheet(){
   const a=mine(),cart=a.filter(i=>i.status==='got'),sk=a.filter(i=>i.status==='skip'),sw=cart.filter(i=>i.used==='swap'||i.used==='backup');
@@ -366,17 +371,17 @@ function render(){
     setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
     if(!$('#newlist')){main._h=null;main.innerHTML='<form id="newlist" class="row"><input id="lname" class="grow" style="width:auto" placeholder="New list, like Costco run" aria-label="New list name" maxlength="60" autocomplete="off"><button class="main">Create</button></form><div class="row" style="margin-top:12px"><button data-a="prods">Our products</button><button data-a="family">Our family</button></div><div id="all"></div>'}
     setHTML($('#all'),(people.length&&!me()?`<section class="note"><h2>Who’s using this phone?</h2><div class="chips">${people.map(p=>`<button data-a="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button class="text" data-a="family">Someone else</button></div></section>`:'')+laterBox(false)+(lists.length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
-      return`${x.head?`<h2 class="sec">${x.head}</h2>`:''}<button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${nameOf(x.to)?`<span class="for">${x.to===me()?.id?'For you':'For '+esc(nameOf(x.to))}</span>`:''} ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>`}).join('')
-      :'<div class="empty"><h2>Who’s going to the store?</h2><p>Create a list, add exactly what you want, then send it to whoever is shopping.</p><p style="margin-top:16px"><button data-a="practice">Try a practice list</button></p></div>')+laterBox(false,true));
+      return`${x.head?`<h2 class="sec">${x.head}</h2>`:''}<div class="sw"><button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${nameOf(x.to)?`<span class="for">${x.to===me()?.id?'For you':'For '+esc(nameOf(x.to))}</span>`:''} ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>${act('rename','Rename',`data-id="${esc(x.id)}"`)}${act('dellist','Delete',`data-id="${esc(x.id)}"`,'del')}</div>`}).join('')
+      :'<div class="empty"><h2>Who’s going to the store?</h2><p>Create a list, add exactly what you want, then send it to whoever is shopping.</p><p style="margin-top:16px"><button data-a="practice">Try a practice list</button></p></div>')+(lists.length&&!mem.get('swiped',0)?'<p class="mute" style="margin-top:14px">Swipe left on a list to rename or delete it.</p>':'')+laterBox(false,true));
     return;
   }
   const a=mine(),left=a.filter(i=>!isDone(i)),done=a.filter(i=>i.status==='got'),skipped=a.filter(i=>i.status==='skip');
-  setHTML(head,role==='shop'?`<h1>${esc(l.name)}</h1>${l.store?`<p>${esc(l.store)}</p>`:''}${bar()}`:`<div class="row"><button data-a="home">All lists</button><span class="grow"></span><button class="main" data-a="send">Send list</button></div><h1 style="margin-top:12px">${esc(l.name)}</h1><button data-a="store" style="margin-top:10px">${l.store?esc(l.store):'Choose a store'}</button> <button data-a="assign" style="margin-top:10px">${nameOf(l.to)?'For '+esc(l.to===me()?.id?'you':nameOf(l.to)):'Assign a shopper'}</button><div class="tabs"><button data-a="make" aria-pressed="${mode==='make'}">Make the list</button><button data-a="shop" aria-pressed="${mode==='shop'}">Shop it</button></div>${bar()}`);
+  setHTML(head,role==='shop'?`<h1>${esc(l.name)}</h1>${l.store?`<p>${esc(l.store)}</p>`:''}${bar()}`:`<div class="row"><button data-a="home">All lists</button><span class="grow"></span><button class="main" data-a="send">Send list</button></div><h1 style="margin-top:12px"><button class="title" data-a="rename" aria-label="Rename ${esc(l.name)}">${esc(l.name)}<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.500 19z"/></svg></button></h1><button data-a="store" style="margin-top:10px">${l.store?esc(l.store):'Choose a store'}</button> <button data-a="assign" style="margin-top:10px">${nameOf(l.to)?'For '+esc(l.to===me()?.id?'you':nameOf(l.to)):'Assign a shopper'}</button><div class="tabs"><button data-a="make" aria-pressed="${mode==='make'}">Make the list</button><button data-a="shop" aria-pressed="${mode==='shop'}">Shop it</button></div>${bar()}`);
   if(mode==='make'){
     if($('#quick')?.dataset.l!==cur){main._h=null;main.innerHTML=`<form id="quick" data-l="${esc(cur)}" class="row"><input id="qname" class="grow" style="width:auto" placeholder="Add an item, like 2 x milk" aria-label="Add an item" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="main">Add</button><button type="button" data-a="scanadd">Scan</button></form><div id="sug"></div><div id="body"></div>`}
     setHTML($('#body'),waiting().map(i=>`<section class="note"><h2>Can’t find ${esc(i.name)}</h2><p>${esc(i.ask.text||'What should I get instead?')}</p>${opts(i).length?`<div class="pics">${opts(i).map((o,n)=>`<button data-a="pick" data-id="${esc(i.id)}" data-n="${n}">${img(o.photo,'','')}${esc(optName(o,n))}</button>`).join('')}</div><p class="mute" style="margin-top:8px">Tap the one you want.</p>`:''}<div class="row" style="margin-top:12px"><button class="main" data-a="answer" data-id="${esc(i.id)}">Write an answer</button><button data-a="skip" data-id="${esc(i.id)}">Skip for this trip</button></div></section>`).join('')
-      +(l.checkout&&a.length&&!left.length?'<section class="note"><h2>Heading to checkout</h2><p>The shopper has everything. Add something now if you forgot it.</p></section>':'')+laterBox(true)+(a.length?groups(left)+(done.length?`<h2 class="sec">In the cart</h2>${done.map(row).join('')}`:'')+`<p class="mute" style="margin-top:14px">Tap an item to edit it. Swipe left to save it for later or delete it.</p>`:'<div class="empty"><h2>What do you need?</h2><p>Type an item above, or scan something you already have at home.</p></div>')
-      +laterBox(true,true)+shelfBox()+`<div class="row" style="margin-top:24px">${done.length||skipped.length?'<button data-a="reset">Use this list again</button>':''}<button class="text" data-a="rename">Rename</button><button class="text" data-a="dellist">Delete list</button></div>`);
+      +(l.checkout&&a.length&&!left.length?'<section class="note"><h2>Heading to checkout</h2><p>The shopper has everything. Add something now if you forgot it.</p></section>':'')+laterBox(true)+(a.length?groups(left)+(done.length?`<h2 class="sec">In the cart</h2>${done.map(row).join('')}`:'')+`${mem.get('swiped',0)?'':'<p class="mute" style="margin-top:14px">Tap an item to edit it. Swipe left to save it for later or delete it.</p>'}`:'<div class="empty"><h2>What do you need?</h2><p>Type an item above, or scan something you already have at home.</p></div>')
+      +laterBox(true,true)+shelfBox()+`<div class="row" style="margin-top:24px">${done.length||skipped.length?'<button data-a="reset">Use this list again</button>':''}</div>`);
   }else{
     const n=news();
     setHTML(main,(n.length?`<section class="note"><h2>${plural(n.length,'update')} while you shop</h2>${n.map(x=>`<p>${esc(x.text)}</p>`).join('')}<button class="main" data-a="seen" style="margin-top:10px">Got it</button></section>`:'')
@@ -413,12 +418,13 @@ function editSheet(id,seed){
   <label>Aisle or section<input id="f-section" list="secs" maxlength="40" value="${esc(i.section)}" autocomplete="off"></label>
   <label>Note for the shopper<textarea id="f-note" rows="2" maxlength="300">${esc(i.note)}</textarea></label>
   <h3>If they’re out, get this instead</h3><label>Backup item<input id="f-bname" maxlength="120" value="${esc(b.name)}" autocomplete="off"></label><div id="bph"></div><div id="bcd"></div>${i.sub?.name&&i.sub.name!==b.name?`<button type="button" data-a="subback">Use ${esc(i.sub.name)} as the backup</button><button type="button" data-a="subrepl">Replace this item with it</button>`:''}
-  <button class="main">Save</button><div class="two">${id?`<button type="button" data-a="delitem" data-id="${esc(id)}">Delete</button><button type="button" data-a="tolater" data-id="${esc(id)}">Save for later</button>`:'<span></span>'}<button type="button" data-a="close">Cancel</button></div></form>`,{id});
+  <button class="main">Save</button><button type="button" class="text" data-a="close">Cancel</button></form>`,{id});
   drawEdit();
 }
+const tile=(k,p,t,up)=>p?`<div class="phw"><button type="button" class="tile" data-a="phmenu" data-k="${k}" aria-label="Edit ${t}" aria-expanded="${draft.menu===k}">${img(p,'','')}<span class="dot"><svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.500 19z"/></svg></span></button>${draft.menu===k?`<div class="menu"><label class="file"><span>Choose a new photo</span><input type="file" accept="image/*" ${up}></label><button type="button" data-a="nophoto" data-k="${k}">Remove photo</button></div>`:''}</div>`:`<label class="tile file empty1"><span>Add ${t}</span><svg class="camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" ${up}></label>`;
 function drawEdit(){
-  for(const[el,k,t]of[['#ph','photo','photo'],['#bph','bphoto','backup photo']].filter(x=>$(x[0]))){$(el).innerHTML=`<div class="row">${img(draft[k],'th','Photo')}<label class="file grow">${draft[k]?'Change':'Add'} ${t}<input type="file" accept="image/*" data-up="${k}"></label>${draft[k]?`<button type="button" class="text" data-a="nophoto" data-k="${k}">Remove</button>`:''}</div>`}
-  for(const[el,k,t]of[['#cd','code','barcode'],['#bcd','bcode','backup barcode']].filter(x=>$(x[0]))){$(el).innerHTML=`<div class="row"><button type="button" class="grow" data-a="scanfield" data-k="${k}">${draft[k]?'Change':'Add'} ${t}</button>${draft[k]?`<span class="mute">${esc(pretty(draft[k]))}</span><button type="button" class="text" data-a="nocode" data-k="${k}">Remove</button>`:''}</div>`}
+  for(const[el,k,t]of[['#ph','photo','photo'],['#bph','bphoto','backup photo']].filter(x=>$(x[0])))$(el).innerHTML=tile(k,draft[k],t,`data-up="${k}"`);
+  for(const[el,k,t]of[['#cd','code','barcode'],['#bcd','bcode','backup barcode']].filter(x=>$(x[0])))$(el).innerHTML=`<button type="button" class="code" data-a="scanfield" data-k="${k}">${draft[k]?`<span class="bc" aria-hidden="true"></span> <span class="grow">${esc(pretty(draft[k]))}</span><svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.500 19z"/></svg>`:'Add '+t}</button>`;
 }
 const pretty=c=>c[0]==='w'?'Weighed item '+c.slice(1):c.replace(/^0+(?=\d{12})/,'');
 const formVals=()=>({name:$('#f-name').value.trim(),detail:$('#f-detail').value.trim(),qty:+$('#qv').textContent,section:$('#f-section').value.trim(),note:$('#f-note').value.trim(),photo:draft.photo,code:draft.code,backup:{name:$('#f-bname').value.trim(),photo:draft.bphoto,code:draft.bcode}});
@@ -438,7 +444,7 @@ function openScan(purpose,opt={}){
   <button class="main" id="camgo" data-a="cam">Use live camera</button>
   <label class="file">Take a photo of the barcode<input type="file" accept="image/*" capture="environment" id="bcpic"></label>
   <form id="typed" class="row"><input id="num" class="grow" style="width:auto" inputmode="numeric" placeholder="Barcode or produce sticker number" aria-label="Barcode or produce sticker number" autocomplete="off"><button>Check</button></form>
-  <button class="text" data-a="scancancel">Cancel</button></div>`,{purpose,...opt,back});
+  ${back?.[opt.key]?'<button data-a="clearcode">Remove this barcode</button>':''}<button class="text" data-a="scancancel">Cancel</button></div>`,{purpose,...opt,back});
   if(mem.get('cam',null)===false)$('#camgo').hidden=true;
   if(mem.get('cam',null)===true)startCam();
   loadZX().catch(()=>{});
@@ -534,7 +540,7 @@ function outSheet(id,keep){
 }
 const keepNames=()=>document.querySelectorAll('[data-on]').forEach(e=>{const o=draft.ask[e.dataset.on];if(o)o.name=e.value.trim()});
 function drawOpts(){
-  $('#aopts').innerHTML=draft.ask.map((o,n)=>`<div class="opt"><div class="row">${img(o.photo,'th','Option '+(n+1))}<label class="grow">Option ${n+1}<input id="on${n}" data-on="${n}" value="${esc(o.name)}" placeholder="Brand and size" maxlength="120" autocomplete="off"></label></div>${o.code?`<p class="mute">Barcode ${esc(pretty(o.code))} scanned</p>`:''}<div class="row"><label class="file grow"><span>${o.photo?'Change':'Add'} photo</span><input type="file" accept="image/*" data-up="opt" data-n="${n}"></label><button type="button" class="text" data-a="optdel" data-n="${n}">Remove</button></div><button type="button" class="yes" data-a="subnow" data-n="${n}">Put in cart without asking</button></div>`).join('');
+  $('#aopts').innerHTML=draft.ask.map((o,n)=>sw(`<div class="opt"><label>Option ${n+1}<input id="on${n}" data-on="${n}" value="${esc(o.name)}" placeholder="Brand and size" maxlength="120" autocomplete="off"></label>${tile('opt'+n,o.photo,'photo',`data-up="opt" data-n="${n}"`)}${o.code?`<p class="mute">Barcode ${esc(pretty(o.code))} scanned</p>`:''}<button type="button" class="yes" data-a="subnow" data-n="${n}">Put in cart without asking</button></div>`,act('optdel','Delete',`data-n="${n}"`,'del'))).join('');
   $('#aadd').hidden=draft.ask.length>2;
 }
 function chatSheet(it){
@@ -578,7 +584,7 @@ function initSeen(){if(cur&&mode==='shop'&&got.lists&&got.items&&list()&&!mem.ge
 const A={
   home:()=>role==='shop'?close():go(''),prods:()=>go('prods'),scanlib:()=>openScan('lib'),prod:e=>{const h=shelf.find(x=>x.id===e.id);if(h)prodSheet(h,shelf.filter(x=>sameProd(x,h)).map(x=>x.id))},
   tog(e,b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')},
-  delprod(){const old=shelf.filter(h=>draft.ids.includes(h.id));for(const h of old)store.write('shelf',h.id,'delete');close();toast('Deleted '+old[0].name,()=>{for(const{id,...d}of old)store.write('shelf',id,'set',d)})},
+  delprod(e){const p=shelf.find(h=>h.id===e.id);if(!p)return;const old=shelf.filter(h=>sameProd(h,p));for(const h of old)store.write('shelf',h.id,'delete');close();toast('Deleted '+old[0].name,()=>{for(const{id,...d}of old)store.write('shelf',id,'set',d)})},
   addprod(e){const p=found[+e.n],q=parseQuick($('#qname').value.trim()).qty;if(!p)return;const sk=parked().find(i=>same(i.code,p.code));$('#qname').value='';clearSearch();
     if(sk)bringBack(sk,cur,{qty:q});else{const id=newItem({name:p.name,detail:p.detail||'',section:p.section||'',note:p.note||'',photo:p.photo||'',code:p.code||'',...(p.backup?{backup:p.backup}:{}),qty:q});if(p.code&&!p.photo&&!p.pic)addPhoto(id,p.code)}
     toast('Added '+p.name);$('#qname').focus()},
@@ -620,15 +626,17 @@ const A={
   undone(e){if(list()?.checkout)store.write('lists',cur,'update',{checkout:null});save(e.id,item(e.id)?.status==='skip'?{status:'need'}:{status:'need',got:0,used:'',ask:null});close()},
   pick:e=>reply(e.id,{pick:+e.n}),
   answer(e){const i=item(e.id);show('answer',`<form id="rf" class="sh" data-id="${esc(e.id)}"><h2>${esc(i.name)}</h2><p>${esc(i.ask?.text)}</p><label>Your answer<textarea id="rmsg" rows="3" required maxlength="300"></textarea></label><button class="main">Send answer</button><button type="button" class="text" data-a="close">Cancel</button></form>`)},
-  nophoto(e){draft[e.k]='';drawEdit()},nocode(e){draft[e.k]='';drawEdit()},
+  phmenu(e){if(draft.ask)keepNames();draft.menu=draft.menu===e.k?'':e.k;draft.ask?drawOpts():drawEdit()},
+  nophoto(e){draft.menu='';if(draft.ask){keepNames();draft.ask[+e.k.slice(3)].photo='';drawOpts()}else{draft[e.k]='';drawEdit()}},
+  clearcode(){const s=sheet;backToEdit(s);draft[s.key]='';drawEdit()},
   delitem(e){const{id,...b}=item(e.id);store.write('items',id,'delete');close();toast('Deleted '+b.name,()=>store.write('items',id,'set',b))},
   checkout:checkoutSheet,store:storeSheet,
   setstore(e){store.write('lists',cur,'update',{store:e.s});close()},
   fromshelf(e){const h=shelf.find(x=>x.id===e.id);if(!h)return;const sk=parked().find(i=>norm(i.name)===norm(h.name));if(sk)bringBack(sk,cur);else newItem({...fromPast(h),qty:1});toast('Added '+h.name)},
   reset(){const a=mine();store.write('lists',cur,'update',{checkout:null});for(const i of a)save(i.id,{status:'need',got:0,used:'',ask:null});toast('List is ready to shop again')},
-  rename(){show('rename',`<form id="nf" class="sh"><h2>Rename list</h2><input id="nname" aria-label="List name" required maxlength="60" value="${esc(list().name)}"><button class="main">Save</button><button type="button" class="text" data-a="close">Cancel</button></form>`)},
-  dellist(){show('del',`<div class="sh"><h2>Delete ${esc(list().name)}?</h2><p>This removes the list and its messages for everyone, and can’t be undone. Skipped items stay on your need-to-get list.</p><button class="main" data-a="delyes">Delete list</button><button data-a="close">Keep it</button></div>`)},
-  delyes(){const id=cur;for(const i of mine())if(i.status!=='skip')store.write('items',i.id,'delete');for(const m of thread())store.write('msgs',m.id,'delete');store.write('lists',id,'delete');close();go('')},
+  rename(e){const l=lists.find(x=>x.id===(e?.id||cur));if(l)show('rename',`<form id="nf" class="sh" data-id="${esc(l.id)}"><h2>Rename list</h2><input id="nname" aria-label="List name" required maxlength="60" value="${esc(l.name)}" autocomplete="off"><button class="main">Save</button><button type="button" class="text" data-a="close">Cancel</button></form>`)},
+  dellist(e){const l=lists.find(x=>x.id===(e?.id||cur));if(l)show('del',`<div class="sh"><h2>Delete ${esc(l.name)}?</h2><p>This removes the list and its messages for everyone, and can’t be undone. Skipped and saved items stay.</p><button class="main" data-a="delyes" data-id="${esc(l.id)}">Delete list</button><button data-a="close">Keep it</button></div>`)},
+  delyes(e){const id=e.id;for(const i of mine(id))if(i.status!=='skip')store.write('items',i.id,'delete');for(const m of thread(id))store.write('msgs',m.id,'delete');store.write('lists',id,'delete');close();if(cur===id)go('')},
   async copy(){const t=$('#smsgtext');try{await navigator.clipboard.writeText(t.value);toast('Message copied')}catch{t.select();toast('Press and hold the message to copy it')}},
   practice(){
     const id=uid(),t=Date.now();store.write('lists',id,'set',{name:'Practice run',t});cur=id;
@@ -637,7 +645,17 @@ const A={
     go('shop-'+id);toast('Tap Scan an item, then try sticker number 4046 or 4225');
   }
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();A[b.dataset.a]?.(b.dataset,b)}});
+let drag=null,dragged=false;
+const shut=w=>w.scrollTo({left:0,behavior:'smooth'});
+document.addEventListener('pointerdown',e=>{
+  const w=e.target.closest('.sw');dragged=false;for(const o of document.querySelectorAll('.sw'))if(o!==w&&o.scrollLeft>0)shut(o);
+  if(w&&e.pointerType==='mouse'&&e.button===0&&!e.target.closest('input,.act'))drag={w,x:e.clientX,l:w.scrollLeft};
+});
+document.addEventListener('pointermove',e=>{if(!drag)return;const d=drag.x-e.clientX;if(Math.abs(d)>6)dragged=true;if(dragged){drag.w.style.scrollSnapType='none';drag.w.scrollLeft=drag.l+d}});
+document.addEventListener('pointerup',()=>{if(!drag)return;const w=drag.w;drag=null;if(dragged){const m=w.scrollWidth-w.clientWidth;w.scrollTo({left:w.scrollLeft>m/3?m:0,behavior:'smooth'});setTimeout(()=>{w.style.scrollSnapType=''},400)}});
+document.addEventListener('dragstart',e=>{if(e.target.closest?.('.sw'))e.preventDefault()});
+document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w&&!e.target.closest('.act')&&(dragged||w.scrollLeft>8)){e.preventDefault();if(!dragged)shut(w);dragged=false;return}
+  const b=e.target.closest('[data-a]');if(b?.classList.contains('act'))mem.set('swiped',1);if(b){e.preventDefault();A[b.dataset.a]?.(b.dataset,b)}});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=s=>$(s).value.trim();
   if(f.id==='newlist'){const name=v('#lname');if(!name)return $('#lname').focus();const id=uid();const st=guessStore(name);$('#lname').value='';lists=[...lists,{id,name,t:Date.now(),store:st}];store.write('lists',id,'set',{name,t:Date.now(),store:st});go('list-'+id);if(!st)storeSheet()}
@@ -652,7 +670,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='af'){const id=f.dataset.id;const text=v('#amsg');keepNames();const o=draft.ask;if(!text&&!o.length)return $('#amsg').focus();save(id,{status:'asked',ask:{text,options:o,answer:null}});say([text||'Which one should I get?',...o.map((x,n)=>`${n+1}. ${optName(x,n)}`)].join(' '),{item:id,auto:true,photos:o.map(x=>x.photo).filter(Boolean)});close();toast('Question sent. Keep shopping, the answer will show up here.')}
   if(f.id==='cf'){const t=v('#ctext');if(!t&&!draft.photos.length)return $('#ctext').focus();say(t,{photos:draft.photos,item:draft.item});draft={photos:[],item:''};$('#ctext').value='';drawChatExtra();drawThread()}
   if(f.id==='rf'){const t=v('#rmsg');if(t)reply(f.dataset.id,{text:t})}
-  if(f.id==='nf'){const n=v('#nname');if(n){store.write('lists',cur,'update',{name:n});close()}}
+  if(f.id==='nf'){const n=v('#nname');if(n){store.write('lists',f.dataset.id,'update',{name:n});close()}}
 });
 document.addEventListener('error',e=>{if(e.target.matches?.('img.th')){const s=document.createElement('span');s.className='th none';s.innerHTML=CARTI;e.target.replaceWith(s)}},true);
 document.addEventListener('input',e=>{if(e.target.id==='qname')search();if(e.target.id==='pq')renderProds()});
@@ -661,7 +679,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='bcpic'){smsg('Reading the photo…');try{const c=await readPhoto(file);if(sheet!==my)return;c?onCode(c):smsg('No barcode found. Get closer, keep it flat, and try again.')}catch(x){smsg(x.message)}return}
   const k=t.dataset.up,lab=t.parentElement.firstElementChild===t?t.parentElement.firstChild:t.parentElement.firstElementChild,old=lab.textContent;lab.textContent='Saving photo…';
   try{const p=await store.photo(file);if(sheet!==my)return;
-    lab.textContent=old;
+    lab.textContent=old;draft.menu='';
     if(k==='ask'){keepNames();draft.ask.push({photo:p,name:'',code:''});drawOpts()}
     else if(k==='opt'){keepNames();draft.ask[+t.dataset.n].photo=p;drawOpts()}
     else if(k==='chat'){draft.photos=[...draft.photos,p].slice(-3);drawChatExtra()}
