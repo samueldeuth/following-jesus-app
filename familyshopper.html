@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#718571">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dWvQ8Uu8AqVQQE2G5gKADyZs4HoPBSj+Y14xIJRX3sc=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1ztSUgExk+tMMM7EHtrdN3iNaSdbi7H4td8DQFisPY=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -280,8 +280,8 @@ function search(){
   if(q.length<3)return drawFound('');
   drawFound('Searching products…');
   st1=setTimeout(async()=>{
-    try{const{products}=await helper({q});if(my!==sq)return;const have=new Set(found.map(p=>canon(p.code)));found=found.concat(products.filter(p=>!have.has(canon(p.code))).map(p=>({...p,code:canon(p.code)})).slice(0,15));drawFound(products.length?'':'No packaged foods match. Tap Add to use what you typed, or Scan it.');
-      if(products.length&&!products[0].pic)st1=setTimeout(async()=>{try{const r=await helper({q,photos:true});if(my!==sq)return;const pic=new Map(r.products.map(p=>[canon(p.code),p.photo]));for(const p of found)if(!p.own){p.pic=1;if(!p.photo)p.photo=pic.get(p.code)||''}drawFound('')}catch{}},700)}
+    try{const{products}=await helper({q,store:list()?.store||''});if(my!==sq)return;const have=new Set(found.map(p=>canon(p.code)));found=found.concat(products.filter(p=>!have.has(canon(p.code))).map(p=>({...p,code:canon(p.code)})).slice(0,15));drawFound(products.length?'':'No packaged foods match. Tap Add to use what you typed, or Scan it.');
+      if(products.some(p=>!p.pic))st1=setTimeout(async()=>{try{const r=await helper({q,store:list()?.store||'',photos:true});if(my!==sq)return;const pic=new Map(r.products.map(p=>[canon(p.code),p.photo]));for(const p of found)if(!p.own){p.pic=1;if(!p.photo)p.photo=pic.get(p.code)||''}drawFound('')}catch{}},700)}
     catch{if(my===sq)drawFound('Product search is busy. Tap Add to use what you typed.')}
   },350);
 }
