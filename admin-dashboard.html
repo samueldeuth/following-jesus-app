@@ -2335,8 +2335,11 @@ async function fillAppStatsAlert(installRows, showHidden){
   try { const { data } = await supabaseClient.from('app_fetch_status').select('*'); status = data || []; } catch(e){ /* table not created yet */ }
   try { const { data } = await supabaseClient.from('admin_alert_state').select('*'); states = data || []; } catch(e){ /* table not created yet */ }
   const stores = [
-    { source: 'apple', platform: 'ios', label: 'iOS' },
-    { source: 'android', platform: 'android', label: 'Android' }
+    // staleDays = how many days the newest number can be old before we call it "stuck".
+    // Google Play's reports run several days behind, so Android gets a longer window.
+    // A real failure (the fetch erroring out) still alerts right away, whatever this is.
+    { source: 'apple', platform: 'ios', label: 'iOS', staleDays: 4 },
+    { source: 'android', platform: 'android', label: 'Android', staleDays: 10 }
   ];
   // Each alert has a key and a signature. "Dismiss" hides it until tomorrow.
   // "Resolved" hides it until the problem CHANGES (a different error, or the numbers
@@ -2359,7 +2362,7 @@ async function fillAppStatsAlert(installRows, showHidden){
         html = `<strong>The daily ${st.label} install update is failing</strong> (since ${new Date(row.last_error_at).toLocaleDateString()}): ${escapeHtmlReport(err.slice(0, 220))}${err.length > 220 ? '…' : ''} Details are in Netlify, Functions, scheduled-fetch-${st.source}-downloads.`;
       }
       alerts.push({ key, sig, html });
-    } else if(ageDays !== null && ageDays > 4){
+    } else if(ageDays !== null && ageDays > st.staleDays){
       alerts.push({ key, sig: 'stale:' + newest, html: `<strong>${st.label} install numbers haven't updated since ${new Date(newest + 'T00:00:00').toLocaleDateString()}.</strong> Check the Netlify function log for scheduled-fetch-${st.source}-downloads.` });
     }
   });
