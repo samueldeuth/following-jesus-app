@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#718571">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F/cdGJP3odiiujwizXt0pN3JANS5UvQCTpZSm34YnPA=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aTKxHNbgSG5HmXQ11B/XuOiVY10JRRr7bZtd/BgSx0g=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -54,7 +54,7 @@ main{padding-top:18px}
 @media(max-width:600px){#qname{flex-basis:100%}#quick button{flex:1}}.empty{padding:30px 0}.empty h2{font-size:32px;margin-bottom:8px}
 </style>
 <main class="wrap" id="main"><p class="mute">Opening your lists…</p></main>
-<div id="foot" hidden><div class="wrap"><button class="main" data-a="scan" id="fscan">Scan an item</button><button data-a="chat" id="fchat">Messages</button><button data-a="checkout" id="fpay" disabled>Head to checkout</button></div></div>
+<div id="foot" hidden><div class="wrap"><button class="main" data-a="scan" id="fscan">Scan an item</button><button data-a="chat" id="fchat" aria-label="Messages"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11.500H10L5.500 20v-3.500H4z"/><path d="M8 9.500h8M8 12.500h5"/></svg><span class="num" hidden></span></button><button data-a="checkout" id="fpay" disabled>Head to checkout</button></div></div>
 <style>
 dialog{color:var(--ink);background:var(--bg);border:0;padding:0;width:min(100%,620px);max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:16px 16px 0 0;overflow:auto}
 @media(min-width:640px){dialog{margin:auto;border-radius:16px}}dialog::backdrop{background:#000a}
@@ -87,7 +87,7 @@ dialog{border-radius:28px 28px 0 0}dialog:focus{outline:none}@media(min-width:64
 .step b{font-size:28px}.step button{width:52px}.opt{border:1.5px solid var(--line);border-radius:20px;padding:16px;gap:14px}.cam{border-radius:20px}.msg{border-radius:20px;padding:12px 16px}
 .res h2{font-size:40px;color:inherit}.res button{background:#ffffff2e;color:inherit}.res.maybe button{background:#00000017}.res .main{background:#fff;color:#1d251f}.res.maybe .main{background:#1d251f;color:#fff}.res .text{background:none!important}
 .chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:#fff;color:#111411}#toast{border-radius:18px}.sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--line)}.sw::-webkit-scrollbar{display:none}.sw>:first-child{flex:0 0 100%;border:0;scroll-snap-align:start}.sw>.act{flex:0 0 88px;border-radius:0;padding:0;font-size:15px;background:var(--mid)!important;color:#111411}.sw>.del{background:var(--no)!important;color:#fff}.sw>.act:last-child{scroll-snap-align:end}#aopts .sw{border:0}.sw .opt{border:1.5px solid var(--line)}
-.th{object-fit:contain}.for{display:inline-block;background:var(--soft);font-weight:600;font-size:14px;border-radius:999px;padding:3px 11px}.none{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.none svg{width:26px;height:26px}#all .note{margin-bottom:14px}.here{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px!important;margin:6px 0 4px!important}.here i,.on i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dff9b;margin-inline-end:7px}.on i{background:var(--ok)}.fav{display:flex;align-items:center;gap:14px}.fav .main{flex:none;padding-inline:18px}.fav .list{border:0}.pick{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}.pick .th{width:48px;height:48px}.pick[aria-pressed=false]{opacity:.5}.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center}.pick[aria-pressed=true] .ck{background:var(--ok);border-color:var(--ok)}.pick[aria-pressed=true] .ck::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}.stick{position:sticky;bottom:0;background:var(--bg);padding-top:12px;display:grid;gap:4px}#rn{padding-bottom:0}.pen{width:18px;height:18px;flex:none}header .title{background:none;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;text-align:start;display:flex;align-items:center;gap:10px;border-radius:8px}.title .pen{opacity:.75}
+.th{object-fit:contain}.for{display:inline-block;background:var(--soft);font-weight:600;font-size:14px;border-radius:999px;padding:3px 11px}.none{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.none svg{width:26px;height:26px}#all .note{margin-bottom:14px}.here{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px!important;margin:6px 0 4px!important}.here i,.on i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dff9b;margin-inline-end:7px}.on i{background:var(--ok)}.fav{display:flex;align-items:center;gap:14px}.fav .main{flex:none;padding-inline:18px}.fav .list{border:0}.pick{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}.pick .th{width:48px;height:48px}.pick[aria-pressed=false]{opacity:.5}.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center}.pick[aria-pressed=true] .ck{background:var(--ok);border-color:var(--ok)}.pick[aria-pressed=true] .ck::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}.stick{position:sticky;bottom:0;background:var(--bg);padding-top:12px;display:grid;gap:4px}#rn{padding-bottom:0}#foot #fchat{position:relative;flex:none;width:58px;height:58px;padding:0;display:grid;place-items:center;border-radius:50%}#foot.float{background:none;border:0;pointer-events:none}#foot.float .wrap{justify-content:flex-end}#foot.float #fchat{pointer-events:auto;width:62px;height:62px;background:var(--main);color:var(--mainink);box-shadow:0 4px 16px #0004}.num{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--no);color:#fff;font-size:13px;font-weight:700;line-height:1}#fchat .num{position:absolute;top:-4px;right:-4px;border:2px solid var(--bg);box-sizing:content-box}.x{padding:0;width:44px;min-height:44px;display:grid;place-items:center}.ctabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-24px;padding-inline:24px}.ctabs::-webkit-scrollbar{display:none}.ctabs button{flex:none;min-height:42px;padding:6px 16px;font-size:15px;display:flex;gap:8px;align-items:center}.ctabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.comp{display:flex;gap:10px;align-items:flex-end}.comp textarea{flex:1;min-height:50px;border-radius:25px;resize:none;padding:11px 18px}.round{width:50px;height:50px;min-height:50px;flex:none;border-radius:50%;padding:0;display:grid;place-items:center}.round .camera{width:24px;height:24px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#thread:focus{outline:none}.pen{width:18px;height:18px;flex:none}header .title{background:none;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;text-align:start;display:flex;align-items:center;gap:10px;border-radius:8px}.title .pen{opacity:.75}
 .phw{display:flex;gap:16px;align-items:center}.tile{position:relative;width:112px;height:112px;flex:none;padding:0;border-radius:20px;background:var(--soft)}.tile img{width:100%;height:100%;object-fit:contain;border-radius:20px;display:block}.dot{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--mainink);display:grid;place-items:center}.empty1{flex-direction:column;gap:6px;font-size:14px;font-weight:600;line-height:1.2;color:var(--mute);padding:8px}.camera{width:28px;height:28px;order:-1}.menu{display:grid;gap:8px;flex:1}.menu>*{font-size:15px;min-height:46px;padding:8px 12px}
 .code{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}.code .grow{text-align:start;font-weight:500}
 </style>
@@ -236,15 +236,29 @@ function news(){
   return out;
 }
 const thread=id=>msgs.filter(m=>m.list===(id||cur)).sort((a,b)=>a.t-b.t);
-const unread=id=>{const s=mem.get('read:'+(id||cur)+mode,[]);return thread(id).filter(m=>!m.auto&&m.by!==TAB&&m.from!==mode&&!s.includes(m.id))};
-const markRead=()=>mem.set('read:'+cur+mode,thread().map(m=>m.id));
+const FAM='familychat';                                  // the chat that belongs to no list
+const myId=()=>role==='shop'?mem.get('guest','')||TAB:mem.get('me','');
+const isMine=m=>m.u?m.u===myId():m.by===TAB;
+const unread=id=>{const s=mem.get('rd:'+id,[]);return thread(id).filter(m=>!isMine(m)&&!s.includes(m.id))};
+const markRead=id=>{const a=thread(id).map(m=>m.id),k='rd:'+id;if(mem.get(k,[]).join()!==a.join())mem.set(k,a)};
+const lastT=id=>Math.max(0,...thread(id).map(m=>m.t));
+function chats(){                                         // family first, then this list, then lists with messages
+  if(role==='shop')return[cur];
+  const a=lists.filter(l=>!usual(l)&&l.id!==cur&&thread(l.id).length).sort((x,y)=>lastT(y.id)-lastT(x.id)).slice(0,8).map(l=>l.id);
+  return[FAM,...(cur&&list()&&!usual(list())?[cur]:[]),...a];
+}
+const caughtUp=()=>{for(const c of new Set(msgs.map(m=>m.list)))markRead(c)};
+const allUnread=()=>got.msgs?chats().reduce((n,c)=>n+unread(c).length,0):0;
+const chatName=c=>c===FAM?'Family':lists.find(l=>l.id===c)?.name||'List';
 const me=()=>people.find(p=>p.id===mem.get('me',''));
 const nameOf=id=>people.find(p=>p.id===id)?.name||'';
-const say=(text,x={})=>store.write('msgs',uid(),'set',{who:me()?.name||'',list:cur,t:Date.now(),from:mode,by:TAB,text,photos:[],item:'',...x});
-let tt;function toast(msg,undo){
-  toastEl.textContent=msg+' ';if(undo){const b=document.createElement('button');b.className='text';b.textContent='Undo';b.onclick=()=>{hideToast();undo()};toastEl.append(b)}
+const say=(text,x={})=>store.write('msgs',uid(),'set',{who:me()?.name||'',u:myId(),list:cur,t:Date.now(),from:mode,by:TAB,text,photos:[],item:'',...x});
+let tt;function toast(msg,undo,label='Undo'){
+  toastEl.textContent=msg+' ';if(undo){const b=document.createElement('button');b.className='text';b.textContent=label;b.onclick=()=>{hideToast();undo()};toastEl.append(b)}
   hideToast();try{toastEl.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:4500);
 }
+const nq=[];let nBusy=0;const notify=(...a)=>{nq.push(a);if(!nBusy)nextNote()};
+function nextNote(){const a=nq.shift();nBusy=a?1:0;if(a){toast(...a);setTimeout(nextNote,nq.length?2600:4200)}}
 const hideToast=()=>{try{toastEl.hidePopover()}catch{}};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 
@@ -290,10 +304,10 @@ function search(){
   if(q.length<3)return drawFound('');
   drawFound('Searching products…');
   st1=setTimeout(async()=>{
-    try{const{products}=await helper({q,store:list()?.store||''});if(my!==sq)return;const have=new Set(found.map(p=>canon(p.code)));found=found.concat(products.filter(p=>!have.has(canon(p.code))).map(p=>({...p,code:canon(p.code)})).slice(0,15));drawFound(products.length?'':'No packaged foods match. Tap Add to use what you typed, or Scan it.');
-      if(products.some(p=>!p.pic))st1=setTimeout(async()=>{try{const r=await helper({q,store:list()?.store||'',photos:true});if(my!==sq)return;const pic=new Map(r.products.map(p=>[canon(p.code),p.photo]));for(const p of found)if(!p.own){p.pic=1;if(!p.photo)p.photo=pic.get(p.code)||''}drawFound('')}catch{}},700)}
-    catch{if(my===sq)drawFound('Product search is busy. Tap Add to use what you typed.')}
-  },350);
+    try{const{products,maybe}=await helper({q,store:list()?.store||''});if(my!==sq)return;const have=new Set(found.map(p=>canon(p.code)));found=found.concat(products.filter(p=>!have.has(canon(p.code))).map(p=>({...p,code:canon(p.code)})).slice(0,15));const say1=products.length?maybe?'Not sure '+(list()?.store||'this store')+' carries these.':'':list()?.store?'Nothing found for '+list().store+'. Tap Add to use what you typed, or Scan it.':'No packaged foods match. Tap Add to use what you typed, or Scan it.';drawFound(say1);
+      if(products.some(p=>!p.pic))st1=setTimeout(async()=>{try{const r=await helper({q,store:list()?.store||'',photos:true});if(my!==sq)return;const pic=new Map(r.products.map(p=>[canon(p.code),p.photo]));for(const p of found)if(!p.own){p.pic=1;if(!p.photo)p.photo=pic.get(canon(p.code))||''}drawFound(say1)}catch{}},700)}
+    catch{if(my===sq)drawFound('Product search isn’t answering right now. Tap Add to use what you typed.')}
+  },650);
 }
 function clearSearch(){sq++;clearTimeout(st1);found=[];drawFound('')}
 async function addPhoto(id,code){const p=await lookup(code);if(p?.photo&&item(id)&&!item(id).photo)save(id,{photo:p.photo})}
@@ -413,12 +427,12 @@ async function beat(){
 function render(){
   if(role==='make'&&got.people&&!me())return renderJoin();
   const l=list(),q=lists.reduce((n,x)=>n+waiting(x.id).length,0);
-  document.title=(q&&mode!=='shop'?`(${q}) `:'')+'Family Shopper';
+  const nu=allUnread();document.title=(nu||(q&&mode!=='shop')?`(${nu||q}) `:'')+'Family Shopper';
   warn.hidden=!loadErr;warn.firstElementChild.textContent=loadErr;
-  foot.hidden=!l||usual(l);$('#fscan').hidden=!(l&&mode==='shop'&&mine().some(i=>!isDone(i)));
+  const bar1=!!(l&&mode==='shop');foot.hidden=!got.lists;foot.className=bar1?'':'float';$('#fscan').hidden=!(l&&mode==='shop'&&mine().some(i=>!isDone(i)));
   const all=l?mine():[],togo=all.filter(i=>!isDone(i)).length,ready=!!l&&togo===0&&all.some(i=>i.status==='got'),pay=$('#fpay');
   pay.hidden=!(l&&mode==='shop'&&all.length);pay.disabled=!ready;pay.className=ready?'yes':'';pay.textContent=ready?'Head to checkout':togo?`Head to checkout (${togo} left)`:'Head to checkout';
-  const u=l&&got.msgs?unread().length:0;$('#fchat').innerHTML=u?`Messages <span class="pill">${u} new</span>`:'Messages';
+  const u=allUnread(),nb=$('#fchat .num');nb.hidden=!u;nb.textContent=u>99?'99+':u;$('#fchat').setAttribute('aria-label',u?`Messages, ${u} new`:'Messages');
   if(!got.lists||!got.items)return;
   if(view==='prods')return renderProds();
   if(cur&&!l){setHTML(head,'<button data-a="home">All lists</button><h1 style="margin-top:12px">List not found</h1>');setHTML(main,'<p>This list may have been deleted, or the link is incomplete.</p>');return}
@@ -599,18 +613,25 @@ function drawOpts(){
   $('#aopts').innerHTML=draft.ask.map((o,n)=>sw(`<div class="opt"><label>Option ${n+1}<input id="on${n}" data-on="${n}" value="${esc(o.name)}" placeholder="Brand and size" maxlength="120" autocomplete="off"></label>${tile('opt'+n,o.photo,'photo',`data-up="opt" data-n="${n}"`)}${o.code?`<p class="mute">Barcode ${esc(pretty(o.code))} scanned</p>`:''}<button type="button" class="yes" data-a="subnow" data-n="${n}">Put in cart without asking</button></div>`,act('optdel','Delete',`data-n="${n}"`,'del'))).join('');
   $('#aadd').hidden=draft.ask.length>2;
 }
-function chatSheet(it){
-  draft={photos:[],item:it||''};
-  show('chat',`<form id="cf" class="sh"><h2>Messages</h2><div id="thread" role="log" aria-label="Messages" tabindex="0"></div><div id="cx"></div>
-  <label>Message<textarea id="ctext" rows="2" maxlength="500"></textarea></label><div class="two"><label class="file"><span>Add a photo</span><input type="file" accept="image/*" data-up="chat"></label><button class="main">Send</button></div><button type="button" class="text" data-a="close">Close</button></form>`);
+function chatSheet(it,id){
+  const all=chats(),c=id||(it?cur:all.filter(x=>unread(x).length).sort((x,y)=>lastT(y)-lastT(x))[0]||(all.includes(mem.get('chat',''))&&!cur?mem.get('chat',''):cur&&all.includes(cur)&&thread(cur).length?cur:all[0]));
+  draft={photos:[],item:it||'',chat:c};
+  show('chat',`<form id="cf" class="sh"><div class="row"><h2 class="grow">Messages</h2><button type="button" class="text x" data-a="close" aria-label="Close messages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="tabs1" class="ctabs"></div><div id="thread" role="log" aria-label="Messages" tabindex="0"></div><div id="cx"></div>
+  <div class="comp"><label class="file round" aria-label="Add a photo"><span class="sr">Add a photo</span><svg class="camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" data-up="chat"></label><textarea id="ctext" rows="1" maxlength="500" aria-label="Message" enterkeyhint="send"></textarea><button class="main round" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>`);
   drawChatExtra();drawThread();
 }
+function drawTabs(){
+  const el=$('#tabs1');if(!el)return;const a=chats();if(!a.includes(draft.chat))a.push(draft.chat);el.hidden=a.length<2;
+  setHTML(el,a.map(c=>{const u=c===draft.chat?0:unread(c).length;return`<button type="button" data-a="chatto" data-id="${esc(c)}" aria-pressed="${c===draft.chat}">${esc(chatName(c))}${u?`<span class="num">${u}</span>`:''}</button>`}).join(''));
+  const t=$('#ctext');if(t)t.placeholder='Message';
+}
+const msgTime=t=>{const d=new Date(t),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?h:d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+h};
 function drawChatExtra(){$('#cx').innerHTML=(draft.item?`<p>About <b>${esc(item(draft.item)?.name)}</b> <button type="button" class="text" data-a="chatnoitem">Remove</button></p>`:'')+(draft.photos.length?`<div class="pics">${draft.photos.map(p=>img(p,'','Photo to send')).join('')}</div>`:'')}
 function drawThread(){
   const el=$('#thread');if(!el)return;
-  const h=thread().map(m=>{const i=item(m.item);return`<div class="msg ${m.from===mode?'me':''}"><span class="mute">${esc(m.who||(m.from==='shop'?'Shopper':'List maker'))}, ${esc(new Date(m.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${i?' · '+esc(i.name):''}</span>${m.text?`<br>${esc(m.text)}`:''}${(m.photos||[]).map(p=>img(p,'','Photo')).join('')}</div>`}).join('')||'<p class="mute">No messages yet. Send a note or a photo.</p>';
+  const h=thread(draft.chat).map(m=>{const i=item(m.item);return`<div class="msg ${isMine(m)?'me':''}"><span class="mute">${esc(isMine(m)?'You':m.who||'Shopper')}, ${esc(msgTime(m.t))}${i?' · '+esc(i.name):''}</span>${m.text?`<br>${esc(m.text)}`:''}${(m.photos||[]).map(p=>img(p,'','Photo')).join('')}</div>`}).join('')||'<p class="mute">'+(draft.chat===FAM?'No messages yet. Everyone in the family sees this chat.':role==='shop'?'No messages yet. Send a note or a photo.':'No messages yet. Your family and anyone shopping this list will see this chat.')+'</p>';
   if(el._h!==h){el._h=h;el.innerHTML=h;el.scrollTop=el.scrollHeight}
-  markRead();
+  markRead(draft.chat);drawTabs();
 }
 function reply(id,answer){const i=item(id);if(!i)return;save(id,{status:'need',ask:{...i.ask,answer},chg:chg('answered')});say(answerText(answer,{ask:{...i.ask,answer}}),{item:id,auto:true});close();toast('Answer sent')}
 async function sendSheet(){
@@ -648,7 +669,7 @@ const A={
   subrepl(){const o=draft.base.sub;$('#f-name').value=o.name.slice(0,80);$('#f-detail').value='';draft.photo=o.photo||'';draft.code=o.code||'';drawEdit()},
   invite(){show('invite',`<div class="sh"><h2>Text the family link</h2><p>Send this to your spouse or anyone in the family who should see every list.</p><textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s our Family Shopper. Save this link: ${location.origin}/familyshopper#${base}`)}</textarea><button class="main" data-a="copy">Copy message</button><p class="mute">Keep it private. Anyone with this link can see and change all your lists. Shoppers should get a list link instead.</p><button class="text" data-a="close">Close</button></div>`)},
   async unshare(){try{await call('fs_unshare',{p_list:cur});mem.set('share:'+cur,'');close();toast('Links turned off')}catch{toast('That didn’t work. Check your signal and try again.')}},open:e=>{const l=lists.find(x=>x.id===e.id);go((l&&me()&&l.to===me().id&&mine(l.id).length&&!finished(l)?'shop-':'list-')+e.id)},family:familySheet,assign:assignSheet,setto:e=>setTo(e.id),
-  iam(e){mem.set('me',e.id);if(sheet?.kind==='family')familySheet();render();toast('Welcome, '+nameOf(e.id));ping(100)},
+  iam(e){if(!me())caughtUp();mem.set('me',e.id);if(sheet?.kind==='family')familySheet();render();toast('Welcome, '+nameOf(e.id));ping(100)},
   delperson(e){const n=nameOf(e.id);store.write('people',e.id,'delete');if(sheet?.kind==='family')familySheet();toast('Removed '+n,()=>store.write('people',e.id,'set',{name:n,t:Date.now()}))},make:()=>go('list-'+cur),shop:()=>go('shop-'+cur),
   send:sendSheet,close,item:e=>itemSheet(e.id),edit:e=>editSheet(e.id),seen(){seenAll();render()},
   scan:()=>openScan('check'),scanone:e=>openScan('check',{id:e.id}),scanadd:()=>openScan('add'),scanfield:e=>openScan('field',{key:e.k}),
@@ -664,7 +685,7 @@ const A={
     save(i.id,{code:c});say(`Updated the barcode for ${i.name}. The package has a new one.`,{item:i.id});verdict({kind:'match',item:{...i,code:c}},c)},
   which(){const c=sheet.code;show('which',`<div class="sh"><h2>Which item is it?</h2>${mine().filter(x=>!isDone(x)&&!x.code).map(x=>`<button data-a="whichis" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="text" data-a="close">Cancel</button></div>`,{code:c})},
   whichis(e){const c=sheet.code;sheet.id=e.id;verdict(judge(c,mine(),item(e.id)),c)},
-  out:e=>outSheet(e.id),chat:e=>chatSheet(e.item),chatnoitem(){draft.item='';drawChatExtra()},
+  out:e=>outSheet(e.id),chat:e=>chatSheet(e.item),chatto(e){draft.chat=e.id;draft.item='';mem.set('chat',e.id);drawChatExtra();const t=$('#thread');t._h=null;drawThread()},chatnoitem(){draft.item='';drawChatExtra()},
   scansub(e){keepNames();openScan('sub',{id:e.id,keep:{ask:draft.ask,text:$('#amsg').value}})},
   optdel(e){keepNames();draft.ask.splice(+e.n,1);drawOpts()},
   subnow(e){keepNames();const i=item(sheet.id),o=draft.ask[+e.n];if(!i)return close();if(!o.name){toast('Add the brand and size first');return $('#on'+e.n).focus()}
@@ -672,7 +693,7 @@ const A={
   subback(){const o=draft.base.sub;$('#f-bname').value=o.name;draft.bphoto=o.photo||'';draft.bcode=o.code||'';drawEdit()},usebackup(e){const i=item(e.id);if(i)putIn(i,Math.max(1,i.qty-(i.got||0)),'backup')},
   skip(e){const i=item(e.id);if(!i)return;const b={status:i.status},m=uid(),back=mode==='shop'?remember(list()?.store,i,false):()=>{};
     save(e.id,{status:'skip',...(mode==='make'?{chg:chg('skipped')}:{})});
-    store.write('msgs',m,'set',{list:i.list,t:Date.now(),from:mode,by:TAB,text:mode==='shop'?`Couldn’t find ${i.name}. It’s back on your need-to-get list.`:`Skip ${i.name} this trip.`,photos:[],item:i.id});
+    store.write('msgs',m,'set',{who:me()?.name||'',u:myId(),list:i.list,t:Date.now(),from:mode,by:TAB,text:mode==='shop'?`Couldn’t find ${i.name}. It’s back on your need-to-get list.`:`Skip ${i.name} this trip.`,photos:[],item:i.id});
     close();toast(i.name+' moved to the need-to-get list',()=>{save(e.id,b);store.write('msgs',m,'delete');back()})},
   bring(e){const i=item(e.id);if(i){const b={list:i.list,status:i.status,qty:i.qty,got:i.got||0};bringBack(i,cur);toast('Added '+i.name,()=>save(i.id,b))}},
   bringall(){const a=later();for(const i of a)bringBack(i,cur);toast('Added '+plural(a.length,'item'))},
@@ -725,18 +746,19 @@ document.addEventListener('submit',async e=>{
     if(id){const b=draft.base,x={};for(const k in d)if(JSON.stringify(d[k])!==JSON.stringify(b[k]??(k==='backup'?{name:'',photo:'',code:''}:'')))x[k]=d[k];if(Object.keys(x).length){if(x.qty){const g=item(id);if(g?.status==='got'&&x.qty>(g.got||0))x.status='need'}save(id,{...x,chg:chg('changed')})}}else newItem(d);close()}
   if(f.id==='rn')startRun(f);
   if(f.id==='vf'){const n=v('#vname');if(!n)return $('#vname').focus();const id=uid(),l=list();store.write('lists',id,'set',{name:n,t:Date.now(),store:l.store||'',kind:'usual'});copyTo(id,mine());close();toast(`Saved. Start a run from ${n} on the main page.`)}
-  if(f.id==='jf'){const n=v('#jname');if(!n)return $('#jname').focus();mem.set('me',addPerson(n));render();initSeen();toast('Welcome, '+nameOf(mem.get('me','')));ping(1500)}
+  if(f.id==='jf'){const n=v('#jname');if(!n)return $('#jname').focus();mem.set('me',addPerson(n));caughtUp();render();initSeen();toast('Welcome, '+nameOf(mem.get('me','')));ping(1500)}
   if(f.id==='asf'){const n=v('#asname');if(!n)return $('#asname').focus();setTo(addPerson(n))}
   if(f.id==='ff'){const n=v('#fname');if(!n)return $('#fname').focus();addPerson(n);familySheet();render()}
   if(f.id==='pf'){if(!v('#p-name'))return $('#p-name').focus();const next=e.submitter?.value==='next';saveProd();close();toast('Saved');if(next)openScan('lib')}
   if(f.id==='typed'){const c=canon(v('#num'));c.length<4?smsg('Type at least 4 digits.'):onCode(c)}
   if(f.id==='af'){const id=f.dataset.id;const text=v('#amsg');keepNames();const o=draft.ask;if(!text&&!o.length)return $('#amsg').focus();save(id,{status:'asked',ask:{text,options:o,answer:null}});say([text||'Which one should I get?',...o.map((x,n)=>`${n+1}. ${optName(x,n)}`)].join(' '),{item:id,auto:true,photos:o.map(x=>x.photo).filter(Boolean)});close();toast('Question sent. Keep shopping, the answer will show up here.')}
-  if(f.id==='cf'){const t=v('#ctext');if(!t&&!draft.photos.length)return $('#ctext').focus();say(t,{photos:draft.photos,item:draft.item});draft={photos:[],item:''};$('#ctext').value='';drawChatExtra();drawThread()}
+  if(f.id==='cf'){const t=v('#ctext');if(!t&&!draft.photos.length)return $('#ctext').focus();say(t,{photos:draft.photos,item:draft.item,list:draft.chat,from:draft.chat===cur?mode:role});draft={photos:[],item:'',chat:draft.chat};$('#ctext').value='';drawChatExtra();drawThread()}
   if(f.id==='rf'){const t=v('#rmsg');if(t)reply(f.dataset.id,{text:t})}
   if(f.id==='nf'){const n=v('#nname');if(n){store.write('lists',f.dataset.id,'update',{name:n});close()}}
 });
 document.addEventListener('error',e=>{if(e.target.matches?.('img.th')){const s=document.createElement('span');s.className='th none';s.innerHTML=CARTI;e.target.replaceWith(s)}},true);
-document.addEventListener('input',e=>{if(e.target.id==='qname'){if(Date.now()-typedAt>12000)ping(300);typedAt=Date.now();search()}if(e.target.id==='pq')renderProds()});
+document.addEventListener('keydown',e=>{if(e.target.id==='ctext'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cf').requestSubmit()}});
+document.addEventListener('input',e=>{if(e.target.id==='ctext'){e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight+3)+'px'}if(e.target.id==='qname'){if(Date.now()-typedAt>12000)ping(300);typedAt=Date.now();search()}if(e.target.id==='pq')renderProds()});
 document.addEventListener('change',async e=>{
   const t=e.target,file=t.files?.[0];if(!file)return;t.value='';const my=sheet;
   if(t.id==='bcpic'){smsg('Reading the photo…');try{const c=await readPhoto(file);if(sheet!==my)return;c?onCode(c):smsg('No barcode found. Get closer, keep it flat, and try again.')}catch(x){smsg(x.message)}return}
@@ -763,13 +785,13 @@ function start(){
   let first=true;route();
   store.open((c,rows,sure)=>{
     const old=new Set(msgs.map(m=>m.id)),had=got.msgs;
-    if(c==='people'&&store.live&&got.people){const p=rows.find(p=>!people.some(x=>x.id===p.id)&&p.id!==mem.get('me','')&&!store.wait.some(o=>o.i===p.id)&&p.by!==TAB);if(p)toast(p.name+' joined the family')}
+    if(c==='people'&&store.live&&got.people){const p=rows.find(p=>!people.some(x=>x.id===p.id)&&p.id!==mem.get('me','')&&!store.wait.some(o=>o.i===p.id)&&p.by!==TAB);if(p)notify(p.name+' joined the family')}
     if(c==='items'&&store.live&&got.items&&role==='make'&&mode==='make'&&cur&&me()){
       const o=new Map(items.map(i=>[i.id,i.chg?.id])),n=rows.filter(i=>i.list===cur&&i.chg&&i.chg.by!==TAB&&i.chg.who&&o.get(i.id)!==i.chg.id);
       if(n.length)toast(n.length>1?`${n[0].chg.who} made ${n.length} changes`:`${n[0].chg.who} ${n[0].chg.what==='added'?'added':n[0].chg.what==='answered'?'answered about':n[0].chg.what==='skipped'?'skipped':'changed'} ${n[0].name}`)}
-    if(c==='lists'){const my=me()?.id,was=new Set(lists.filter(l=>l.to===my).map(l=>l.id));if(my&&store.live){const l=rows.find(l=>l.to===my&&!was.has(l.id)&&l.id!==cur);if(l){buzz([60,40,60]);toast('New list for you: '+l.name)}}lists=rows}else if(c==='items')items=rows;else if(c==='msgs')msgs=rows;else if(c==='people')people=rows;else shelf=rows;
+    if(c==='lists'){const my=me()?.id,was=new Set(lists.filter(l=>l.to===my).map(l=>l.id));if(my&&store.live){const l=rows.find(l=>l.to===my&&!was.has(l.id)&&l.id!==cur);if(l){buzz([60,40,60]);notify('New list for you: '+l.name)}}lists=rows}else if(c==='items')items=rows;else if(c==='msgs')msgs=rows;else if(c==='people')people=rows;else shelf=rows;
     if(sure||rows.length)got[c]=true;
-    if(c==='msgs'){if(sheet?.kind==='chat')drawThread();else if(had&&cur){const m=unread().filter(m=>!old.has(m.id)).pop();if(m){buzz([60,40,60]);toast('New message: '+(m.text||'photo'))}}}
+    if(c==='msgs'){if(sheet?.kind==='chat')drawThread();else if(had&&store.live){const m=chats().concat(role==='shop'?[]:rows.map(x=>x.list)).filter((c,n,a)=>a.indexOf(c)===n).flatMap(unread).filter(m=>!old.has(m.id)).pop();if(m){buzz([60,40,60]);const w=m.who||'Shopper',x=m.text||'sent a photo';notify(`${w}: ${x.length>70?x.slice(0,70)+'…':x}`,()=>chatSheet('',m.list),'Open')}}}
     if(c!=='shelf')return;                       // the last one of each update: draw once
     if(role==='shop')cur=only||cur;
     render();if(sure)initSeen();
