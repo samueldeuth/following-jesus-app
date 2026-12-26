@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#718571">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xDyuUxGBiNxnbU7dxoYewQa4oPJ+vS/dzC7xrPi7xyA=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6/ddbRvbq3AMYTX7EjFRUTPIGKrWqRGdZ+FDPfksxbk=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -87,7 +87,7 @@ dialog{border-radius:28px 28px 0 0}@media(min-width:640px){dialog{border-radius:
 .step b{font-size:28px}.step button{width:52px}.opt{border:1.5px solid var(--line);border-radius:20px;padding:16px;gap:14px}.cam{border-radius:20px}.msg{border-radius:20px;padding:12px 16px}
 .res h2{font-size:40px;color:inherit}.res button{background:#ffffff2e;color:inherit}.res.maybe button{background:#00000017}.res .main{background:#fff;color:#1d251f}.res.maybe .main{background:#1d251f;color:#fff}.res .text{background:none!important}
 .chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:#fff;color:#111411}#toast{border-radius:18px}.sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--line)}.sw::-webkit-scrollbar{display:none}.sw>:first-child{flex:0 0 100%;border:0;scroll-snap-align:start}.sw>.act{flex:0 0 88px;border-radius:0;padding:0;font-size:15px;background:var(--mid)!important;color:#111411}.sw>.del{background:var(--no)!important;color:#fff}.sw>.act:last-child{scroll-snap-align:end}#aopts .sw{border:0}.sw .opt{border:1.5px solid var(--line)}
-.th{object-fit:contain}.for{display:inline-block;background:var(--soft);font-weight:600;font-size:14px;border-radius:999px;padding:3px 11px}.none{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.none svg{width:26px;height:26px}#all .note{margin-bottom:14px}.pen{width:18px;height:18px;flex:none}header .title{background:none;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;text-align:start;display:flex;align-items:center;gap:10px;border-radius:8px}.title .pen{opacity:.75}
+.th{object-fit:contain}.for{display:inline-block;background:var(--soft);font-weight:600;font-size:14px;border-radius:999px;padding:3px 11px}.none{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.none svg{width:26px;height:26px}#all .note{margin-bottom:14px}.here{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px!important;margin:6px 0 4px!important}.here i,.on i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dff9b;margin-inline-end:7px}.on i{background:var(--ok)}.pen{width:18px;height:18px;flex:none}header .title{background:none;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;text-align:start;display:flex;align-items:center;gap:10px;border-radius:8px}.title .pen{opacity:.75}
 .phw{display:flex;gap:16px;align-items:center}.tile{position:relative;width:112px;height:112px;flex:none;padding:0;border-radius:20px;background:var(--soft)}.tile img{width:100%;height:100%;object-fit:contain;border-radius:20px;display:block}.dot{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--mainink);display:grid;place-items:center}.empty1{flex-direction:column;gap:6px;font-size:14px;font-weight:600;line-height:1.2;color:var(--mute);padding:8px}.camera{width:28px;height:28px;order:-1}.menu{display:grid;gap:8px;flex:1}.menu>*{font-size:15px;min-height:46px;padding:8px 12px}
 .code{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}.code .grow{text-align:start;font-weight:500}
 </style>
@@ -110,7 +110,7 @@ const call=async(fn,body)=>{const x=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'P
   const t=await x.text();if(!x.ok){const e=Error('server');e.code=(t.match(/fs_[a-z_]+/)||[''])[0];e.status=x.status;throw e}return t?JSON.parse(t):null};
 const helper=async(body,type='application/json')=>{const x=await fetch(SB+'/functions/v1/fs-products',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body,signal:AbortSignal.timeout(20000)});
   if(!x.ok)throw Error('busy');return x.json()};
-let tok='',role='make',only=null;
+let tok='',role='make',only=null,here=[],hereT=0,typedAt=0;
 const store={
   srv:null,rev:0,wait:[],busy:false,cb:null,dead:false,fails:0,timer:0,seen:Date.now(),
   name(k){return k+':'+tok.slice(-10)},
@@ -118,7 +118,7 @@ const store={
     this.cb=cb;this.srv=Object.fromEntries(COLS.map(c=>[c,new Map]));this.wait=mem.get(this.name('wait'),[]);
     const old=mem.get(this.name('snap'),null);if(old){for(const d of old)this.srv[d.c]?.set(d.i,d.d);if(role==='shop')only=[...this.srv.lists.keys()][0]||null;got={lists:true,items:true,msgs:true,shelf:true};this.emit(false)}
     this.sync();
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.sync()});addEventListener('online',()=>this.sync());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){this.sync();ping()}});addEventListener('online',()=>this.sync());
     for(const e of['pointerdown','keydown'])addEventListener(e,()=>{this.seen=Date.now()},true);
   },
   emit(sure){
@@ -227,7 +227,7 @@ const leftQty=i=>Math.max(1,i.qty-(i.got||0));
 const bringBack=(i,to,x={})=>(lists.find(l=>l.id===to)?.checkout&&store.write('lists',to,'update',{checkout:null}),save(i.id,{list:to,status:'need',qty:leftQty(i),got:0,used:'',ask:null,t:Date.now(),...x,chg:chg('added')}));
 const isDone=i=>i.status==='got'||i.status==='skip';
 const save=(id,d)=>store.write('items',id,'update',d);
-const chg=what=>({id:uid(),by:TAB,what});
+const chg=what=>({id:uid(),by:TAB,what,who:me()?.name||''});
 const seenAll=()=>{const o={};for(const i of mine())o[i.id]=[i.chg?.id||'',i.name];const s=mem.get('seen',{});s[cur]=o;mem.set('seen',s)};
 function news(){
   const s=mem.get('seen',{})[cur];if(!s)return[];
@@ -253,7 +253,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const bar=l=>{const a=mine(l),d=a.filter(isDone).length;return a.length?`<div class="bar" role="img" aria-label="${d} of ${a.length} done"><i style="width:${d/a.length*100}%"></i></div>`:''};
 function row(i){
   const a=i.ask?.answer,bits=[i.detail,i.status==='asked'?'':i.note].filter(Boolean).map(esc).join(' · ');
-  return`<button class="it ${isDone(i)?'done':''}" data-a="${mode==='shop'?'item':'edit'}" data-id="${esc(i.id)}">${img(i.photo,'th')}<span class="grow"><span class="big">${esc(i.name)}</span> ${i.code?'<span class="bc" role="img" aria-label="Has a barcode"></span>':''}${bits?`<br><span class="mute">${bits}</span>`:''}${!isDone(i)&&missedHere(i)?`<br><b>Not found at ${esc(missedHere(i))} last time</b>`:''}${i.status==='asked'?'<br><span class="pill">Waiting for an answer</span>':''}${i.status==='skip'?'<br><span class="mute">Back on the need-to-get list</span>':''}${a&&!isDone(i)?`<br><b>${esc(answerText(a,i))}</b>`:''}${i.used==='backup'&&i.status==='got'?'<br><span class="mute">Got the backup</span>':''}${i.used==='swap'&&i.status==='got'?`<br><span class="mute">Got ${esc(i.sub?.name||'a substitute')} instead</span>`:''}${i.got&&!isDone(i)?`<br><b>${i.got} of ${i.qty} in the cart</b>`:''}</span><span class="big n">${i.qty}</span></button>`;
+  return`<button class="it ${isDone(i)?'done':''}" data-a="${mode==='shop'?'item':'edit'}" data-id="${esc(i.id)}">${img(i.photo,'th')}<span class="grow"><span class="big">${esc(i.name)}</span> ${i.code?'<span class="bc" role="img" aria-label="Has a barcode"></span>':''}${bits?`<br><span class="mute">${bits}</span>`:''}${near().filter(h=>h.doing==='item:'+i.id).map(h=>`<br><span class="for on"><i></i>${esc(hName(h))} is editing this</span>`).join('')}${!isDone(i)&&missedHere(i)?`<br><b>Not found at ${esc(missedHere(i))} last time</b>`:''}${i.status==='asked'?'<br><span class="pill">Waiting for an answer</span>':''}${i.status==='skip'?'<br><span class="mute">Back on the need-to-get list</span>':''}${a&&!isDone(i)?`<br><b>${esc(answerText(a,i))}</b>`:''}${i.used==='backup'&&i.status==='got'?'<br><span class="mute">Got the backup</span>':''}${i.used==='swap'&&i.status==='got'?`<br><span class="mute">Got ${esc(i.sub?.name||'a substitute')} instead</span>`:''}${i.got&&!isDone(i)?`<br><b>${i.got} of ${i.qty} in the cart</b>`:''}</span><span class="big n">${i.qty}</span></button>`;
 }
 const optName=(o,n)=>o?.name||'Option '+(n+1);
 const answerText=(a,i)=>[a.pick!=null?'Get '+(swapOf(i)?.name||'option '+(a.pick+1)):'',a.text].filter(Boolean).join('. ');
@@ -334,9 +334,9 @@ function assignSheet(){
   show('assign',`<form id="asf" class="sh"><h2>Who’s shopping?</h2><div class="chips"><button type="button" data-a="setto" data-id="" aria-pressed="${!to}">Anyone</button>${people.map(p=>`<button type="button" data-a="setto" data-id="${esc(p.id)}" aria-pressed="${p.id===to}">${esc(p.name)}</button>`).join('')}</div><label>Add someone<input id="asname" maxlength="30" autocomplete="off" placeholder="First name"></label><button class="main">Add and assign</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
 }
 function familySheet(){
-  show('family',`<form id="ff" class="sh"><h2>Our family</h2><p>Everyone who opens your family link sees every list.</p><div>${people.map(p=>`<div class="sw"><div class="lt"><b class="grow">${esc(p.name)}</b>${p.id===me()?.id?'<span class="for">This phone</span>':`<button type="button" data-a="iam" data-id="${esc(p.id)}">This is me</button>`}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join('')}</div><label>${people.length?'Add someone':'Start with your name'}<input id="fname" maxlength="30" autocomplete="off" placeholder="First name"></label><button>Add</button><button type="button" class="main" data-a="invite">Text the family link</button><button type="button" class="text" data-a="close">Done</button></form>`);
+  show('family',`<form id="ff" class="sh"><h2>Our family</h2><p>Everyone who opens your family link sees every list.</p><div>${people.map(p=>`<div class="sw"><div class="lt"><span class="grow"><b>${esc(p.name)}</b><br><span class="mute">${p.id===me()?.id?'You, on this phone':esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join('')}</div><label>${people.length?'Add someone':'Start with your name'}<input id="fname" maxlength="30" autocomplete="off" placeholder="First name"></label><button>Add</button><button type="button" class="main" data-a="invite">Text the family link</button><button type="button" class="text" data-a="close">Done</button></form>`);
 }
-function addPerson(n){const p=people.find(x=>norm(x.name)===norm(n));if(p)return p.id;const id=uid();store.write('people',id,'set',{name:n,t:Date.now()});return id}
+function addPerson(n){const p=people.find(x=>norm(x.name)===norm(n));if(p)return p.id;const id=uid();store.write('people',id,'set',{name:n,t:Date.now(),by:TAB});return id}
 function setTo(id){
   const l=list();store.write('lists',l.id,'update',{to:id});close();
   toast(!id?'Anyone can shop this list':id===me()?.id?'This list is yours to shop':`Assigned to ${nameOf(id)}. They’ll see it when they open the app.`);
@@ -356,7 +356,30 @@ function checkoutSheet(){
   show('checkout',`<div class="sh res match"><h2>Head to checkout</h2><p><b>${plural(cart.length,'item')}</b> in the cart</p>${sw.length?`<p>Substitutes: ${sw.map(i=>esc((i.used==='swap'?i.sub?.name:i.backup?.name)||i.name)).join(', ')}</p>`:''}${sk.length?`<p>Skipped, back on the need-to-get list: ${sk.map(i=>esc(i.name)).join(', ')}</p>`:''}<button class="main" data-a="home">Done</button><button data-a="close">Back to the list</button></div>`);
 }
 function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
+function renderJoin(){
+  document.title='Family Shopper';warn.hidden=!loadErr;warn.firstElementChild.textContent=loadErr;foot.hidden=true;
+  setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
+  if(!$('#jf')){main._h=null;main.innerHTML='<form id="jf" class="empty"><h2>Welcome! What’s your name?</h2><p>Your family will see your name when you add items, shop or send a message.</p><div id="jnames"></div><label style="margin-top:22px">Your first name<input id="jname" maxlength="30" autocomplete="given-name"></label><button class="main" style="width:100%;margin-top:16px">Join the family</button></form>'}
+  setHTML($('#jnames'),people.length?`<p style="margin-top:22px"><b>Already on the list? Tap your name.</b></p><div class="chips">${people.map(p=>`<button type="button" data-a="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:'');
+}
+/* who is in the app right now: asked every 10 seconds while the page is open */
+const near=()=>here.filter(h=>h.ago<35);
+const hName=h=>h.name||'Shopper';
+const doingText=(h,on)=>{const it=h.doing.startsWith('item:')&&item(h.doing.slice(5));return it&&it.list===h.list?`${hName(h)} is editing ${it.name}`:h.doing==='adding'?`${hName(h)} is adding items`:h.doing==='shopping'?`${hName(h)} is shopping${on?'':' '+on}`:`${hName(h)} is here`};
+const hereLine=()=>{const a=near().filter(h=>h.list===cur);return a.length?`<p class="here" role="status">${a.map(h=>`<span><i></i>${esc(doingText(h,true))}</span>`).join('')}</p>`:''};
+const agoText=p=>{const h=here.find(x=>x.p===p.id);return!h?'Hasn’t joined yet':h.ago<35?'Here now':h.ago<3600?`Here ${Math.max(1,Math.round(h.ago/60))} min ago`:h.ago<86400?`Here ${Math.round(h.ago/3600)} hr ago`:'Here '+new Date(Date.now()-h.ago*1000).toLocaleDateString([],{month:'short',day:'numeric'})};
+function ping(ms=500){clearTimeout(hereT);hereT=setTimeout(beat,ms)}
+async function beat(){
+  clearTimeout(hereT);let who=me()?.id;if(role==='shop'){who=mem.get('guest','');if(!who){who=uid();mem.set('guest',who)}}
+  if(store.dead)return;
+  if(who&&!document.hidden&&store.live&&Date.now()-store.seen<6e5&&!store.wait.some(o=>o.c==='people')){
+    const doing=sheet?.kind==='edit'&&sheet.id?'item:'+sheet.id:Date.now()-typedAt<12000&&cur?'adding':mode==='shop'&&cur?'shopping':'';
+    try{const r=await call('fs_here',{p_person:who,p_list:cur,p_doing:doing});const sig=a=>a.map(h=>[h.p,h.list,h.doing,h.ago<35,h.name].join()).sort().join('|');const same1=sig(r)===sig(here);here=r;if(!same1){render();if(sheet?.kind==='family'&&!$('#fname')?.value)familySheet()}}catch{}
+  }
+  hereT=setTimeout(beat,10000);
+}
 function render(){
+  if(role==='make'&&got.people&&!me())return renderJoin();
   const l=list(),q=lists.reduce((n,x)=>n+waiting(x.id).length,0);
   document.title=(q&&mode!=='shop'?`(${q}) `:'')+'Family Shopper';
   warn.hidden=!loadErr;warn.firstElementChild.textContent=loadErr;
@@ -370,13 +393,13 @@ function render(){
   if(!l){
     setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
     if(!$('#newlist')){main._h=null;main.innerHTML='<form id="newlist" class="row"><input id="lname" class="grow" style="width:auto" placeholder="New list, like Costco run" aria-label="New list name" maxlength="60" autocomplete="off"><button class="main">Create</button></form><div class="row" style="margin-top:12px"><button data-a="prods">Our products</button><button data-a="family">Our family</button></div><div id="all"></div>'}
-    setHTML($('#all'),(people.length&&!me()?`<section class="note"><h2>Who’s using this phone?</h2><div class="chips">${people.map(p=>`<button data-a="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button class="text" data-a="family">Someone else</button></div></section>`:'')+laterBox(false)+(lists.length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
-      return`${x.head?`<h2 class="sec">${x.head}</h2>`:''}<div class="sw"><button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${nameOf(x.to)?`<span class="for">${x.to===me()?.id?'For you':'For '+esc(nameOf(x.to))}</span>`:''} ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>${act('rename','Rename',`data-id="${esc(x.id)}"`)}${act('dellist','Delete',`data-id="${esc(x.id)}"`,'del')}</div>`}).join('')
+    setHTML($('#all'),laterBox(false)+(lists.length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
+      return`${x.head?`<h2 class="sec">${x.head}</h2>`:''}<div class="sw"><button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${nameOf(x.to)?`<span class="for">${x.to===me()?.id?'For you':'For '+esc(nameOf(x.to))}</span>`:''} ${near().filter(h=>h.list===x.id).map(h=>`<span class="for on"><i></i>${esc(hName(h))} ${h.doing==='shopping'?'is shopping':'is in here'}</span>`).join(' ')} ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>${act('rename','Rename',`data-id="${esc(x.id)}"`)}${act('dellist','Delete',`data-id="${esc(x.id)}"`,'del')}</div>`}).join('')
       :'<div class="empty"><h2>Who’s going to the store?</h2><p>Create a list, add exactly what you want, then send it to whoever is shopping.</p><p style="margin-top:16px"><button data-a="practice">Try a practice list</button></p></div>')+(lists.length&&!mem.get('swiped',0)?'<p class="mute" style="margin-top:14px">Swipe left on a list to rename or delete it.</p>':'')+laterBox(false,true));
     return;
   }
   const a=mine(),left=a.filter(i=>!isDone(i)),done=a.filter(i=>i.status==='got'),skipped=a.filter(i=>i.status==='skip');
-  setHTML(head,role==='shop'?`<h1>${esc(l.name)}</h1>${l.store?`<p>${esc(l.store)}</p>`:''}${bar()}`:`<div class="row"><button data-a="home">All lists</button><span class="grow"></span><button class="main" data-a="send">Send list</button></div><h1 style="margin-top:12px"><button class="title" data-a="rename" aria-label="Rename ${esc(l.name)}">${esc(l.name)}<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.500 19z"/></svg></button></h1><button data-a="store" style="margin-top:10px">${l.store?esc(l.store):'Choose a store'}</button> <button data-a="assign" style="margin-top:10px">${nameOf(l.to)?'For '+esc(l.to===me()?.id?'you':nameOf(l.to)):'Assign a shopper'}</button><div class="tabs"><button data-a="make" aria-pressed="${mode==='make'}">Make the list</button><button data-a="shop" aria-pressed="${mode==='shop'}">Shop it</button></div>${bar()}`);
+  setHTML(head,role==='shop'?`<h1>${esc(l.name)}</h1>${l.store?`<p>${esc(l.store)}</p>`:''}${hereLine()}${bar()}`:`<div class="row"><button data-a="home">All lists</button><span class="grow"></span><button class="main" data-a="send">Send list</button></div><h1 style="margin-top:12px"><button class="title" data-a="rename" aria-label="Rename ${esc(l.name)}">${esc(l.name)}<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.500 19z"/></svg></button></h1>${hereLine()}<button data-a="store" style="margin-top:10px">${l.store?esc(l.store):'Choose a store'}</button> <button data-a="assign" style="margin-top:10px">${nameOf(l.to)?'For '+esc(l.to===me()?.id?'you':nameOf(l.to)):'Assign a shopper'}</button><div class="tabs"><button data-a="make" aria-pressed="${mode==='make'}">Make the list</button><button data-a="shop" aria-pressed="${mode==='shop'}">Shop it</button></div>${bar()}`);
   if(mode==='make'){
     if($('#quick')?.dataset.l!==cur){main._h=null;main.innerHTML=`<form id="quick" data-l="${esc(cur)}" class="row"><input id="qname" class="grow" style="width:auto" placeholder="Add an item, like 2 x milk" aria-label="Add an item" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="main">Add</button><button type="button" data-a="scanadd">Scan</button></form><div id="sug"></div><div id="body"></div>`}
     setHTML($('#body'),waiting().map(i=>`<section class="note"><h2>Can’t find ${esc(i.name)}</h2><p>${esc(i.ask.text||'What should I get instead?')}</p>${opts(i).length?`<div class="pics">${opts(i).map((o,n)=>`<button data-a="pick" data-id="${esc(i.id)}" data-n="${n}">${img(o.photo,'','')}${esc(optName(o,n))}</button>`).join('')}</div><p class="mute" style="margin-top:8px">Tap the one you want.</p>`:''}<div class="row" style="margin-top:12px"><button class="main" data-a="answer" data-id="${esc(i.id)}">Write an answer</button><button data-a="skip" data-id="${esc(i.id)}">Skip for this trip</button></div></section>`).join('')
@@ -392,8 +415,8 @@ function render(){
 }
 
 /* ---------- sheets ---------- */
-function show(kind,html,data){stopCam();sheet={kind,...data};dlg._h=null;dlg.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-function close(){stopCam();sheet=null;draft=null;if(dlg.open)dlg.close();render()}
+function show(kind,html,data){ping();stopCam();sheet={kind,...data};dlg._h=null;dlg.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function close(){ping();stopCam();sheet=null;draft=null;if(dlg.open)dlg.close();render()}
 dlg.addEventListener('close',()=>{if(dlg.open)return;stopCam();sheet=null;draft=null});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&sheet?.kind!=='edit')close()});
 
@@ -577,7 +600,7 @@ function go(h){const x='#'+base+(h?'~'+h:'');if(location.hash!==x)location.hash=
 function route(){
   const m=location.hash.match(HASH);if(m&&m[1]!==base)return base?location.reload():undefined;
   view=role==='make'&&m?.[4]||'';cur=role==='shop'?only:m?.[3]||null;mode=role==='shop'||m?.[2]==='shop'?'shop':'make';
-  at=location.hash;if(dlg.open)dlg.close();clearSearch();render();initSeen();scrollTo(0,0);
+  at=location.hash;ping();if(dlg.open)dlg.close();clearSearch();render();initSeen();scrollTo(0,0);
 }
 let at='';
 function initSeen(){if(cur&&mode==='shop'&&got.lists&&got.items&&list()&&!mem.get('seen',{})[cur]){seenAll();render()}}
@@ -592,7 +615,7 @@ const A={
   subrepl(){const o=draft.base.sub;$('#f-name').value=o.name.slice(0,80);$('#f-detail').value='';draft.photo=o.photo||'';draft.code=o.code||'';drawEdit()},
   invite(){show('invite',`<div class="sh"><h2>Text the family link</h2><p>Send this to your spouse or anyone in the family who should see every list.</p><textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s our Family Shopper. Save this link: ${location.origin}/familyshopper#${base}`)}</textarea><button class="main" data-a="copy">Copy message</button><p class="mute">Keep it private. Anyone with this link can see and change all your lists. Shoppers should get a list link instead.</p><button class="text" data-a="close">Close</button></div>`)},
   async unshare(){try{await call('fs_unshare',{p_list:cur});mem.set('share:'+cur,'');close();toast('Links turned off')}catch{toast('That didn’t work. Check your signal and try again.')}},open:e=>{const l=lists.find(x=>x.id===e.id);go((l&&me()&&l.to===me().id&&mine(l.id).length&&!finished(l)?'shop-':'list-')+e.id)},family:familySheet,assign:assignSheet,setto:e=>setTo(e.id),
-  iam(e){mem.set('me',e.id);if(sheet?.kind==='family')familySheet();render();toast('This phone is '+nameOf(e.id)+'’s')},
+  iam(e){mem.set('me',e.id);if(sheet?.kind==='family')familySheet();render();toast('Welcome, '+nameOf(e.id));ping(100)},
   delperson(e){const n=nameOf(e.id);store.write('people',e.id,'delete');if(sheet?.kind==='family')familySheet();toast('Removed '+n,()=>store.write('people',e.id,'set',{name:n,t:Date.now()}))},make:()=>go('list-'+cur),shop:()=>go('shop-'+cur),
   send:sendSheet,close,item:e=>itemSheet(e.id),edit:e=>editSheet(e.id),seen(){seenAll();render()},
   scan:()=>openScan('check'),scanone:e=>openScan('check',{id:e.id}),scanadd:()=>openScan('add'),scanfield:e=>openScan('field',{key:e.k}),
@@ -663,8 +686,9 @@ document.addEventListener('submit',async e=>{
   if(f.id==='quick'){const s=v('#qname');if(!s)return $('#qname').focus();const q=parseQuick(s),p=[...items].sort((a,b)=>b.t-a.t).find(i=>i.name.toLowerCase()===q.name.toLowerCase());$('#qname').value='';clearSearch();const sk=parked().find(i=>i.name.toLowerCase()===q.name.toLowerCase());if(sk)bringBack(sk,cur,q.qty>1?{qty:q.qty}:{});else newItem({...(p?fromPast(p):{name:q.name}),qty:q.qty});$('#qname').focus()}
   if(f.id==='ef'){const d=formVals(),id=draft.id;if(!d.name)return $('#f-name').focus();
     if(id){const b=draft.base,x={};for(const k in d)if(JSON.stringify(d[k])!==JSON.stringify(b[k]??(k==='backup'?{name:'',photo:'',code:''}:'')))x[k]=d[k];if(Object.keys(x).length){if(x.qty){const g=item(id);if(g?.status==='got'&&x.qty>(g.got||0))x.status='need'}save(id,{...x,chg:chg('changed')})}}else newItem(d);close()}
+  if(f.id==='jf'){const n=v('#jname');if(!n)return $('#jname').focus();mem.set('me',addPerson(n));render();initSeen();toast('Welcome, '+nameOf(mem.get('me','')));ping(1500)}
   if(f.id==='asf'){const n=v('#asname');if(!n)return $('#asname').focus();setTo(addPerson(n))}
-  if(f.id==='ff'){const n=v('#fname');if(!n)return $('#fname').focus();const first=!people.length,id=addPerson(n);if(first)mem.set('me',id);familySheet();render()}
+  if(f.id==='ff'){const n=v('#fname');if(!n)return $('#fname').focus();addPerson(n);familySheet();render()}
   if(f.id==='pf'){if(!v('#p-name'))return $('#p-name').focus();const next=e.submitter?.value==='next';saveProd();close();toast('Saved');if(next)openScan('lib')}
   if(f.id==='typed'){const c=canon(v('#num'));c.length<4?smsg('Type at least 4 digits.'):onCode(c)}
   if(f.id==='af'){const id=f.dataset.id;const text=v('#amsg');keepNames();const o=draft.ask;if(!text&&!o.length)return $('#amsg').focus();save(id,{status:'asked',ask:{text,options:o,answer:null}});say([text||'Which one should I get?',...o.map((x,n)=>`${n+1}. ${optName(x,n)}`)].join(' '),{item:id,auto:true,photos:o.map(x=>x.photo).filter(Boolean)});close();toast('Question sent. Keep shopping, the answer will show up here.')}
@@ -673,7 +697,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='nf'){const n=v('#nname');if(n){store.write('lists',f.dataset.id,'update',{name:n});close()}}
 });
 document.addEventListener('error',e=>{if(e.target.matches?.('img.th')){const s=document.createElement('span');s.className='th none';s.innerHTML=CARTI;e.target.replaceWith(s)}},true);
-document.addEventListener('input',e=>{if(e.target.id==='qname')search();if(e.target.id==='pq')renderProds()});
+document.addEventListener('input',e=>{if(e.target.id==='qname'){if(Date.now()-typedAt>12000)ping(300);typedAt=Date.now();search()}if(e.target.id==='pq')renderProds()});
 document.addEventListener('change',async e=>{
   const t=e.target,file=t.files?.[0];if(!file)return;t.value='';const my=sheet;
   if(t.id==='bcpic'){smsg('Reading the photo…');try{const c=await readPhoto(file);if(sheet!==my)return;c?onCode(c):smsg('No barcode found. Get closer, keep it flat, and try again.')}catch(x){smsg(x.message)}return}
@@ -700,6 +724,10 @@ function start(){
   let first=true;route();
   store.open((c,rows,sure)=>{
     const old=new Set(msgs.map(m=>m.id)),had=got.msgs;
+    if(c==='people'&&store.live&&got.people){const p=rows.find(p=>!people.some(x=>x.id===p.id)&&p.id!==mem.get('me','')&&!store.wait.some(o=>o.i===p.id)&&p.by!==TAB);if(p)toast(p.name+' joined the family')}
+    if(c==='items'&&store.live&&got.items&&role==='make'&&mode==='make'&&cur&&me()){
+      const o=new Map(items.map(i=>[i.id,i.chg?.id])),n=rows.filter(i=>i.list===cur&&i.chg&&i.chg.by!==TAB&&i.chg.who&&o.get(i.id)!==i.chg.id);
+      if(n.length)toast(n.length>1?`${n[0].chg.who} made ${n.length} changes`:`${n[0].chg.who} ${n[0].chg.what==='added'?'added':n[0].chg.what==='answered'?'answered about':n[0].chg.what==='skipped'?'skipped':'changed'} ${n[0].name}`)}
     if(c==='lists'){const my=me()?.id,was=new Set(lists.filter(l=>l.to===my).map(l=>l.id));if(my&&store.live){const l=rows.find(l=>l.to===my&&!was.has(l.id)&&l.id!==cur);if(l){buzz([60,40,60]);toast('New list for you: '+l.name)}}lists=rows}else if(c==='items')items=rows;else if(c==='msgs')msgs=rows;else if(c==='people')people=rows;else shelf=rows;
     if(sure||rows.length)got[c]=true;
     if(c==='msgs'){if(sheet?.kind==='chat')drawThread();else if(had&&cur){const m=unread().filter(m=>!old.has(m.id)).pop();if(m){buzz([60,40,60]);toast('New message: '+(m.text||'photo'))}}}
