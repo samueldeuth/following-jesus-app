@@ -4,12 +4,12 @@
 <meta name="description" content="Send anyone to the store. Get exactly what you wanted.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#95a694">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SiVzLK0Is/bk6ZBaERncMJRSwXOKIP2K6KluuaFXE9U=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#718571">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jjgxeLcYLtTCVtYMhSHgXQARhDCPGdmnZjuA6oISD24=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161b17);--ink:light-dark(#1d251f,#eef2ec);--mute:light-dark(#5b665c,#aab5aa);--line:light-dark(#e4e9e2,#2e372f);--soft:light-dark(#eff3ed,#222b23);--tag:#95a694;--tagink:#18201a;--main:light-dark(#2b3a30,#dfe7dc);--mainink:light-dark(#fff,#18201a);--ok:#1f7a46;--no:#c43d3d;--mid:#e9a23b}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161b17);--ink:light-dark(#111411,#eef2ec);--mute:light-dark(#5b665c,#aab5aa);--line:light-dark(#e4e9e2,#2e372f);--soft:light-dark(#eff3ed,#222b23);--tag:#718571;--tagink:#fff;--main:light-dark(#2b3a30,#dfe7dc);--mainink:light-dark(#fff,#18201a);--ok:#1f7a46;--no:#c43d3d;--mid:#e9a23b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{margin:0}html{scroll-padding-bottom:160px}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
@@ -33,7 +33,7 @@ header .main{background:var(--tagink);color:#fff}header p{font-size:18px;max-wid
 .bar{height:10px;background:#0002;border-radius:9px;overflow:hidden;margin-top:12px}header .bar i{background:var(--tagink)}.bar i{display:block;height:100%;background:var(--ok)}
 #warn{background:var(--soft);padding:10px 0;font-size:15px}
 </style>
-<header><div class="wrap" id="head"><h1>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p></div></header>
+<header><div class="wrap" id="head"><h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p></div></header>
 <div id="warn" role="status" hidden><div class="wrap"></div></div>
 <style>
 main{padding-top:18px}
@@ -74,8 +74,8 @@ button.main{background:var(--main);color:var(--mainink)}button.text{background:n
 input:not([type=file]),textarea{border:1.5px solid var(--line);border-radius:14px;min-height:54px;padding:13px 16px}label{font-size:16px}label>input,label>textarea{margin-top:8px}
 .wrap{padding-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}
 header{padding-block:calc(20px + env(safe-area-inset-top,0px)) 26px}header h1{font-size:clamp(32px,8.5vw,42px)}header p{margin-top:8px;font-size:17px}
-header button{background:#ffffff59}header .main{background:var(--tagink);color:#fff}
-.tabs{border:0;border-radius:999px;background:#ffffff4d;padding:4px;margin-top:20px}.tabs button{background:none;border-radius:999px;min-height:46px}.bar{height:8px;margin-top:20px}
+header button{background:#0003}header .main{background:#18201a;color:#fff}.logo{display:flex;align-items:center;gap:12px}.cart{width:1.15em;height:1.15em;flex:none}header p{font-weight:500}
+.tabs{border:0;border-radius:999px;background:#0003;padding:4px;margin-top:20px}.tabs button{background:none;border-radius:999px;min-height:46px}.bar{height:8px;margin-top:20px}
 main{padding-top:26px}.sec{font-size:22px;margin:38px 0 6px}.list,.it,.lt{border-bottom:1px solid var(--line)}
 .list{background:none;border-radius:0;padding:22px 0}.list .big{font-size:22px}.list .bar{margin-top:14px}
 .it{background:none;border-radius:0;gap:16px;padding:18px 0}.it .big{font-size:19px;font-weight:650}.it .n{font-size:18px;line-height:1;background:var(--soft);color:var(--ink);border-radius:999px;min-width:44px;padding:13px 8px}
@@ -86,7 +86,7 @@ main{padding-top:26px}.sec{font-size:22px;margin:38px 0 6px}.list,.it,.lt{border
 dialog{border-radius:28px 28px 0 0}@media(min-width:640px){dialog{border-radius:28px}}.sh{padding:30px 24px calc(26px + env(safe-area-inset-bottom,0px));gap:18px}.sh h2{font-size:28px}.sh h3{font-size:20px;margin-top:8px}
 .step b{font-size:28px}.step button{width:52px}.opt{border:1.5px solid var(--line);border-radius:20px;padding:16px;gap:14px}.cam{border-radius:20px}.msg{border-radius:20px;padding:12px 16px}
 .res h2{font-size:40px;color:inherit}.res button{background:#ffffff2e;color:inherit}.res.maybe button{background:#00000017}.res .main{background:#fff;color:#1d251f}.res.maybe .main{background:#1d251f;color:#fff}.res .text{background:none!important}
-.chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:var(--tagink);color:#fff}#toast{border-radius:18px}
+.chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--main);color:var(--mainink)}.tabs [aria-pressed=true]{background:#fff;color:#111411}#toast{border-radius:18px}
 </style>
 <dialog id="dlg" aria-label="Item"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -339,7 +339,7 @@ function render(){
   if(view==='prods')return renderProds();
   if(cur&&!l){setHTML(head,'<button data-a="home">All lists</button><h1 style="margin-top:12px">List not found</h1>');setHTML(main,'<p>This list may have been deleted, or the link is incomplete.</p>');return}
   if(!l){
-    setHTML(head,'<h1>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
+    setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
     if(!$('#newlist')){main._h=null;main.innerHTML='<form id="newlist" class="row"><input id="lname" class="grow" style="width:auto" placeholder="New list, like Costco run" aria-label="New list name" maxlength="60" autocomplete="off"><button class="main">Create</button></form><div class="row" style="margin-top:12px"><button data-a="prods">Our products</button><button data-a="invite">Invite a list maker</button></div><div id="all"></div>'}
     setHTML($('#all'),laterBox(false)+(lists.length?[...lists].sort((a,b)=>b.t-a.t).map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
       return`<button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>`}).join('')
@@ -642,7 +642,7 @@ addEventListener('hashchange',()=>{if(location.hash!==at)route()});
 
 /* ---------- start ---------- */
 let prev='';
-function landing(t,p){loadErr='';warn.hidden=true;foot.hidden=true;setHTML(head,'<h1>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');main._h=null;main.innerHTML=`<div class="empty"><h2>${t}</h2><p>${p}</p></div>`}
+function landing(t,p){loadErr='';warn.hidden=true;foot.hidden=true;setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');main._h=null;main.innerHTML=`<div class="empty"><h2>${t}</h2><p>${p}</p></div>`}
 function gone(){if(dlg.open)dlg.close();if(mem.get('mkey','')===base)mem.set('mkey','');landing('This link is turned off','Ask whoever sent it for a new one.')}
 function start(){
   let m=location.hash.match(HASH);
