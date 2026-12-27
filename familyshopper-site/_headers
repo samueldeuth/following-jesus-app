@@ -4,3 +4,5 @@
   Referrer-Policy: no-referrer
 /sw.js
   Cache-Control: no-cache
+/familyshopper.webmanifest
+  Content-Type: application/manifest+json

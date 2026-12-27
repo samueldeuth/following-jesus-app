@@ -2,8 +2,8 @@
   "name": "Family Shopper",
   "short_name": "Family Shopper",
   "description": "Send anyone to the store. Get exactly what you wanted.",
-  "id": "/",
-  "scope": "/",
+  "id": "/app",
+  "scope": "/app",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1f7a46",
@@ -25,5 +25,5 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": "/"
+  "start_url": "/app"
 }

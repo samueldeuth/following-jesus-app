@@ -1,2 +1,3 @@
 /api/*  https://lohvoovzzbkcmcvryhxu.supabase.co/functions/v1/:splat  200
-/familyshopper  /  301
+/app  /app.html  200
+/familyshopper  /app  301
