@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fdzu6zgPp1Tk3e/KYFcPuNJ2UKYLm4zm92jLM01AGLs=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dxnzQAcLiR6F4R2eM0LU+KYitoi4vaDqEtoTlfBnZPU=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -24,10 +24,14 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>textarea{ma
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.mute{color:var(--mute);font-size:15px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--plumbg);color:var(--plum);font-size:22px;font-weight:700}.av.big1{width:88px;height:88px;font-size:38px}.lnk{position:relative;display:inline-block;color:var(--plum);text-decoration:underline;padding:12px 4px;cursor:pointer}.lnk input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0;min-height:0}.lnk:focus-within{outline:3px solid var(--plum);border-radius:8px}
-.err{color:var(--no);font-weight:600}@media(prefers-color-scheme:dark){.err{color:#ff9c9c}}#cdc{font-size:28px;letter-spacing:6px;text-align:center}.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ticks li{padding-inline-start:32px;position:relative}.ticks li:before{content:'';position:absolute;inset-inline-start:4px;top:4px;width:7px;height:13px;border:solid var(--plum);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.err{color:var(--no);font-weight:600}.err{color:light-dark(#c43d3d,#ff9c9c)}#cdc{font-size:28px;letter-spacing:6px;text-align:center}.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ticks li{padding-inline-start:32px;position:relative}.ticks li:before{content:'';position:absolute;inset-inline-start:4px;top:4px;width:7px;height:13px;border:solid var(--plum);border-width:0 3px 3px 0;transform:rotate(42deg)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts button{display:grid;gap:4px;text-align:start;border-radius:18px;padding:16px;background:none;border:2px solid var(--line);align-content:start}.opts b{font-size:19px}.opts span{font-size:14px;font-weight:400;color:var(--mute)}.opts [aria-pressed=true]{border-color:var(--plum);background:var(--plumbg)}.promo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 18px}.trl{display:block;width:100%;text-align:start;background:var(--soft);border-radius:18px;padding:14px 18px;margin:16px 0 14px;font-weight:500;border:0}
 .gpk{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:400;font-size:18px}.gpk input{width:26px!important;height:26px;min-height:0!important;padding:0!important;margin:0!important;accent-color:var(--plum);flex:none}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;text-align:start}.two label{min-width:0}.lt .main{flex:none}
 .legal{font-size:15px;line-height:1.5}.legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}.legal button.text{padding:10px 0;font-size:15px;color:inherit;text-decoration:underline;text-underline-offset:3px}button.main.danger{background:#b3261e;border-color:#b3261e;color:#fff}button.dpk{display:grid;gap:4px;text-align:start;height:auto;padding:16px 18px;white-space:normal}button.dpk span{font-weight:400}
+.bk{display:inline-flex;align-items:center;gap:6px;padding:8px 18px 8px 12px;margin-bottom:14px}.who1{display:flex;align-items:center;gap:18px}.who1 h2{font-size:28px;overflow-wrap:anywhere}.rw{padding-block:15px;text-decoration:none;color:inherit}.rw b,.sw1 b{font-size:18px;font-weight:600}.nx{flex:none;color:var(--mute)}.pl1{font-size:34px;margin-bottom:8px}
+.lk1{border-bottom:1px solid var(--line)}.lks{display:grid;grid-template-columns:1.35fr 1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin-top:12px}.lks button{background:none;min-height:44px;padding:6px 8px;font-size:16px}.lks [aria-pressed=true]{background:var(--main);color:var(--mainink)}
+.todo{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.todo li{display:flex;align-items:center;gap:12px;font-weight:500}.todo i{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);flex:none}.todo .ok{color:var(--mute)}.todo .ok i{background:var(--plumfill);border-color:var(--plumfill);position:relative}.todo .ok i:after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.sw1{display:flex;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-weight:400}.sw1 input{appearance:none;-webkit-appearance:none;flex:none;width:54px!important;height:32px;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:99px!important;background:var(--line)!important;position:relative;cursor:pointer;transition:background .15s}.sw1 input:after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .15s}.sw1 input:checked{background:var(--plumfill)!important}.sw1 input:checked:after{transform:translateX(22px)}.file.main1{background:var(--main);color:var(--mainink);font-weight:600}
 </style></head><body><div id="scr">
 <style>
 header{background:var(--tag);color:var(--tagink);padding-block:calc(14px + env(safe-area-inset-top,0px)) 18px}
@@ -870,13 +874,15 @@ function renderGuest(){
   setHTML($('#gg2'),(r.say==='yes'&&rest1.length?`<h2 class="sec">Already covered</h2>${rest1.map(i=>row(i,`<span class="for">${esc(i.by.name)}</span>`)).join('')}`:'')+'<p class="mute" style="margin-top:34px">Planned with <a href="'+(HM==='/app'?'/?home':HM)+'">Family Shopper</a></p>');
 }
 
+const look1=()=>{const k=mem.get('look','');if(k)document.documentElement.dataset.theme=k;else delete document.documentElement.dataset.theme};look1();
+document.addEventListener('change',e=>{const k=e.target.dataset?.mute;if(!k||!me())return;const a=new Set(Array.isArray(me().mute)?me().mute:[]);e.target.checked?a.delete(k):a.add(k);store.write('people',me().id,'update',{mute:[...a]})});
 /* ---------- your profile, sign-in and plan ---------- */
 const LEGAL='<a href="https://familyshopper.app/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://familyshopper.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>';
 const held=()=>pln?.kind==='trial'&&new Date(pln.until)-Date.now()>1.77e8;
 const acctApi=async body=>{
   const x=await fetch(SB+'/functions/v1/fs-account',{method:'POST',headers:{'Content-Type':'application/json','x-fs-token':role==='make'?tok:'','x-fs-session':mem.get('sess','')},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)}),j=await x.json().catch(()=>({}));
   if(!x.ok){const e=Error(j.error||'busy');e.code=j.error||'busy';throw e}return j};
-const WHY={bad_email:'That email doesn’t look right. Check it and try again.',too_many:'Too many tries. Wait an hour, then try again.',wrong:'That code isn’t right. Check the email and try again.',expired:'That code has expired. Send a new one.',bad_code:'That promo code isn’t working. Check the spelling.',already:'Your family already has a plan.',not_alone:'Someone else in your family has an account, so you can only delete yours.',not_payer:'Only the person who pays can change the plan.',mail_busy:'The email didn’t send. Wait a minute, then try again.',pay_busy:'Payments aren’t answering right now. Wait a minute, then try again.'};
+const WHY={bad_email:'That email doesn’t look right. Check it and try again.',too_many:'Too many tries. Wait an hour, then try again.',wrong:'That code isn’t right. Check the email and try again.',expired:'That code has expired. Send a new one.',bad_code:'That promo code isn’t working. Check the spelling.',already:'Your family already has a plan.',not_alone:'Someone else in your family has an account, so you can only delete yours.',email_taken:'That email already belongs to another account.',declined:'Your card was declined, so nothing changed. Update your card, then try again.',no_switch:'That change isn’t available right now.',no_plan:'There’s no plan to change.',not_payer:'Only the person who pays can change the plan.',mail_busy:'The email didn’t send. Wait a minute, then try again.',pay_busy:'Payments aren’t answering right now. Wait a minute, then try again.'};
 const why=e=>WHY[e.code]||'That didn’t work. Check your signal and try again.';
 const paid=()=>role!=='make'||pln?.on!==false;
 const need=k=>paid()||(paySheet(k),false);
@@ -890,30 +896,98 @@ function crowdSheet(){show('crowd',`<div class="sh"><h2>Your family is full</h2>
 let acctAt=0;
 async function checkAcct(fresh){
   if(role!=='make'||!tok||(!fresh&&Date.now()-acctAt<6e5))return;acctAt=Date.now();
-  try{const{plan:p,...a}=await acctApi({do:'state',...(me()?{person:me().id}:{}),...(fresh?{fresh:1}:{})});pln=p;acct=a;mem.set('acct',a);if(!a.me&&mem.get('sess',''))mem.set('sess','');if(got.lists)render();if(sheet?.kind==='me'&&!dlg.contains(document.activeElement?.matches?.('input')?document.activeElement:null))profSheet();return true}catch{acctAt=Date.now()-54e4;return false}
+  try{const{plan:p,...a}=await acctApi({do:'state',...(me()?{person:me().id}:{}),...(fresh?{fresh:1}:{})});pln=p;acct=a;mem.set('acct',a);if(view==='sub')loadSub();if(!a.me&&mem.get('sess',''))mem.set('sess','');if(got.lists)render();if(sheet?.kind==='me'&&!dlg.contains(document.activeElement?.matches?.('input')?document.activeElement:null))profSheet();return true}catch{acctAt=Date.now()-54e4;return false}
+}
+const BACK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',NEXT='<svg class="nx" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const back1=(a,t)=>`<button class="bk" data-a="${a}">${BACK}${t}</button>`;
+const line1=(a,t,v,x='')=>`<button class="it rw" data-a="${a}" ${x}><span class="grow"><b>${t}</b>${v?`<br><span class="mute one">${v}</span>`:''}</span>${NEXT}</button>`;
+const money=c=>'$'+(c/100).toFixed(2).replace(/\.00$/,'');
+const hasPlan=()=>!!pln&&(pln.bill||pln.kind==='comp');
+/* what is left to set up on this phone */
+const setups=()=>[['photo','Add a photo',!!me()?.photo],...(acct?.mail||signedIn()?[['email','Add your email',!!signedIn()]]:[]),...(alertsOK&&(canPush||(IOS&&!installed()))?[['alerts','Turn on notifications',pushOn()]]:[]),['invite','Invite your family',people.length>1]];
+const todo1=()=>setups().filter(x=>!x[2]);
+function renderYou(){
+  const p=me(),a=signedIn(),st=setups(),left=st.filter(x=>!x[2]).length,th=mem.get('look','');
+  setHTML(head,back1('family','Our family')+'<h1>Your profile</h1>');
+  setHTML(main,`<div class="who1">${av(p,'big1')}<div class="grow"><h2>${esc(p.name)}</h2><p class="mute one">${a?esc(a.email):'No email yet'}</p></div><button data-a="editme">Edit</button></div>
+    ${left&&!mem.get('setup',0)?`<section class="note"><h2>Finish setting up</h2><p class="mute">${st.length-left} of ${st.length} done</p><ul class="todo">${st.map(x=>`<li class="${x[2]?'ok':''}"><i></i>${x[1]}</li>`).join('')}</ul><div class="row" style="margin-top:16px"><button class="main" data-a="setup">Continue</button><button class="text" data-a="nosetup">Hide this</button></div></section>`:''}
+    ${hasPlan()?`<h2 class="sec">Subscription</h2>${line1('sub',{comp:'Free for good',trial:'Free trial',paid:'Family plan',free:'Free plan'}[pln.kind],esc({comp:'Nothing to pay',trial:`Ends ${dayOf(pln.until)}`,paid:planText(),free:'Lists only. See what a plan adds.'}[pln.kind]))}`:''}
+    <h2 class="sec">Settings</h2>
+    ${alertsOK?line1('alerts','Notifications',pushOn()?'On for this phone':'Off'):''}
+    ${line1('mystores','Home stores',places.length?plural(places.length,'store')+' saved':'None saved yet')}
+    <div class="rw lk1"><b id="lkl">Appearance</b><div class="lks" role="group" aria-labelledby="lkl">${[['','Match phone'],['light','Light'],['dark','Dark']].map(([k,t])=>`<button data-a="look" data-k="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div>
+    <h2 class="sec">Account</h2>
+    ${a?line1('newemail','Email',esc(a.email)):acct?.mail?line1('signin','Add your email','Get your lists back on any phone'):''}
+    ${a?line1('signout','Sign out','Your lists stay safe'):''}
+    <h2 class="sec">Help</h2>
+    <a class="it rw" href="mailto:info@followingjesusbook.com?subject=Family%20Shopper"><span class="grow"><b>Contact us</b></span>${NEXT}</a>
+    <p class="mute legal" style="margin-top:22px">${LEGAL}${a?'<br><button type="button" class="text" data-a="delacct">Delete my account</button>':''}</p>`);
+}
+function renderAlerts(){
+  const off=Array.isArray(me()?.mute)?me().mute:[];
+  setHTML(head,back1('profile','Your profile')+'<h1>Notifications</h1>');
+  setHTML(main,`<div id="alr">${alertBox()}</div>${pushOn()?`<h2 class="sec">Tell me about</h2>${[['assigned','Lists and asks for me','Someone sends you a list or asks for something on your way home'],['msg','Messages','Family chat and questions from the store'],['finished','Finished runs','What they got, and anything they couldn’t find'],['claim','Gather replies','Guests saying yes, and what they’re bringing']].map(([k,t,d])=>`<label class="sw1"><span class="grow"><b>${t}</b><br><span class="mute">${d}</span></span><input type="checkbox" role="switch" data-mute="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}`:''}`);
+}
+let sub1=null,subAt=0;
+async function loadSub(f){
+  if(!acct?.me?.payer||pln?.kind!=='paid')return;if(!f&&Date.now()-subAt<15e3)return;subAt=Date.now();
+  try{setSub(await acctApi({do:'plan'}))}catch(e){sub1={err:why(e)};if(view==='sub')render()}
+}
+function setSub(x){if(x.plan)pln=x.plan;sub1=x;subAt=Date.now();render()}
+const CARD={visa:'Visa',mastercard:'Mastercard',amex:'American Express',discover:'Discover',link:'Link',cashapp:'Cash App'};
+function renderSub(){
+  setHTML(head,back1('profile','Your profile')+'<h1>Subscription</h1>');if(!pln)return setHTML(main,'<p class="mute">Getting your plan…</p>');
+  const k=pln.kind,x=k==='paid'&&acct?.me?.payer?sub1:null,d=Math.max(0,Math.ceil((new Date(pln.until)-Date.now())/864e5)),who=nameOf(acct?.payer||''),trial=x?.status==='trialing',day=x?.end?dayOf(x.end*1e3):dueDay(),per=x?.per||pln.per,amt=per==='month'?'$1.99 a month':'$14 a year';
+  const inc=`<h2 class="sec">What’s included</h2><ul class="ticks" style="margin-top:14px"><li>Shopping mode, checkout and scanning</li><li>Up to 6 people in your family, ${people.length} so far</li><li>Send lists to anyone. They never pay.</li><li>Meals, templates, trips, Gather and way-home asks</li></ul>`;
+  const pick='<div class="row" style="margin-top:20px"><button class="main" data-a="plans">Choose a plan</button><button data-a="plans" data-code="1">Use a promo code</button></div>';
+  setHTML(main,k==='comp'?`<h2 class="pl1">Free for good</h2><p>Your family has everything, with nothing to pay.</p>${inc}`
+    :!pln.bill?`<h2 class="pl1">Everything is free right now</h2>${inc}`
+    :k==='trial'?`<h2 class="pl1">Free trial</h2><p>${d===1?'1 day':d+' days'} left. It ends ${dayOf(pln.until)}, and you won’t be charged unless you choose a plan.</p>${pick}${inc}<p class="mute" style="margin-top:22px">When the trial ends you keep every list, and you can keep making new ones for free.</p>`
+    :k==='free'?`<h2 class="pl1">Free plan</h2><p>You can make as many lists as you want. Choose a plan to shop them, share them and invite your family.</p>${pick}${inc}`
+    :`${x?.status==='past_due'?'<section class="note" style="margin:0 0 22px"><h2>Your last payment didn’t go through</h2><p>Update your card to keep your plan.</p><button class="main" data-a="card" style="margin-top:12px">Update card</button></section>':''}<h2 class="pl1">${amt}</h2>
+      <p>${pln.cancels?`Canceled. Your family can use everything until ${day}.`:trial?`Your free trial runs until ${day}. Your first payment is that day.`:`Renews ${day}.`}</p>
+      ${!acct?.me?.payer?`<p class="mute" style="margin-top:10px">${who?esc(who)+' pays for your family. Changes are made from their profile.':'Someone in your family pays for this. Changes are made from their profile.'}</p>`
+      :!x?'<p class="mute" style="margin-top:18px">Getting the details…</p>':x.err?`<p class="err" style="margin-top:18px">${esc(x.err)}</p><button data-a="subretry" style="margin-top:10px">Try again</button>`
+      :`${pln.cancels?'<button class="main" data-a="resume" style="margin-top:18px">Keep my plan</button>':''}
+        <div style="margin-top:22px">${x.next&&!pln.cancels?`<div class="rw it"><span class="grow"><b>Next payment</b><br><span class="mute">${x.next.cents?`${money(x.next.cents)} on ${day}`:'Nothing to pay'}</span></span></div>`:''}
+        ${line1('card','Payment method',x.card?esc(x.card.last4?`${CARD[x.card.brand]||'Card'} ending in ${x.card.last4}, expires ${x.card.exp}`:CARD[x.card.brand]||'Saved with Stripe'):'None needed right now')}
+        ${!pln.cancels&&x.next?.cents&&(trial||(per==='month'&&x.status==='active'))?line1('swplan',per==='month'?'Switch to yearly':'Switch to monthly',per==='month'?'$14 a year, about $1.17 a month':'$1.99 a month',`data-per="${per==='month'?'year':'month'}"`):''}</div>
+        ${x.bills?.length?`<h2 class="sec">Receipts</h2>${x.bills.map(b=>`<a class="it rw" href="${esc(/^https:\/\/(invoice|pay)\.stripe\.com\//.test(b.url||'')?b.url:'#')}" target="_blank" rel="noopener noreferrer"><span class="grow"><b>${dayOf(b.at*1e3)}</b><br><span class="mute">${money(b.cents)}${b.paid?'':', not paid yet'}</span></span>${NEXT}</a>`).join('')}`:''}`}
+      ${inc}${x&&!x.err&&!pln.cancels?`${per==='year'&&!trial?'<p class="mute" style="margin-top:22px">Want monthly instead? Cancel, then choose monthly when this year ends.</p>':''}<p style="margin-top:18px"><button class="text" data-a="cancelplan" style="padding-inline:0">Cancel my plan</button></p>`:''}`);
 }
 function profSheet(){
-  const p=me(),a=signedIn();if(!p)return;const nm=sheet?.kind==='me'&&$('#prname')?$('#prname').value:p.name;
-  show('me',`<form id="prf" class="sh"><h2>Your profile</h2>
-    <div class="row">${av(p,'big1')}<label class="lnk"><span>${p.photo?'Change photo':'Add a photo'}</span><input type="file" accept="image/*" data-up="me"></label></div>
+  const p=me();if(!p)return;const nm=sheet?.kind==='me'&&$('#prname')?$('#prname').value:p.name;
+  show('me',`<form id="prf" class="sh"><h2>Edit your profile</h2>
+    <div class="row">${av(p,'big1')}<label class="lnk"><span>${p.photo?'Change photo':'Add a photo'}</span><input type="file" accept="image/*" data-up="me"></label>${p.photo?'<button type="button" class="text" data-a="nophoto">Remove</button>':''}</div>
     <label>Your name<input id="prname" maxlength="30" autocomplete="given-name" value="${esc(nm)}"></label>
-    ${a?`<div><b>Email</b><p class="mute">${esc(a.email)}</p></div>`:acct?.mail?'<div><b>Email</b><p class="mute" style="margin-bottom:12px">Add your email so you can get your lists back on any phone.</p><button type="button" data-a="signin">Add my email</button></div>':''}
-    ${pln&&(pln.bill||pln.kind==='comp')?`<div><b>Plan</b><p class="mute">${esc(planText())}</p>${pln.kind==='comp'?'':`<div class="row" style="margin-top:12px">${pln.kind==='paid'?a?.payer?'<button type="button" data-a="manage">Manage plan</button>':'<p class="mute">Someone in your family pays for this.</p>':'<button type="button" data-a="plans">See plans</button><button type="button" data-a="plans" data-code="1">Use a promo code</button>'}</div>`}</div>`:''}
-    <button class="main">Save</button>${a?'<button type="button" class="text" data-a="signout">Sign out</button>':''}<button type="button" class="text" data-a="close">Close</button>
-    <p class="mute legal">${LEGAL}${a?'<br><button type="button" class="text" data-a="delacct">Delete my account</button>':''}</p></form>`);
+    <button class="main">Save</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
+}
+/* first-time setup: one thing at a time, and every step can be skipped */
+let sup=null;
+function setupSheet(){
+  if(!sup)sup={all:todo1().map(x=>x[0]),n:0};
+  while(sup.n<sup.all.length&&!todo1().some(x=>x[0]===sup.all[sup.n]))sup.n++;
+  const k=sup.all[sup.n],p=me(),N=sup.all.length;
+  if(!k){sup=null;return show('setup',`<div class="sh"><h2>You’re ready, ${esc(p.name)}</h2><p>Make a list, add what you need, and send it to whoever’s going to the store.</p><button class="main" data-a="setupend">Start a list</button></div>`)}
+  const skip='<button type="button" class="text" data-a="setupskip">Skip for now</button>',top=(h,t)=>`<p class="mute" style="margin:0">Step ${sup.n+1} of ${N}</p><h2>${h}</h2><p>${t}</p>`;
+  if(k==='email')return signSheet({next:'setup',sent:false});
+  show('setup',`<div class="sh">${k==='photo'?`${top(`Hi, ${esc(p.name)}`,'Add a photo so your family can see who’s who.')}<div style="justify-self:center">${av(p,'big1')}</div><label class="file main1"><span>Add a photo</span><input type="file" accept="image/*" data-up="me"></label>`
+    :k==='alerts'?`${top('Know when it’s done','Hear when a list is sent to you, a run is finished, or someone at the store has a question.')}${IOS&&!installed()?'<p>On iPhone, this works from the Home Screen. Tap Share, choose <b>Add to Home Screen</b>, then open Family Shopper from the new icon. You’ll find this again in your profile.</p>':'<button class="main" data-a="pushon">Turn on notifications</button>'}`
+    :`${top('Bring your family in','Text them your family link. They tap it, pick a name, and see the same lists. Up to 6 people.')}<button class="main" data-a="setupinvite">Invite my family</button>`}${skip}</div>`);
 }
 function signSheet(o={}){
   sign={...sign,...o};
   show('sign',sign.sent?`<form id="cdf" class="sh"><h2>Check your email</h2><p>We sent a 6-digit code to <b>${esc(sign.email)}</b>. It can take a minute, and it may land in spam.</p><label>Your code<input id="cdc" inputmode="numeric" autocomplete="one-time-code" maxlength="9"></label><p class="err" role="alert" hidden></p><button class="main">Continue</button><button type="button" class="text" data-a="resend">Send a new code</button><button type="button" class="text" data-a="signin">Use a different email</button></form>`
-    :`<form id="emf" class="sh"><h2>${tok?'Add your email':'What’s your email?'}</h2><p>${tok?'We’ll send you a code. Then you can sign in on any phone and find your lists.':'We’ll send you a code. If you’re new, this sets up your family’s lists. If you’ve been here before, it brings them back.'}</p><label>Email<input id="eme" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="254" value="${esc(sign.email||'')}"></label><p class="err" role="alert" hidden></p><button class="main">Send me a code</button><p class="mute legal">By continuing, you agree to the ${LEGAL}.</p><button type="button" class="text" data-a="close">Cancel</button></form>`);
+    :`<form id="emf" class="sh"><h2>${sign.change?'Change your email':tok?'Add your email':'What’s your email?'}</h2><p>${sign.change?'We’ll send a code to the new address to make sure it’s yours.':tok?'We’ll send you a code. Then you can sign in on any phone and find your lists.':'We’ll send you a code. If you’re new, this sets up your family’s lists. If you’ve been here before, it brings them back.'}</p><label>Email<input id="eme" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="254" value="${esc(sign.email||'')}"></label><p class="err" role="alert" hidden></p><button class="main">Send me a code</button><p class="mute legal">By continuing, you agree to the ${LEGAL}.</p>${sign.next==='setup'?'<button type="button" class="text" data-a="setupskip">Skip for now</button>':'<button type="button" class="text" data-a="close">Cancel</button>'}</form>`);
 }
 const oops=t=>{const e=dlg.querySelector('.err');if(e){e.textContent=t;e.hidden=!t}else if(t)toast(t)};
 async function busy(f,go1){const b=f.querySelector('button.main');if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='One moment…';oops('');try{await go1()}catch(e){oops(why(e))}finally{if(b.isConnected){b.disabled=false;b.textContent=t}}}
 const sendCode=async email=>{await acctApi({do:'code',email});signSheet({email,sent:true})};
 async function useCode(code){
+  if(sign.change){const r=await acctApi({do:'email',email:sign.email,code});sign={};if(acct?.me)acct.me.email=r.email;mem.set('acct',acct);close();render();return toast('Your email is changed')}
   const r=await acctApi({do:'verify',email:sign.email,code,...(me()?{person:me().id}:{})});mem.set('sess',r.session);sign={next:sign.next};
   if(!tok||r.other){if(r.other)return show('other',`<div class="sh"><h2>You already have lists</h2><p><b>${esc(r.email)}</b> belongs to a different family’s lists. Which do you want on this phone?</p><button class="main" data-a="switchto" data-t="${esc(r.token)}" data-p="${esc(r.person||'')}">Open the lists for my email</button><button data-a="staywith">Stay with this family</button></div>`);return enter(r.token,r.person)}
-  await checkAcct(true);const n=sign.next;sign={};if(n==='plans')return paySheet();close();toast('Your email is saved. You can sign in with it on any phone.');
+  await checkAcct(true);const n=sign.next;sign={};if(n==='plans')return paySheet();if(n==='setup')return setupSheet();close();toast('Your email is saved. You can sign in with it on any phone.');
 }
 function enter(t,person){mem.set('me',person||'');mem.set('acct',null);mem.set('mkey','m-'+t);history.replaceState(null,'','#m-'+t);location.reload()}
 const REASON={shop:['Ready to shop?','Shopping mode checks things off, keeps count and tells your family how it’s going.'],share:['Share it with your family','Invite your family, send lists and message each other.'],more:['Do more with your lists','Your lists are still here, and you can keep making new ones for free.']};
@@ -965,7 +1039,7 @@ function tabbed(on){nav.hidden=!on;document.body.classList.toggle('tabbed',on)}
 function drawNav(q,u){
   const sb=$('#selbar'),on=!!(selIds&&cur&&mode==='make'&&list());sb.hidden=!on;document.body.classList.toggle('picking',on);if(on)setHTML(sb,`<div class="wrap"><button class="main" data-a="give" ${selIds.size?'':'disabled'}>${selIds.size?`Send ${plural(selIds.size,'item')} to someone`:'Pick the items'}</button><button data-a="selcancel">Cancel</button></div>`);
   tabbed(role==='make'&&!!got.lists&&!(cur&&mode==='shop'));
-  for(const b of nav.children){const a=b.dataset.a,n=a==='home'?q:a==='chats'?u:0,c=b.querySelector('.num');if(a===({finished:'home',templates:'home',gather:'home',gathering:'home',favs:'prods'}[view]||view||(usual(list())&&list().meal?'meals':'home')))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  for(const b of nav.children){const a=b.dataset.a,n=a==='home'?q:a==='chats'?u:0,c=b.querySelector('.num');if(a===({finished:'home',templates:'home',gather:'home',gathering:'home',you:'family',sub:'family',alerts:'family',favs:'prods'}[view]||view||(usual(list())&&list().meal?'meals':'home')))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     if(c)setNum(c,n);b.setAttribute('aria-label',b.lastChild.textContent+(n?a==='home'?`, ${plural(n,'question')}`:`, ${n} new`:''))}
 }
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
@@ -973,12 +1047,12 @@ const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const pushOn=()=>canPush&&Notification.permission==='granted'&&!!mem.get('push',0);
 function alertBox(){
-  const say=IOS&&!installed()?`<p>To get them on this phone, put Family Shopper on your Home Screen first:</p><ol><li>Tap the Share button (a square with an arrow pointing up).</li><li>Choose <b>Add to Home Screen</b>. You may need to scroll or tap More.</li><li>Open Family Shopper from the new icon, tap your name, and come back to this tab.</li></ol>`
+  const say=IOS&&!installed()?`<p>To get them on this phone, put Family Shopper on your Home Screen first:</p><ol><li>Tap the Share button (a square with an arrow pointing up).</li><li>Choose <b>Add to Home Screen</b>. You may need to scroll or tap More.</li><li>Open Family Shopper from the new icon, tap your name, and come back to your profile.</li></ol>`
     :!canPush?'<p>This browser can’t show notifications. Try Chrome, or Safari on a newer iPhone.</p>'
     :Notification.permission==='denied'?'<p>Notifications are blocked for this app. Turn them on in your phone’s settings, then come back here.</p>'
     :pushOn()?'<p>On for this phone.</p><div class="row" style="margin-top:12px"><button data-a="pushtest">Send a test</button><button data-a="pushoff">Turn off</button></div>'
     :'<button class="main" data-a="pushon" style="margin-top:12px">Turn on notifications</button>';
-  return`<h2 class="sec">Notifications</h2><p class="mute">Hear when a run is finished, a list is sent to you, or a shopper has a question.</p>${say}`;
+  return`<p class="mute">Hear when a run is finished, a list is sent to you, or a shopper has a question.</p>${say}`;
 }
 const swReg=()=>navigator.serviceWorker.register(SWF,{scope:HM});
 async function pushSave(test){
@@ -997,9 +1071,8 @@ function openFrom(x){
 }
 function renderFamily(){
   setHTML(head,'<h1>Our family</h1><p>Everyone who opens your family link sees every list.</p>');
-  if(!$('#ff')){main._h=null;main.innerHTML='<div id="mecard"></div><button class="main" data-a="invite" style="width:100%;min-height:58px;font-size:20px">Text the family link</button><div id="flist" style="margin-top:14px"></div><form id="ff" class="row" style="margin-top:22px"><input id="fname" class="grow" style="width:auto" maxlength="30" autocomplete="off" placeholder="Add a first name" aria-label="Add someone to the family"><button>Add</button></form><div id="alr"></div><div id="pls"></div>'}
-  setHTML($('#mecard'),`<button class="it" data-a="profile" style="margin-bottom:22px;padding-top:0">${av(me())}<span class="grow"><span class="big">${esc(me().name)}</span><br><span class="mute">${esc(signedIn()?.email||(acct?.mail?'Add your email to keep your lists safe':'Your profile'))}</span></span></button>`);
-  setHTML($('#alr'),alertsOK?alertBox():'');
+  if(!$('#ff')){main._h=null;main.innerHTML='<div id="mecard"></div><button class="main" data-a="invite" style="width:100%;min-height:58px;font-size:20px">Text the family link</button><div id="flist" style="margin-top:14px"></div><form id="ff" class="row" style="margin-top:22px"><input id="fname" class="grow" style="width:auto" maxlength="30" autocomplete="off" placeholder="Add a first name" aria-label="Add someone to the family"><button>Add</button></form><div id="pls"></div>'}
+  setHTML($('#mecard'),`<button class="it" data-a="profile" style="margin-bottom:22px;padding-top:0">${av(me())}<span class="grow"><span class="big">${esc(me().name)}</span><br><span class="mute">${esc(signedIn()?.email||(acct?.mail?'Add your email to keep your lists safe':'Profile and settings'))}</span></span></button>`);
   setHTML($('#pls'),`<h2 class="sec">Home stores</h2><p class="mute">Save the locations you use, and every trip gets directions to them.</p>${[...places].sort((a,b)=>a.store.localeCompare(b.store)).map(p=>`<button class="it" data-a="place" data-s="${esc(p.store)}"><span class="grow"><span class="big">${esc(p.store)}</span><br><span class="mute one">${esc(MAPLINK.test(p.addr)?'Map link saved':p.addr)}</span></span></button>`).join('')}<button data-a="place" style="margin-top:16px">Add a home store</button>`);
   setHTML($('#flist'),`<p class="mute">${people.length} of ${MAX} people</p>`+people.filter(p=>p.id!==me()?.id).sort((x,y)=>(y.id===me()?.id)-(x.id===me()?.id)||x.name.localeCompare(y.name)).map(p=>`<div class="sw"><div class="lt">${av(p)}<span class="grow"><span class="big">${esc(p.name)}</span><br><span class="mute">${esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join(''));
 }
@@ -1024,6 +1097,9 @@ function render(){
   if(view==='gathering')return renderGathering();
   if(view==='prods'||view==='favs')return renderProds();
   if(view==='family')return renderFamily();
+  if(view==='you')return renderYou();
+  if(view==='sub')return renderSub();
+  if(view==='alerts')return renderAlerts();
   if(view==='chats')return renderChats();
   if(view==='finished')return renderFinished();
   if(view==='templates')return renderTemplates();
@@ -1261,7 +1337,7 @@ async function sendSheet(){
 
 /* ---------- actions ---------- */
 let base='',view='';
-const HASH=/^#([ms]-[A-Za-z0-9_-]{32})(?:~(?:(shop|list|gath)-([a-z0-9]+)|(prods|favs|family|chats|finished|templates|meals|gather)))?$/;
+const HASH=/^#([ms]-[A-Za-z0-9_-]{32})(?:~(?:(shop|list|gath)-([a-z0-9]+)|(prods|favs|family|chats|finished|templates|meals|gather|you|sub|alerts)))?$/;
 function go(h){const x='#'+base+(h?'~'+h:'');if(location.hash!==x)location.hash=x;route()}
 function route(){
   const m=location.hash.match(HASH);if(m&&m[1]!==base)return base?location.reload():undefined;
@@ -1330,7 +1406,7 @@ const A={
     b.disabled=true;b.textContent='Turning on…';
     try{const p=await Notification.requestPermission();if(p==='granted'){const r=await pushSave(true);mem.set('push',Date.now());toast(r.sent?'Notifications are on. A test is on its way.':'Notifications are on')}else toast('Notifications weren’t allowed')}
     catch{toast('That didn’t work. Check your signal and try again.')}
-    $('#alr')&&($('#alr')._h=null);render()},
+    $('#alr')&&($('#alr')._h=null);main._h=null;render();if(sheet?.kind==='setup')setupSheet()},
   async pushtest(){try{const r=await pushSave(true);toast(r.sent?'Test sent':'The test didn’t go through. Try turning notifications off and on.')}catch{toast('That didn’t work. Check your signal and try again.')}},
   async pushoff(){mem.set('push',0);render();try{const r=await swReg(),s=await r.pushManager.getSubscription();if(s){await alertApi({off:s.endpoint});await s.unsubscribe()}toast('Off for this phone')}catch{toast('Off for this phone')}},
   finish(){const l=list();if(!l||!mine().length||!mine().every(isDone))return close();const q=l.quick,line=askLine(l);finishRun(l);close();if(role==='make')go('');if(q&&role==='make'&&q.by!==me()?.id)return gotSheet(q,line);toast('Nice work. '+(role==='make'?l.name+' is finished.':'The family knows you’re done.'))},
@@ -1353,7 +1429,15 @@ const A={
   async gunshare(){try{await call('fs_unshare',{p_list:gid});mem.set('share:'+gid,'');close();toast('That link is off')}catch{toast('That didn’t work. Check your signal and try again.')}},
   gredo(){gdraft={redo:1};render()},gtake(e){const i=gitems.find(x=>x.id===e.id),r=rsvps(gaths[0].id).find(x=>x.id===myR());if(!i||!r)return;store.write('items',i.id,'update',{by:{id:r.id,name:r.name}});tell('claim',i.id);toast(`You’re bringing ${i.name}`)},
   gdrop(e){const i=gitems.find(x=>x.id===e.id);if(!i)return;i.add==='guest'?store.write('items',i.id,'delete'):store.write('items',i.id,'update',{by:null})},
-  profile:profSheet,signin:()=>signSheet({sent:false}),async resend(){try{await sendCode(sign.email);toast('New code sent')}catch(e){oops(why(e))}},
+  profile:()=>go('you'),editme:profSheet,sub(){go('sub');loadSub(1)},alerts:()=>go('alerts'),mystores(){go('family');$('#pls')?.scrollIntoView({block:'center'})},subretry(){sub1=null;render();loadSub(1)},
+  look(e){mem.set('look',e.k);look1();render()},nosetup(){mem.set('setup',1);render()},setup(){sup=null;setupSheet()},setupskip(){if(sup)sup.n++;setupSheet()},setupend(){close();go('');$('#lname')?.focus()},setupinvite(){sup.n++;A.invite({})},
+  nophoto(){store.write('people',me().id,'update',{photo:''});profSheet();render()},newemail:()=>signSheet({change:1,sent:false,email:'',next:''}),
+  async card(e,b){b.disabled=true;try{location.href=(await acctApi({do:'portal',card:1})).url}catch(x){b.disabled=false;toast(why(x))}},
+  swplan(e){const y=e.per==='year',t=sub1?.status==='trialing',day=dayOf(sub1.end*1e3),pr=y?'$14 every year':'$1.99 every month';show('swp',`<div class="sh"><h2>Switch to ${y?'yearly':'monthly'}?</h2><p>${t?`Nothing to pay today. Your first payment of ${y?'$14':'$1.99'} is on ${day}.`:'You’ll pay $14 today, minus what’s left of this month.'}</p><p class="mute legal">Then <b>${pr}</b>, plus sales tax where it applies, until you cancel. You can cancel anytime from your profile.</p><p class="err" role="alert" hidden></p><button class="main" data-a="subdo" data-do="switch" data-per="${e.per}">Switch to ${y?'yearly':'monthly'}</button><button data-a="close">Keep what I have</button></div>`)},
+  cancelplan(){const day=dayOf(sub1.end*1e3);show('cxl',`<div class="sh"><h2>Cancel your plan?</h2><p>Your family can keep using everything until ${day}. After that, you keep your lists and can still make new ones for free.</p><p class="err" role="alert" hidden></p><button class="main danger" data-a="subdo" data-do="cancel">Cancel my plan</button><button data-a="close">Keep my plan</button></div>`)},
+  resume(e,b){A.subdo({do:'resume'},b)},
+  async subdo(e,b){if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='One moment…';oops('');try{const x=await acctApi({do:e.do,...(e.per?{per:e.per}:{})});if(dlg.open)close();setSub(x);toast({cancel:'Your plan is canceled',resume:'Your plan is back on',switch:'Your plan is changed'}[e.do])}catch(x){b.disabled=false;b.textContent=t;oops(why(x))}},
+  profile1:profSheet,signin:()=>signSheet({sent:false}),async resend(){try{await sendCode(sign.email);toast('New code sent')}catch(e){oops(why(e))}},
   plans(e){buy.open=!!e.code;paySheet()},per(e){buy.per=e.per;paySheet(sheet?.why)},promo(){buy.open=true;paySheet(sheet?.why);$('#pcin')?.focus()},applycode:applyCode,nocode(){buy.code=null;paySheet(sheet?.why)},
   switchto(e){enter(e.t,e.p)},async staywith(){try{await acctApi({do:'signout'})}catch{}mem.set('sess','');close()},
   async manage(e,b){if(b.disabled)return;b.disabled=true;try{location.href=(await acctApi({do:'portal'})).url}catch(x){b.disabled=false;toast(why(x))}},
@@ -1463,7 +1547,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='mof')addMore(f);
   if(f.id==='mif')saveInfo(f);
   if(f.id==='vf'){const n=v('#vname');if(!n)return $('#vname').focus();const id=uid(),l=lists.find(l=>l.id===f.dataset.id),ml=!!$('#fkind [aria-pressed=true]')?.dataset.k;store.write('lists',id,'set',{name:n,t:Date.now(),store:l.store||'',stops:stopsOf(l).map(x=>({s:x.s,to:''})),kind:'usual',meal:!!$('#fkind [aria-pressed=true]')?.dataset.k});copyTo(id,mine(l.id).map(i=>({...i,store:at(i)})));close();toast(`Saved. ${n} is in ${ml?'Meals':'Templates'}, ready to use again.`)}
-  if(f.id==='jf'){const n=v('#jname');if(!n)return $('#jname').focus();mem.set('me',addPerson(n));caughtUp();render();initSeen();toast('Welcome, '+nameOf(mem.get('me','')));ping(1500)}
+  if(f.id==='jf'){const n=v('#jname');if(!n)return $('#jname').focus();mem.set('me',addPerson(n));caughtUp();render();initSeen();ping(1500);if(mem.get('sess','')){sup=null;checkAcct(true).then(setupSheet)}else toast('Welcome, '+nameOf(mem.get('me','')))}
   if(f.id==='asf'){const n=v('#asname');if(!n)return $('#asname').focus();setTo(addPerson(n))}
   if(f.id==='ff'){const n=v('#fname');if(!n)return $('#fname').focus();addPerson(n);$('#fname').value='';render()}
   if(f.id==='pf'){if(!v('#p-name'))return $('#p-name').focus();const next=e.submitter?.value==='next';saveProd();close();toast('Saved');if(next)openScan('lib')}
@@ -1480,7 +1564,7 @@ document.addEventListener('change',async e=>{
   const t=e.target,file=t.files?.[0];if(!file)return;t.value='';const my=sheet;
   if(t.id==='bcpic'){smsg('Reading the photo…');try{const c=await readPhoto(file);if(sheet!==my)return;c?onCode(c):smsg('No barcode found. Get closer, keep it flat, and try again.')}catch(x){smsg(x.message)}return}
   const k=t.dataset.up,lab=t.parentElement.firstElementChild===t?t.parentElement.firstChild:t.parentElement.firstElementChild,old=lab.textContent;lab.textContent='Saving photo…';
-  try{const p=await store.photo(file);if(k==='me'){const u=sheet?.kind==='me';store.write('people',me().id,'update',{photo:p});if(u)profSheet();return toast('Photo saved')}if(sheet!==my)return;
+  try{const p=await store.photo(file);if(k==='me'){const u=sheet?.kind==='me';store.write('people',me().id,'update',{photo:p});if(sheet?.kind==='setup')setupSheet();else if(u)profSheet();return toast('Photo saved')}if(sheet!==my)return;
     lab.textContent=old;draft.menu='';
     if(k==='ask'){keepNames();draft.ask.push({photo:p,name:'',code:''});drawOpts()}
     else if(k==='opt'){keepNames();draft.ask[+t.dataset.n].photo=p;drawOpts()}
