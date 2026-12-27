@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o1NlbbuEOGUM9ZgB+Dk0/qC6YKWUbuUa7BfMZepPoGU=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+6uybJD22XMSa1i6XRIIfnjN0nDaiQK1ju32OkoFpKg=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -26,6 +26,7 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>textarea{ma
 .av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--plumbg);color:var(--plum);font-size:22px;font-weight:700}.av.big1{width:88px;height:88px;font-size:38px}.lnk{position:relative;display:inline-block;color:var(--plum);text-decoration:underline;padding:12px 4px;cursor:pointer}.lnk input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0;min-height:0}.lnk:focus-within{outline:3px solid var(--plum);border-radius:8px}
 .err{color:var(--no);font-weight:600}@media(prefers-color-scheme:dark){.err{color:#ff9c9c}}#cdc{font-size:28px;letter-spacing:6px;text-align:center}.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ticks li{padding-inline-start:32px;position:relative}.ticks li:before{content:'';position:absolute;inset-inline-start:4px;top:4px;width:7px;height:13px;border:solid var(--plum);border-width:0 3px 3px 0;transform:rotate(42deg)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts button{display:grid;gap:4px;text-align:start;border-radius:18px;padding:16px;background:none;border:2px solid var(--line);align-content:start}.opts b{font-size:19px}.opts span{font-size:14px;font-weight:400;color:var(--mute)}.opts [aria-pressed=true]{border-color:var(--plum);background:var(--plumbg)}.promo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 18px}.trl{display:block;width:100%;text-align:start;background:var(--soft);border-radius:18px;padding:14px 18px;margin:16px 0 14px;font-weight:500;border:0}
+.gpk{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:400;font-size:18px}.gpk input{width:26px!important;height:26px;min-height:0!important;padding:0!important;margin:0!important;accent-color:var(--plum);flex:none}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;text-align:start}.two label{min-width:0}.lt .main{flex:none}
 </style></head><body><div id="scr">
 <style>
 header{background:var(--tag);color:var(--tagink);padding-block:calc(14px + env(safe-area-inset-top,0px)) 18px}
@@ -117,6 +118,7 @@ const alertApi=async body=>{const x=await fetch(SB+'/functions/v1/fs-notify',{me
 const mealApi=async body=>{const x=await fetch(SB+'/functions/v1/fs-meals',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)}),j=await x.json().catch(()=>({}));if(!x.ok)throw Error(j.error||'busy');return j};
 const helper=async(body,type='application/json')=>{const x=await fetch(SB+'/functions/v1/fs-products',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body,signal:AbortSignal.timeout(20000)});
   if(!x.ok)throw Error('busy');return x.json()};
+let gaths=[],gitems=[],gid='',gdraft={};
 let pln=null,acct=mem.get('acct',null),buy={per:'year',code:null},sign={},back='';
 let tok='',role='make',only=null,here=[],hereT=0,typedAt=0;
 const store={
@@ -135,7 +137,7 @@ const store={
     for(const c of COLS)this.cb(c,[...v[c]].map(([id,d])=>({...d,id})),sure);
   },
   take(r){
-    const pl=r.plan&&JSON.stringify(r.plan)!==JSON.stringify(pln);if(pl){pln=r.plan;if(!paid()&&mode==='shop')setTimeout(route,60)}if(r.crowd)setTimeout(crowdSheet,50);else if(r.blocked)setTimeout(()=>paySheet('more'),50);
+    const pl=r.plan&&JSON.stringify(r.plan)!==JSON.stringify(pln);if(pl){pln=r.plan;if(!paid()&&mode==='shop')setTimeout(route,60)}if(r.taken)setTimeout(()=>toast('Someone just picked that one'),50);if(r.crowd)setTimeout(crowdSheet,50);else if(r.blocked)setTimeout(()=>paySheet('more'),50);
     role=r.role;only=r.list;if(r.full)for(const c of COLS)this.srv[c].clear();
     for(const d of r.docs)d.d?this.srv[d.c].set(d.i,d.d):this.srv[d.c].delete(d.i);
     const moved=pl||r.full||r.docs.length||this.rev!==r.rev;this.rev=r.rev;return moved;
@@ -765,6 +767,104 @@ function renderJoin(){
   if(!$('#jf')){main._h=null;main.innerHTML='<form id="jf" class="empty"><h2>Welcome! What’s your name?</h2><p>Your family will see it when you add items, shop or send a message.</p><div id="jnames"></div><label style="margin-top:22px">Your first name<input id="jname" maxlength="30" autocomplete="given-name"></label><button class="main" style="width:100%;margin-top:16px">Join the family</button></form>'}
   setHTML($('#jnames'),people.length?`<p style="margin-top:22px"><b>Already on the list? Tap your name.</b></p><div class="chips">${people.map(p=>`<button type="button" data-a="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:'');
 }
+/* ---------- Gather: a meal with friends, where everyone picks what to bring ---------- */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,g=(8*b+13)/25|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return new Date(y,(n/31|0)-1,n%31+1)};
+const OCC={
+  thanks:{n:'Thanksgiving',lead:28,d:y=>new Date(y,10,22+(11-new Date(y,10,1).getDay())%7),i:['Turkey','Stuffing','Mashed potatoes','Gravy','Cranberry sauce','Green beans','Rolls','Pumpkin pie','Sparkling cider']},
+  xmas:{n:'Christmas dinner',h:'Christmas',lead:28,d:y=>new Date(y,11,25),i:['Ham','Potatoes','Salad','Vegetables','Rolls','Christmas cookies','Dessert','Hot cocoa']},
+  nye:{n:'New Year’s Eve',lead:14,d:y=>new Date(y,11,31),i:['Appetizers','Chips and dip','Cheese board','Sliders','Dessert','Sparkling cider']},
+  easter:{n:'Easter lunch',h:'Easter',lead:21,d:easter,i:['Ham','Deviled eggs','Asparagus','Potatoes','Fruit salad','Rolls','Carrot cake','Lemonade']},
+  july4:{n:'Fourth of July',lead:14,d:y=>new Date(y,6,4),i:['Burgers','Hot dogs','Buns','Potato salad','Corn','Watermelon','Chips','Lemonade']},
+  bday:{n:'Birthday party',i:['Cake','Candles','Ice cream','Pizza','Chips','Fruit','Drinks','Balloons']},
+  cook:{n:'Cookout',i:['Burgers','Chicken','Buns','Salad','Beans','Chips','Watermelon','Drinks']},
+  pot:{n:'Potluck',i:['Main dish','Side dish','Salad','Bread','Fruit','Dessert','Drinks']},
+  dinner:{n:'Dinner with friends',i:['Main dish','Salad','Side dish','Bread','Dessert','Drinks']}};
+const SUPPLY=['Plates and cups','Napkins','Ice'];
+const today=()=>ymd(new Date());
+const nextOf=k=>{const f=OCC[k]?.d;if(!f)return'';const y=new Date().getFullYear();return ymd(f(y))>=today()?ymd(f(y)):ymd(f(y+1))};
+const gOf=id=>gaths.find(g=>g.id===id);
+const dishes=id=>gitems.filter(i=>i.list===id&&i.sec!=='rsvp').sort((a,b)=>a.t-b.t);
+const rsvps=id=>gitems.filter(i=>i.list===id&&i.sec==='rsvp').sort((a,b)=>a.t-b.t);
+const coming=id=>rsvps(id).filter(r=>r.say==='yes').reduce((n,r)=>n+Math.min(50,Math.max(1,+r.n||1)),0);
+const old=g=>!!g.date&&g.date<ymd(new Date(Date.now()-864e5));
+const inDays=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
+const gWhen=g=>[g.date?inDays(g.date)===0?'Today':inDays(g.date)===1?'Tomorrow':new Date(g.date+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',...(inDays(g.date)>200?{year:'numeric'}:{})}):'',g.time?new Date('2000-01-01T'+g.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(', ');
+const gStat=g=>{const a=dishes(g.id),c=a.filter(i=>i.by).length,n=coming(g.id);return[a.length?`${c} of ${a.length} covered`:'Nothing on the menu yet',n?`${n} coming`:''].filter(Boolean).join(' · ')};
+const gCard=g=>`<button class="it" data-a="gopen" data-id="${esc(g.id)}"><span class="grow"><span class="big">${esc(g.name)}</span><br><span class="mute">${esc([gWhen(g),gStat(g)].filter(Boolean).join(' · '))}</span></span></button>`;
+const TABLE='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="5"/><path d="M4 4v5a2 2 0 002 2M4 4v16M20 4c-1.500 1-2 3.500-2 6h2zm0 6v10"/></svg>';
+function season(){
+  const a=Object.entries(OCC).filter(([,o])=>o.lead).map(([k,o])=>({k,o,date:nextOf(k)})).map(x=>({...x,in:inDays(x.date)})).filter(x=>x.in<=x.o.lead&&!mem.get('hide:'+x.k+x.date,0)&&!gaths.some(g=>g.occ===x.k&&g.date>=today())).sort((x,y)=>x.in-y.in)[0];
+  if(!a)return'';const nm=a.o.h||a.o.n;
+  return`<div class="sw" style="border:0;margin-top:14px"><button class="way" data-a="newgather" data-o="${a.k}" style="margin:0">${TABLE}<span><b>${esc(nm)} is ${a.in===0?'today':a.in===1?'tomorrow':a.in<7?new Date(a.date+'T12:00').toLocaleDateString([],{weekday:'long'}):`in ${a.in} days`}</b><br>Plan the meal and let everyone bring something</span></button>${act('hideseason','Hide',`data-k="hide:${a.k+a.date}"`)}</div>`;
+}
+const gHome=()=>season()+gaths.filter(g=>!old(g)&&g.date).sort((a,b)=>a.date<b.date?-1:1).slice(0,2).map(gCard).join('');
+function renderGather(){
+  setHTML(head,'<button data-a="home">All lists</button><h1 style="margin-top:12px">Gather</h1><p>Plan a meal with friends and family. Everyone picks what to bring.</p>');
+  const up=gaths.filter(g=>!old(g)).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1),past=gaths.filter(old).sort((a,b)=>a.date<b.date?1:-1),row=(g,x)=>`<div class="sw">${x||gCard(g)}${act('gdel','Delete',`data-id="${esc(g.id)}"`,'del')}</div>`;
+  setHTML(main,'<button class="main" data-a="newgather" style="width:100%;min-height:58px;font-size:20px;margin-bottom:12px">Plan a gathering</button>'+(up.map(g=>row(g)).join('')||(past.length?'':'<div class="empty"><h2>Who’s coming over?</h2><p>Pick the occasion, add the menu, then text one link. Your guests choose what to bring, and whatever’s left becomes your shopping list.</p></div>'))
+    +(past.length?'<h2 class="sec">Past</h2>'+past.map(g=>row(g,`<div class="fav">${gCard(g)}<button data-a="gagain" data-id="${esc(g.id)}">Use again</button></div>`)).join(''):''));
+}
+function gForm(o={}){
+  gdraft={...o};const pick=Object.entries(OCC).map(([k,x])=>({k,n:x.h||x.n,at:nextOf(k)||'9'})).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);
+  show('gform',`<form id="gfo" class="sh"><h2>${o.id?'Details':o.from?'Plan it again':'What’s the occasion?'}</h2>${o.id?'':`<div class="chips" id="gocc" style="margin:0">${pick.map(p=>`<button type="button" data-a="gocc" data-k="${p.k}" aria-pressed="${o.occ===p.k}">${esc(p.n)}</button>`).join('')}</div>`}
+    <label>Name<input id="gname1" maxlength="60" autocomplete="off" placeholder="Like Sunday dinner" value="${esc(o.name||'')}"></label>
+    <div class="two"><label>Day<input id="gdate" type="date" value="${esc(o.date||'')}"></label><label>Time<input id="gtime" type="time" value="${esc(o.time||'')}"></label></div>
+    <label>Where<input id="gwhere" maxlength="120" autocomplete="off" placeholder="Optional" value="${esc(o.where||'')}"></label>
+    <button class="main">${o.id?'Save':'Continue'}</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
+}
+const isFam=b=>!!b&&people.some(p=>p.id===b.id);
+const byLine=i=>!i.by?'':i.by.id===me()?.id?'You’re bringing it':`${i.by.name} is bringing it`;
+const dishRow=i=>`<div class="sw"><button class="it" data-a="gitem" data-id="${esc(i.id)}"><span class="grow"><span class="big">${esc(i.name)}</span>${[i.n,i.note,byLine(i),lists.some(l=>l.id===i.on)?'On your shopping list':''].filter(Boolean).length?`<br><span class="mute">${esc([i.n,i.note,byLine(i),lists.some(l=>l.id===i.on)?'On your shopping list':''].filter(Boolean).join(' · '))}</span>`:''}</span></button>${act('gidel','Delete',`data-id="${esc(i.id)}"`,'del')}</div>`;
+function renderGathering(){
+  const g=gOf(gid);if(!g){setHTML(head,'<button data-a="gather">Gather</button><h1 style="margin-top:12px">Not found</h1>');setHTML(main,'<p>This gathering may have been deleted.</p>');return}
+  setHTML(head,`<div class="row"><button data-a="gather">Gather</button><span class="grow"></span><button data-a="gedit">Details</button></div><h1 style="margin-top:12px">${esc(g.name)}</h1><p>${esc([gWhen(g),g.where].filter(Boolean).join(' · ')||'Add the day and place in Details')}</p>`);
+  if($('#gadd')?.dataset.g!==gid){main._h=null;main.innerHTML=`<button class="main" data-a="ginvite" style="width:100%;min-height:58px;font-size:20px">Invite people</button><form id="gadd" data-g="${esc(gid)}" class="row" style="margin-top:22px"><input id="gaq" class="grow" style="width:auto" maxlength="200" autocomplete="off" placeholder="Add a dish or supplies" aria-label="Add a dish or supplies" enterkeyhint="done"><button>Add</button></form><div id="gideas"></div><div id="gbody"></div>`}
+  const a=dishes(gid),need=a.filter(i=>!i.by),done=a.filter(i=>i.by),has=n=>a.some(i=>norm(i.name)===norm(n)),ideas=[...(OCC[g.occ]||OCC.dinner).i,...SUPPLY].filter(n=>!has(n)).slice(0,a.length?6:12),ml=lists.filter(l=>usual(l)&&l.meal&&!a.some(i=>i.meal===l.id)).slice(0,a.length>5?2:4);
+  setHTML($('#gideas'),ideas.length||ml.length?`<div class="chips">${ideas.map(n=>`<button data-a="gidea" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')}${ml.map(m=>`<button data-a="gmeal" data-id="${esc(m.id)}">+ ${esc(m.name)} (your meal)</button>`).join('')}</div>`:'');
+  const r=rsvps(gid),yes=r.filter(x=>x.say==='yes'),no=r.filter(x=>x.say!=='yes'),mineLeft=a.filter(i=>(!i.by||isFam(i.by))&&!lists.some(l=>l.id===i.on));
+  setHTML($('#gbody'),(need.length?`<h2 class="sec">Still needed</h2>${need.map(dishRow).join('')}`:a.length?'<div class="note"><h2>Everything’s covered</h2><p>Someone is bringing every item.</p></div>':'')
+    +(done.length?`<h2 class="sec">Covered</h2>${done.map(dishRow).join('')}`:'')
+    +(mineLeft.length?`<button data-a="gshop" style="margin-top:22px;width:100%">Make our shopping list</button>`:'')
+    +(r.length?`<h2 class="sec">Who’s coming</h2>${yes.length?`<p class="mute">${coming(gid)} ${coming(gid)===1?'person':'people'} so far</p>`:''}${[...yes,...no].map(x=>`<div class="lt"><span class="grow"><span class="big">${esc(x.name)}</span>${x.note?`<br><span class="mute">${esc(x.note)}</span>`:''}</span><span class="for">${x.say==='yes'?+x.n>1?'Party of '+esc(x.n):'Coming':'Can’t make it'}</span></div>`).join('')}`:''));
+}
+function dishSheet(id){
+  const i=gitems.find(x=>x.id===id);if(!i)return close();
+  const g=i.list,names=new Map(people.map(p=>[p.id,p.name]));for(const r of rsvps(g))if(r.say==='yes')names.set(r.id,r.name);for(const x of dishes(g))if(x.by&&![...names.values()].some(n=>norm(n)===norm(x.by.name)))names.set(x.by.id||'n:'+norm(x.by.name),x.by.name);
+  const on=i.by?[...names].find(([k,n])=>k===i.by.id||norm(n)===norm(i.by.name))?.[0]:'',ml=lists.find(l=>l.id===i.meal);
+  show('dish',`<form id="gif" class="sh" data-id="${esc(id)}"><label>What<input id="gin" maxlength="80" autocomplete="off" value="${esc(i.name)}"></label><label>How much, or a note<input id="gim" maxlength="120" autocomplete="off" placeholder="Like enough for 12" value="${esc([i.n,i.note].filter(Boolean).join(', '))}"></label>
+    <div><b>Who’s bringing it?</b><div class="chips" id="gby"><button type="button" data-a="gby" data-id="" aria-pressed="${!on}">Nobody yet</button>${[...names].map(([k,n])=>`<button type="button" data-a="gby" data-id="${esc(k)}" aria-pressed="${k===on}">${esc(n)}</button>`).join('')}</div><input id="gbn" maxlength="30" autocomplete="off" placeholder="Someone else’s name" aria-label="Someone else’s name" style="margin-top:12px"></div>
+    ${ml?`<p class="mute">Your shopping list will use what’s in your meal, ${esc(ml.name)}.</p>`:`<label>What to buy for it<input id="gbuy" maxlength="400" autocomplete="off" placeholder="Like potatoes, butter, milk" value="${esc((i.buy||[]).join(', '))}"></label>`}
+    <button class="main">Save</button><button type="button" class="text" data-a="close">Cancel</button></form>`,{id});
+}
+const gAdd=(name,x={})=>{const id=uid();store.write('items',id,'set',{list:gid,sec:'more',name:String(name).slice(0,80),n:'',note:'',by:null,t:Date.now(),...x});return id};
+function gShop(){
+  const a=dishes(gid).filter(i=>(!i.by||isFam(i.by))&&!lists.some(l=>l.id===i.on));if(!a.length)return;
+  show('gshop',`<form id="gsf" class="sh"><h2>Make our shopping list</h2><p>Pick what you’re buying for. Leave off anything you hope a guest will bring.</p><div>${a.map(i=>{const b=lists.find(l=>l.id===i.meal),w=b?plural(mine(b.id).length,'item')+' from your meal':(i.buy||[]).join(', ');return`<label class="gpk"><input type="checkbox" value="${esc(i.id)}" checked><span><b>${esc(i.name)}</b>${w||byLine(i)?`<br><span class="mute">${esc([byLine(i),w].filter(Boolean).join(' · '))}</span>`:''}</span></label>`}).join('')}</div><button class="main">Make the list</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
+}
+async function gInvite(){
+  const g=gOf(gid);if(!g)return;const k='share:'+gid,at=gid;let t=mem.get(k,'');
+  try{if(store.wait.length)await store.sync();if(t)try{await call('fs_sync',{p_token:t,p_since:1})}catch(e){if(!e.code)throw e;t=''}if(!t){t=await call('fs_share',{p_list:at});mem.set(k,t)}}catch{return toast('Couldn’t make the link. Check your signal and try again.')}
+  if(gid!==at)return;const txt=`You’re invited to ${g.name}${gWhen(g)?', '+gWhen(g):''}${g.where?' at '+g.where:''}! Tap to say you’re coming and pick something to bring: ${location.origin}/familyshopper#s-${t}`;
+  show('ginv',`<div class="sh"><h2>Invite people</h2><p>Send this to anyone you’d like to come. No app or account needed.</p><textarea id="smsgtext" rows="5" readonly aria-label="Message to send">${esc(txt)}</textarea><a class="btn main" href="sms:?&body=${encodeURIComponent(txt)}">Text it</a><button data-a="copy">Copy message</button><p class="mute">Guests see only this gathering, never your family’s lists.</p><button class="text" data-a="gunshare">Turn off this link</button><button class="text" data-a="close">Close</button></div>`);
+}
+/* what a guest sees */
+const myR=()=>{const g=gaths[0],k='gr:'+g.id;let id=mem.get(k,'');if(!id){id=uid();mem.set(k,id)}return id};
+const mineG=i=>{const r=rsvps(gaths[0].id).find(x=>x.id===myR());return!!i.by&&(i.by.id===myR()||(!i.by.id&&norm(i.by.name)===norm(r?.name)))};
+function renderGuest(){
+  const g=gaths[0],r=rsvps(g.id).find(x=>x.id===myR());document.title=g.name;tabbed(false);foot.hidden=true;
+  setHTML(head,`<h1>${esc(g.name)}</h1><p>${esc([gWhen(g),g.where].filter(Boolean).join(' · '))}</p>`);
+  if(!r||gdraft.redo){
+    if(!$('#grf')){main._h=null;main.innerHTML=`<form id="grf" class="empty"><h2>You’re invited!</h2><p>${esc(g.host||'The host')} would love to have you.</p><label style="margin-top:22px">Your name<input id="grn" maxlength="30" autocomplete="name" value="${esc(r?.name||mem.get('gname',''))}"></label><label style="margin-top:16px">How many are coming, counting you?<input id="grc" type="number" inputmode="numeric" min="1" max="50" value="${esc(r?.n||1)}"></label><label style="margin-top:16px">Allergies or anything else to know<input id="gra" maxlength="120" autocomplete="off" placeholder="Optional" value="${esc(r?.note||'')}"></label><p class="mute" style="margin-top:6px">Everyone invited can see this.</p><button class="main" value="yes" style="width:100%;margin-top:22px">We’ll be there</button><button value="no" style="width:100%;margin-top:12px">Can’t make it</button></form>`}
+    return}
+  if($('#gjf')?.dataset.g!==g.id){main._h=null;main.innerHTML=`<div id="gg1"></div><form id="gjf" data-g="${esc(g.id)}" class="row" style="margin-top:22px"><input id="gjq" class="grow" style="width:auto" maxlength="80" autocomplete="off" placeholder="Bring something else" aria-label="Bring something else" enterkeyhint="done"><button>Add</button></form><div id="gg2"></div>`}
+  $('#gjf').hidden=r.say!=='yes';
+  const a=dishes(g.id),mine1=a.filter(mineG),need=a.filter(i=>!i.by),rest1=a.filter(i=>i.by&&!mineG(i)),say=i=>[i.n,i.note].filter(Boolean).join(' · '),row=(i,b)=>`<div class="lt"><span class="grow"><span class="big">${esc(i.name)}</span>${say(i)?`<br><span class="mute">${esc(say(i))}</span>`:''}</span>${b}</div>`;
+  setHTML($('#gg1'),`<div class="note" style="margin-top:0"><h2>${r.say==='yes'?`See you there, ${esc(r.name)}`:`We’ll miss you, ${esc(r.name)}`}</h2><button data-a="gredo" style="margin-top:8px">Change my answer</button></div>`
+    +(r.say!=='yes'?'':(mine1.length?`<h2 class="sec">You’re bringing</h2>${mine1.map(i=>row(i,`<button data-a="gdrop" data-id="${esc(i.id)}">Undo</button>`)).join('')}`:'')+(need.length?`<h2 class="sec">Pick something to bring</h2>${need.map(i=>row(i,`<button class="main" data-a="gtake" data-id="${esc(i.id)}" aria-label="Bring ${esc(i.name)}">I’ll bring it</button>`)).join('')}`:a.length?'<p style="margin-top:22px">Everything on the list is covered. You can still bring something else.</p>':'<p style="margin-top:22px">Nothing on the menu yet. Add what you’d like to bring.</p>')));
+  setHTML($('#gg2'),(r.say==='yes'&&rest1.length?`<h2 class="sec">Already covered</h2>${rest1.map(i=>row(i,`<span class="for">${esc(i.by.name)}</span>`)).join('')}`:'')+'<p class="mute" style="margin-top:34px">Planned with <a href="/familyshopper">Family Shopper</a></p>');
+}
+
 /* ---------- your profile, sign-in and plan ---------- */
 const acctApi=async body=>{
   const x=await fetch(SB+'/functions/v1/fs-account',{method:'POST',headers:{'Content-Type':'application/json','x-fs-token':role==='make'?tok:'','x-fs-session':mem.get('sess','')},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)}),j=await x.json().catch(()=>({}));
@@ -846,7 +946,7 @@ function tabbed(on){nav.hidden=!on;document.body.classList.toggle('tabbed',on)}
 function drawNav(q,u){
   const sb=$('#selbar'),on=!!(selIds&&cur&&mode==='make'&&list());sb.hidden=!on;document.body.classList.toggle('picking',on);if(on)setHTML(sb,`<div class="wrap"><button class="main" data-a="give" ${selIds.size?'':'disabled'}>${selIds.size?`Send ${plural(selIds.size,'item')} to someone`:'Pick the items'}</button><button data-a="selcancel">Cancel</button></div>`);
   tabbed(role==='make'&&!!got.lists&&!(cur&&mode==='shop'));
-  for(const b of nav.children){const a=b.dataset.a,n=a==='home'?q:a==='chats'?u:0,c=b.querySelector('.num');if(a===({finished:'home',templates:'home',favs:'prods'}[view]||view||(usual(list())&&list().meal?'meals':'home')))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  for(const b of nav.children){const a=b.dataset.a,n=a==='home'?q:a==='chats'?u:0,c=b.querySelector('.num');if(a===({finished:'home',templates:'home',gather:'home',gathering:'home',favs:'prods'}[view]||view||(usual(list())&&list().meal?'meals':'home')))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     if(c)setNum(c,n);b.setAttribute('aria-label',b.lastChild.textContent+(n?a==='home'?`, ${plural(n,'question')}`:`, ${n} new`:''))}
 }
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
@@ -871,7 +971,7 @@ async function pushSave(test){
 /* a tapped notification opens the right screen */
 let toOpen='';
 function openFrom(x){
-  const m=String(x||'').match(/^(chat|list)-([a-z0-9]+)$/);if(!m||role!=='make'||!me()||!got.items)return;toOpen='';
+  const m=String(x||'').match(/^(chat|list|gath)-([a-z0-9]+)$/);if(!m||role!=='make'||!me()||!got.items)return;toOpen='';if(m[1]==='gath')return gaths.some(g=>g.id===m[2])&&go('gath-'+m[2]);
   const l=lists.find(l=>l.id===m[2]);
   if(m[1]==='list')return l&&(l.quick&&!l.done?go(''):A.open({id:l.id}));
   if(l)go('list-'+l.id);else go('chats');chatSheet('',m[2]);
@@ -900,6 +1000,9 @@ function render(){
   pay.hidden=!(l&&mode==='shop'&&all.length);pay.disabled=!ready;pay.className=ready?'yes':'';pay.textContent=ready?'Head to checkout':togo?`Checkout (${togo} left)`:'Checkout';
   document.body.classList.toggle('shopping',bar1);
   if(!got.lists||!got.items)return;
+  if(role==='shop'&&gaths.length)return renderGuest();
+  if(view==='gather')return renderGather();
+  if(view==='gathering')return renderGathering();
   if(view==='prods'||view==='favs')return renderProds();
   if(view==='family')return renderFamily();
   if(view==='chats')return renderChats();
@@ -911,7 +1014,7 @@ function render(){
     setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
     if(!$('#newlist')){main._h=null;main.innerHTML='<form id="newlist" class="row"><input id="lname" class="grow" style="width:auto" placeholder="New list, like Costco run" aria-label="New list name" maxlength="60" autocomplete="off"><button class="main">Create</button></form><div id="all"></div>'}
     const nd=doneLists().length;
-    setHTML($('#all'),`${pln?.bill&&pln.kind==='trial'&&new Date(pln.until)-Date.now()<6048e5?`<button class="trl" data-a="plans">Your free trial ends ${dayOf(pln.until)}. <u>See plans</u></button>`:''}<button class="way" data-a="quick"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg><span><b>On the way home</b><br>Ask someone to grab a thing or two</span></button>${quickBox()}<div class="row" style="margin:14px 0 18px"><button data-a="templates">Templates</button>${nd?`<button data-a="finished">Finished</button>`:''}</div>`+laterBox(false)+(homeLists().length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
+    setHTML($('#all'),`${pln?.bill&&pln.kind==='trial'&&new Date(pln.until)-Date.now()<6048e5?`<button class="trl" data-a="plans">Your free trial ends ${dayOf(pln.until)}. <u>See plans</u></button>`:''}<button class="way" data-a="quick"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg><span><b>On the way home</b><br>Ask someone to grab a thing or two</span></button>${quickBox()}${gHome()}<div class="row" style="margin:14px 0 18px"><button data-a="templates">Templates</button><button data-a="gather">Gather</button>${nd?`<button data-a="finished">Finished</button>`:''}</div>`+laterBox(false)+(homeLists().length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
       return`${x.head?`<h2 class="sec">${x.head}</h2>`:''}<div class="sw"><div class="card"><button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&!multi(x)&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${whoLabel(x)?`<span class="for">${esc(whoLabel(x))}</span>`:''} ${near().filter(h=>h.list===x.id).map(h=>`<span class="for on"><i></i>${esc(hName(h))} ${h.doing==='shopping'?'is shopping':'is in here'}</span>`).join(' ')} ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>${finished(x)?'':stopsOf(x).map(p=>{const v=a.filter(i=>norm(at(i))===norm(p.s)),k=v.filter(i=>!isDone(i)).length;return`<div class="stp"><span class="grow"><b>${esc(p.s)}</b>${multi(x)?` <span class="mute">${!v.length?'Nothing yet':!k?'Done':k<v.length?k+' left':plural(k,'item')}</span>`:''}${multi(x)&&p.to&&nameOf(p.to)?`<br><span class="mute">${p.to===me()?.id?'You’re going':esc(nameOf(p.to))+' is going'}</span>`:''}</span>${v.length&&!k?'':dirLink(p.s)}</div>`}).join('')}</div>${act('rename','Rename',`data-id="${esc(x.id)}"`)}${act('dellist','Delete',`data-id="${esc(x.id)}"`,'del')}</div>`}).join('')
       :favs().length?'<p class="mute" style="margin-top:22px">Nothing to shop right now. Start a list, or use one of your templates.</p>':'<div class="empty"><h2>Who’s going to the store?</h2><p>Create a list, add exactly what you want, then send it to whoever is shopping.</p><p style="margin-top:16px"><button data-a="practice">Try a practice list</button></p></div>')+(lists.length&&!mem.get('swiped',0)?'<p class="mute" style="margin-top:14px">Swipe left on a list to rename or delete it.</p>':'')+laterBox(false,true));
     return;
@@ -942,7 +1045,7 @@ function render(){
 function show(kind,html,data){ping();stopCam();sheet={kind,...data};dlg._h=null;dlg.innerHTML=html;const acts=dlg.querySelectorAll('.act');if(!dlg.open){for(const x of acts)x.inert=true;dlg.showModal();setTimeout(()=>{for(const x of acts)x.inert=false},400)}rest();requestAnimationFrame(()=>{if(!document.activeElement?.matches?.('#dlg input,#dlg textarea'))rest()})}
 function rest(){dlg.focus({preventScroll:true});dlg.scrollTop=0;for(const w of dlg.querySelectorAll('.sw')){w.style.scrollBehavior='auto';w.scrollLeft=0;w.style.scrollBehavior=''}}
 function close(){ping();stopCam();sheet=null;draft=null;if(dlg.open)dlg.close();render()}
-for(const[k,v]of Object.entries({shop:'shop',askshop:'shop',askgot:'shop',askyes:'shop',finish:'shop',quick:'more',send:'share',invite:'share',assign:'share',give:'share',chat:'share',newmeal:'more',plan:'more',savefav:'more',mealfrom:'more',mkfrom:'more',planinto:'more',suggest1:'more'}))queueMicrotask(()=>{const f=A[k];A[k]=(...a)=>need(v)&&f.apply(A,a)});
+for(const[k,v]of Object.entries({shop:'shop',askshop:'shop',askgot:'shop',askyes:'shop',finish:'shop',quick:'more',send:'share',invite:'share',assign:'share',give:'share',chat:'share',newmeal:'more',newgather:'more',gagain:'more',ginvite:'share',gshop:'more',plan:'more',savefav:'more',mealfrom:'more',mkfrom:'more',planinto:'more',suggest1:'more'}))queueMicrotask(()=>{const f=A[k];A[k]=(...a)=>need(v)&&f.apply(A,a)});
 dlg.addEventListener('close',()=>{if(dlg.open)return;stopCam();sheet=null;draft=null});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&sheet?.kind!=='edit')close()});
 
@@ -1139,11 +1242,11 @@ async function sendSheet(){
 
 /* ---------- actions ---------- */
 let base='',view='';
-const HASH=/^#([ms]-[A-Za-z0-9_-]{32})(?:~(?:(shop|list)-([a-z0-9]+)|(prods|favs|family|chats|finished|templates|meals)))?$/;
+const HASH=/^#([ms]-[A-Za-z0-9_-]{32})(?:~(?:(shop|list|gath)-([a-z0-9]+)|(prods|favs|family|chats|finished|templates|meals|gather)))?$/;
 function go(h){const x='#'+base+(h?'~'+h:'');if(location.hash!==x)location.hash=x;route()}
 function route(){
   const m=location.hash.match(HASH);if(m&&m[1]!==base)return base?location.reload():undefined;
-  view=role==='make'&&m?.[4]||'';cur=role==='shop'?only:m?.[3]||null;mode=role==='shop'||(m?.[2]==='shop'&&!usual(lists.find(l=>l.id===cur)))?'shop':'make';
+  const gg=role==='make'&&m?.[2]==='gath';gid=gg?m[3]:'';view=gg?'gathering':role==='make'&&m?.[4]||'';cur=role==='shop'?only:gg?null:m?.[3]||null;mode=role==='shop'||(m?.[2]==='shop'&&!usual(lists.find(l=>l.id===cur)))?'shop':'make';
   const stop=mode==='shop'&&!paid();if(stop)mode='make';
   lastAt=location.hash;ping();if(dlg.open)dlg.close();selIds=null;clearSearch();render();initSeen();$('#scr').scrollTo(0,0);if(stop)paySheet('shop');
 }
@@ -1220,6 +1323,17 @@ const A={
   fstoreLike(b){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)},
   mbadd1:()=>addTyped(),quick:quickSheet,openask(e){const l=lists.find(l=>l.id===e.id);go((l&&l.to===me()?.id?'shop-':'list-')+e.id)},
   qreply:e=>sendChat(e.t),thumb(e){const m=msgs.find(m=>m.id===e.id);if(!m)return;const up={...(m.up||{})};up[myId()]?delete up[myId()]:up[myId()]=me()?.name||'Someone';store.write('msgs',m.id,'update',{up});drawThread()},
+  gather:()=>go('gather'),gopen:e=>go('gath-'+e.id),newgather(e){const o=OCC[e.o];gForm(o?{occ:e.o,name:o.n,date:nextOf(e.o)}:{})},hideseason(e){mem.set(e.k,1);render()},
+  gocc(e,b){const o=OCC[e.k],was=OCC[gdraft.occ],n=$('#gname1'),d=$('#gdate');for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);if(!n.value.trim()||n.value===was?.n)n.value=o.n;if(!d.value||d.value===nextOf(gdraft.occ))d.value=nextOf(e.k);gdraft.occ=e.k},
+  gedit(){const g=gOf(gid);if(g)gForm(g)},gagain(e){const g=gOf(e.id);if(g)gForm({from:g.id,occ:g.occ,name:g.name,where:g.where,time:g.time,date:nextOf(g.occ)})},
+  gdel(e){const g=gOf(e.id);if(g)show('del',`<div class="sh"><h2>Delete ${esc(g.name)}?</h2><p>This removes it for everyone, and your guests’ link stops working. It can’t be undone.</p><button class="main" data-a="gdelyes" data-id="${esc(g.id)}">Delete</button><button data-a="close">Keep it</button></div>`)},
+  gdelyes(e){for(const i of gitems.filter(i=>i.list===e.id))store.write('items',i.id,'delete');store.write('lists',e.id,'delete');mem.set('share:'+e.id,'');close();if(gid===e.id)go('gather')},
+  gidea(e){gAdd(e.n)},gmeal(e){const m=lists.find(l=>l.id===e.id);if(m)gAdd(m.name,{meal:m.id})},gitem:e=>dishSheet(e.id),
+  gidel(e){const i=gitems.find(x=>x.id===e.id);if(!i)return;const{id,...d}=i;store.write('items',id,'delete');toast('Deleted '+i.name,()=>store.write('items',id,'set',d))},
+  gby(e,b){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);$('#gbn').value=''},gshop:gShop,ginvite:gInvite,
+  async gunshare(){try{await call('fs_unshare',{p_list:gid});mem.set('share:'+gid,'');close();toast('That link is off')}catch{toast('That didn’t work. Check your signal and try again.')}},
+  gredo(){gdraft={redo:1};render()},gtake(e){const i=gitems.find(x=>x.id===e.id),r=rsvps(gaths[0].id).find(x=>x.id===myR());if(!i||!r)return;store.write('items',i.id,'update',{by:{id:r.id,name:r.name}});tell('claim',i.id);toast(`You’re bringing ${i.name}`)},
+  gdrop(e){const i=gitems.find(x=>x.id===e.id);if(!i)return;i.add==='guest'?store.write('items',i.id,'delete'):store.write('items',i.id,'update',{by:null})},
   profile:profSheet,signin:()=>signSheet({sent:false}),async resend(){try{await sendCode(sign.email);toast('New code sent')}catch(e){oops(why(e))}},
   plans(e){buy.open=!!e.code;paySheet()},per(e){buy.per=e.per;paySheet(sheet?.why)},promo(){buy.open=true;paySheet(sheet?.why);$('#pcin')?.focus()},applycode:applyCode,nocode(){buy.code=null;paySheet(sheet?.why)},
   switchto(e){enter(e.t,e.p)},async staywith(){try{await acctApi({do:'signout'})}catch{}mem.set('sess','');close()},
@@ -1288,6 +1402,19 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=s=>$(s).value.trim();
   if((f.id==='ff'||f.id==='cf'||f.id==='asf')&&!need('share'))return;
   const nw=$({ff:'#fname',jf:'#jname',asf:'#asname'}[f.id]||'#none')?.value.trim();if(nw&&!roomFor(nw))return crowdSheet();
+  if(f.id==='gfo'){const n=v('#gname1');if(!n)return $('#gname1').focus();const d={name:n,date:$('#gdate').value,time:$('#gtime').value,where:v('#gwhere')},o=gdraft;if(o.id){store.write('lists',o.id,'update',d);close();return toast('Saved')}
+    const id=uid();store.write('lists',id,'set',{kind:'gather',t:Date.now(),occ:o.occ||'',host:me()?.name||'',...d});if(o.from)dishes(o.from).forEach((i,k)=>{if(i.add!=='guest')store.write('items',uid(),'set',{list:id,sec:'more',name:i.name,n:i.n||'',note:i.note||'',by:null,t:Date.now()+k,...(i.meal?{meal:i.meal}:{}),...(i.buy?{buy:i.buy}:{})})});close();return go('gath-'+id)}
+  if(f.id==='gadd'){const s=v('#gaq');if(!s)return $('#gaq').focus();$('#gaq').value='';partsOf(s).forEach((n,k)=>gAdd(n,{t:Date.now()+k}));return $('#gaq').focus()}
+  if(f.id==='gif'){const n=v('#gin');if(!n)return $('#gin').focus();const nm=v('#gbn'),k=$('#gby [aria-pressed=true]')?.dataset.id||'',lab=$('#gby [aria-pressed=true]')?.textContent,p=nm&&people.find(p=>norm(p.name)===norm(nm)),by=nm?{id:p?.id||'',name:p?.name||nm}:k?{id:k.startsWith('n:')?'':k,name:lab}:null;
+    store.write('items',f.dataset.id,'update',{name:n,n:v('#gim'),note:'',by,...($('#gbuy')?{buy:partsOf(v('#gbuy')).slice(0,20)}:{})});close();return toast('Saved')}
+  if(f.id==='gsf'){const ids=[...f.querySelectorAll('input:checked')].map(x=>x.value);if(!ids.length)return toast('Pick at least one');const g=gOf(gid),a=dishes(gid).filter(i=>ids.includes(i.id)),into=lists.find(l=>l.gather===gid&&!l.done),id=into?.id||uid();
+    if(!into)store.write('lists',id,'set',{name:`${g.name} shopping`.slice(0,60),t:Date.now(),store:'',gather:gid});
+    const m=new Map;for(const i of a){const ml=lists.find(l=>l.id===i.meal&&usual(l));for(const x of ml?mine(ml.id):(i.buy?.length?i.buy:[i.name]).map(n=>({name:n,qty:1}))){const k=norm(x.name),o=m.get(k);if(o)o.qty=Math.min(99,o.qty+(x.qty||1));else m.set(k,{...x,qty:x.qty||1})}store.write('items',i.id,'update',{on:id})}
+    copyTo(id,[...m.values()]);close();go('list-'+id);return toast(into?'Added to your list':'Your list is ready')}
+  if(f.id==='grf'){const n=v('#grn');if(!n)return $('#grn').focus();const say=e.submitter?.value==='no'?'no':'yes',g=gaths[0],id=myR(),was=rsvps(g.id).find(x=>x.id===id);doc={list:g.id,sec:'rsvp',name:n,n:Math.min(50,Math.max(1,parseInt(v('#grc'))||1)),say,note:v('#gra'),t:was?.t||Date.now()};mem.set('gname',n);gdraft={};
+    if(say==='no')for(const i of dishes(g.id).filter(mineG))A.gdrop({id:i.id});
+    store.write('items',id,'set',doc);tell('claim',id);return $('#scr').scrollTo(0,0)}
+  if(f.id==='gjf'){const n=v('#gjq'),r=rsvps(gaths[0].id).find(x=>x.id===myR());if(!n||!r)return $('#gjq').focus();$('#gjq').value='';const id=uid();store.write('items',id,'set',{list:gaths[0].id,sec:'more',name:n,by:{id:r.id,name:r.name},t:Date.now(),add:'guest'});tell('claim',id);return toast(`You’re bringing ${n}`)}
   if(f.id==='emf'){const m=v('#eme');if(!m)return $('#eme').focus();return busy(f,()=>sendCode(m))}
   if(f.id==='cdf'){const c=v('#cdc');if(!c)return $('#cdc').focus();return busy(f,()=>useCode(c))}
   if(f.id==='plnf')return subscribe(f);
@@ -1348,7 +1475,7 @@ function gone(){if(dlg.open)dlg.close();if(mem.get('mkey','')===base)mem.set('mk
 function start(){
   if(canPush){swReg().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.open){toOpen=e.data.open;openFrom(toOpen)}})}
   if(/^#(paid|plans)$/.test(location.hash)){back=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
-  const op=location.hash.match(/^#open-((?:chat|list)-[a-z0-9]+)$/);if(op){toOpen=op[1];history.replaceState(null,'',location.pathname)}
+  const op=location.hash.match(/^#open-((?:chat|list|gath)-[a-z0-9]+)$/);if(op){toOpen=op[1];history.replaceState(null,'',location.pathname)}
   let m=location.hash.match(HASH);
   if(!m&&mem.get('mkey','')){history.replaceState(null,'','#'+mem.get('mkey',''));m=location.hash.match(HASH)}
   if(!m){landing('Open the link you were sent','Your list opens from the link in your text message.',1);if(acct?.mail)welcome();acctApi({do:'ready'}).then(a=>{const w=acct?.mail;acct=a;mem.set('acct',a);if(a.mail&&!w&&!tok)welcome()}).catch(()=>{});return}
@@ -1356,6 +1483,10 @@ function start(){
   checkAlerts();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlerts()});
   let first=true;route();
   store.open((c,rows,sure)=>{
+    if(c==='lists'){gaths=rows.filter(l=>l.kind==='gather');rows=rows.filter(l=>l.kind!=='gather')}
+    if(c==='items'){const s=new Set(gaths.map(g=>g.id)),was=new Map(gitems.map(i=>[i.id,i])),now=rows.filter(i=>s.has(i.list));rows=rows.filter(i=>!s.has(i.list));
+      if(store.live&&got.items&&role==='make'&&me())for(const i of now){const w=was.get(i.id),g=gOf(i.list);if(!g||g.id===gid)continue;const txt=i.sec==='rsvp'?w?.say!==i.say?`${i.name} ${i.say==='yes'?'is coming to':'can’t make it to'} ${g.name}`:'':i.by&&i.by.id!==me().id&&w?.by?.id!==i.by.id&&!people.some(p=>p.id===i.by.id)&&i.by.id?`${i.by.name} is bringing ${i.name}`:'';if(txt)notify(txt,()=>go('gath-'+g.id),'Open')}
+      gitems=now}
     const oldMsgs=msgs,old=new Set(msgs.map(m=>m.id)),had=got.msgs;
     if(c==='people'&&store.live&&got.people){const p=rows.find(p=>!people.some(x=>x.id===p.id)&&p.id!==mem.get('me','')&&!store.wait.some(o=>o.i===p.id)&&p.by!==TAB);if(p)notify(p.name+' joined the family')}
     if(c==='items'&&store.live&&got.items&&role==='make'&&mode==='make'&&cur&&me()){

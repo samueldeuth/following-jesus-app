@@ -14,6 +14,6 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async all => {
     const c = all.find(c => new URL(c.url).pathname.startsWith('/familyshopper'));
     if (c) { c.postMessage({ open }); return c.focus(); }
-    return self.clients.openWindow('/familyshopper' + (/^(chat|list)-/.test(open) ? '#open-' + open : ''));
+    return self.clients.openWindow('/familyshopper' + (/^(chat|list|gath)-/.test(open) ? '#open-' + open : ''));
   }));
 });
