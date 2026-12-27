@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+6uybJD22XMSa1i6XRIIfnjN0nDaiQK1ju32OkoFpKg=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w7YBtMIhyc7VoMb0sLbsR2KWgT8hEReHRephEai8Mfk=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -103,6 +103,7 @@ dialog{border-radius:28px 28px 0 0}dialog:focus{outline:none}@media(min-width:64
 <script>
 {
 /* ---------- settings ---------- */
+const HM=location.pathname.startsWith('/familyshopper')?'/familyshopper':'/',SWF=HM==='/'?'/sw.js':'/familyshopper-sw.js';
 const SB='https://lohvoovzzbkcmcvryhxu.supabase.co',KEY='sb_publishable_Ns3HeWlfBPrn6B2IyWjh2w_9cwt6oY9',OLDPH='https://onflrmiifjjjboeimnva.supabase.co/storage/v1/object/public/fs-photos/';
 const $=s=>document.querySelector(s), main=$('#main'), head=$('#head'), foot=$('#foot'),nav=$('#nav'), dlg=$('#dlg'), warn=$('#warn'), toastEl=$('#toast');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -114,9 +115,9 @@ const mem={get(k,d){try{return JSON.parse(localStorage.getItem('hs:'+k))??d}catc
 const COLS=['lists','items','msgs','people','shelf'];
 const call=async(fn,body)=>{const x=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:tok,...body}),signal:AbortSignal.timeout(12000)});
   const t=await x.text();if(!x.ok){const e=Error('server');e.code=(t.match(/fs_[a-z_]+/)||[''])[0];e.status=x.status;throw e}return t?JSON.parse(t):null};
-const alertApi=async body=>{const x=await fetch(SB+'/functions/v1/fs-notify',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});if(!x.ok){const e=Error('alerts');e.status=x.status;throw e}return x.json()};
+const alertApi=async body=>{const x=await fetch((HM==='/'?'/api/':SB+'/functions/v1/')+'fs-notify',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});if(!x.ok){const e=Error('alerts');e.status=x.status;throw e}return x.json()};
 const mealApi=async body=>{const x=await fetch(SB+'/functions/v1/fs-meals',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)}),j=await x.json().catch(()=>({}));if(!x.ok)throw Error(j.error||'busy');return j};
-const helper=async(body,type='application/json')=>{const x=await fetch(SB+'/functions/v1/fs-products',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body,signal:AbortSignal.timeout(20000)});
+const helper=async(body,type='application/json')=>{const x=await fetch((HM==='/'?'/api/':SB+'/functions/v1/')+'fs-products',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body,signal:AbortSignal.timeout(20000)});
   if(!x.ok)throw Error('busy');return x.json()};
 let gaths=[],gitems=[],gid='',gdraft={};
 let pln=null,acct=mem.get('acct',null),buy={per:'year',code:null},sign={},back='';
@@ -668,7 +669,7 @@ function sendQuick(){
 }
 /* a normal text message, written for you. The link only works on a phone already in the family */
 const textLink=(id,body)=>nameOf(id)&&id!==me()?.id?`<a class="btn${alertsOK?'':' main'}" href="sms:?&body=${encodeURIComponent(body)}">Text ${esc(nameOf(id))} too</a>`:'';
-const listLine=l=>`${location.origin}/familyshopper#open-list-${l.id}`;
+const listLine=l=>`${location.origin}${HM}#open-list-${l.id}`;
 function moreSheet(id,added){
   const l=lists.find(l=>l.id===id);if(!l)return close();const mineTo=l.to===me()?.id,who=mineTo?l.quick.by:l.to;
   show('more',`<form id="mof" class="sh" data-id="${esc(id)}"><h2>${mineTo?'Add something':`Add to ${esc(nameOf(l.to)||'the')}${nameOf(l.to)?'’s':''} stop`}</h2><div class="askw">${mine(id).filter(i=>i.status!=='skip').map(i=>`<span class="${isDone(i)?'gotl':''}">${esc(cap(i.name))}${i.qty>1?' × '+i.qty:''}</span>`).join('')}</div><div class="row addr"><input id="moq" type="search" class="grow" maxlength="160" placeholder="${added?'Anything else?':'What else do you need?'}" aria-label="What else do you need?" autocomplete="off" enterkeyhint="done"><button class="main">Add</button></div>${added?`<p role="status"><b>Added ${esc(added)}.</b> ${esc(nameOf(who)||'They')} will see it in the app.</p>${textLink(who,`Can you also grab ${added}? ${listLine(l)}`)}`:''}<button type="button" class="text" data-a="close">Done</button></form>`);$('#moq').focus();
@@ -680,7 +681,7 @@ function addMore(f){
     if(o)save(o.id,{qty:Math.min(99,o.qty+qty),chg:chg('changed')});else copyTo(l.id,[{...fromPast(k||{name}),qty,store:st}])}
   const line=names.join(', ');say(`Also, can you get ${line}?`,{list:l.id,from:'make'});moreSheet(l.id,line);
 }
-const smsLink=(l,main)=>`<a class="btn${main?' main':''}" href="sms:?&body=${encodeURIComponent(`On your way home, can you grab ${askLine(l)}?${l.quick.opts?.length?' '+orList(l.quick.opts)+'.':''} Tap to answer: ${location.origin}/familyshopper#open-list-${l.id}`)}">Text ${esc(nameOf(l.to)||'them')} too</a>`;
+const smsLink=(l,main)=>`<a class="btn${main?' main':''}" href="sms:?&body=${encodeURIComponent(`On your way home, can you grab ${askLine(l)}?${l.quick.opts?.length?' '+orList(l.quick.opts)+'.':''} Tap to answer: ${location.origin}${HM}#open-list-${l.id}`)}">Text ${esc(nameOf(l.to)||'them')} too</a>`;
 const setAsk=(l,x)=>store.write('lists',l.id,'update',{quick:{...l.quick,...x}});
 let undoGot=null;
 function gotSheet(q,line,undo){const t=textLink(q.by,`Got it! Heading home with ${line}.`);show('gotit',`<div class="sh"><h2>Nice work</h2><p>${q.name?esc(q.name)+' knows':'They know'} you got it.</p>${t}<button data-a="close">Done</button>${undo?'<button class="text" data-a="undogot">Undo</button>':''}</div>`)}
@@ -845,7 +846,7 @@ function gShop(){
 async function gInvite(){
   const g=gOf(gid);if(!g)return;const k='share:'+gid,at=gid;let t=mem.get(k,'');
   try{if(store.wait.length)await store.sync();if(t)try{await call('fs_sync',{p_token:t,p_since:1})}catch(e){if(!e.code)throw e;t=''}if(!t){t=await call('fs_share',{p_list:at});mem.set(k,t)}}catch{return toast('Couldn’t make the link. Check your signal and try again.')}
-  if(gid!==at)return;const txt=`You’re invited to ${g.name}${gWhen(g)?', '+gWhen(g):''}${g.where?' at '+g.where:''}! Tap to say you’re coming and pick something to bring: ${location.origin}/familyshopper#s-${t}`;
+  if(gid!==at)return;const txt=`You’re invited to ${g.name}${gWhen(g)?', '+gWhen(g):''}${g.where?' at '+g.where:''}! Tap to say you’re coming and pick something to bring: ${location.origin}${HM}#s-${t}`;
   show('ginv',`<div class="sh"><h2>Invite people</h2><p>Send this to anyone you’d like to come. No app or account needed.</p><textarea id="smsgtext" rows="5" readonly aria-label="Message to send">${esc(txt)}</textarea><a class="btn main" href="sms:?&body=${encodeURIComponent(txt)}">Text it</a><button data-a="copy">Copy message</button><p class="mute">Guests see only this gathering, never your family’s lists.</p><button class="text" data-a="gunshare">Turn off this link</button><button class="text" data-a="close">Close</button></div>`);
 }
 /* what a guest sees */
@@ -862,7 +863,7 @@ function renderGuest(){
   const a=dishes(g.id),mine1=a.filter(mineG),need=a.filter(i=>!i.by),rest1=a.filter(i=>i.by&&!mineG(i)),say=i=>[i.n,i.note].filter(Boolean).join(' · '),row=(i,b)=>`<div class="lt"><span class="grow"><span class="big">${esc(i.name)}</span>${say(i)?`<br><span class="mute">${esc(say(i))}</span>`:''}</span>${b}</div>`;
   setHTML($('#gg1'),`<div class="note" style="margin-top:0"><h2>${r.say==='yes'?`See you there, ${esc(r.name)}`:`We’ll miss you, ${esc(r.name)}`}</h2><button data-a="gredo" style="margin-top:8px">Change my answer</button></div>`
     +(r.say!=='yes'?'':(mine1.length?`<h2 class="sec">You’re bringing</h2>${mine1.map(i=>row(i,`<button data-a="gdrop" data-id="${esc(i.id)}">Undo</button>`)).join('')}`:'')+(need.length?`<h2 class="sec">Pick something to bring</h2>${need.map(i=>row(i,`<button class="main" data-a="gtake" data-id="${esc(i.id)}" aria-label="Bring ${esc(i.name)}">I’ll bring it</button>`)).join('')}`:a.length?'<p style="margin-top:22px">Everything on the list is covered. You can still bring something else.</p>':'<p style="margin-top:22px">Nothing on the menu yet. Add what you’d like to bring.</p>')));
-  setHTML($('#gg2'),(r.say==='yes'&&rest1.length?`<h2 class="sec">Already covered</h2>${rest1.map(i=>row(i,`<span class="for">${esc(i.by.name)}</span>`)).join('')}`:'')+'<p class="mute" style="margin-top:34px">Planned with <a href="/familyshopper">Family Shopper</a></p>');
+  setHTML($('#gg2'),(r.say==='yes'&&rest1.length?`<h2 class="sec">Already covered</h2>${rest1.map(i=>row(i,`<span class="for">${esc(i.by.name)}</span>`)).join('')}`:'')+'<p class="mute" style="margin-top:34px">Planned with <a href="${HM}">Family Shopper</a></p>');
 }
 
 /* ---------- your profile, sign-in and plan ---------- */
@@ -961,7 +962,7 @@ function alertBox(){
     :'<button class="main" data-a="pushon" style="margin-top:12px">Turn on notifications</button>';
   return`<h2 class="sec">Notifications</h2><p class="mute">Hear when a run is finished, a list is sent to you, or a shopper has a question.</p>${say}`;
 }
-const swReg=()=>navigator.serviceWorker.register('/familyshopper-sw.js',{scope:'/familyshopper'});
+const swReg=()=>navigator.serviceWorker.register(SWF,{scope:HM});
 async function pushSave(test){
   const reg=await swReg();for(let n=0;!reg.active&&n<50;n++)await new Promise(r=>setTimeout(r,100));
   const{key}=await alertApi({key:1}),raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -1236,7 +1237,7 @@ async function sendSheet(){
   }catch{return toast('Couldn’t make the link. Check your signal and try again.')}
   if(cur!==at)return;
   show('send',`<div class="sh"><h2>Send this list</h2><p>Text this to whoever is shopping. They tap the link and start. No app or account.</p>
-  <textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s the list for ${l.name}${multi(l)?' ('+stopsOf(l).map(x=>x.s).join(', ')+')':l.store&&!norm(l.name).includes(norm(l.store))?' at '+l.store:''}, ${plural(n,'item')}: ${location.origin}/familyshopper#s-${t}`)}</textarea><button class="main" data-a="copy">Copy message</button>
+  <textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s the list for ${l.name}${multi(l)?' ('+stopsOf(l).map(x=>x.s).join(', ')+')':l.store&&!norm(l.name).includes(norm(l.store))?' at '+l.store:''}, ${plural(n,'item')}: ${location.origin}${HM}#s-${t}`)}</textarea><button class="main" data-a="copy">Copy message</button>
   <p class="mute">Anyone with this link can shop this one list. They can’t see your others.</p><button data-a="unshare">Turn off links to this list</button><button class="text" data-a="close">Close</button></div>`);
 }
 
@@ -1260,7 +1261,7 @@ const A={
   addprod(e){const p=found[+e.n];if(p)addSheet(p,parseQuick($('#qname').value.trim()).qty)},
   suggest(e){const c=sheet.code;outSheet(e.id,{ask:[{code:c,name:'',photo:''}],text:''});fillOpt(c)},
   subrepl(){const o=draft.base.sub;$('#f-name').value=o.name.slice(0,80);$('#f-detail').value='';draft.photo=o.photo||'';draft.code=o.code||'';drawEdit()},
-  invite(){show('invite',`<div class="sh"><h2>Text the family link</h2><p>Send this to your spouse or anyone in the family who should see every list.</p><textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s our Family Shopper. Save this link: ${location.origin}/familyshopper#${base}`)}</textarea><button class="main" data-a="copy">Copy message</button><p class="mute">Keep it private. Anyone with this link can see and change all your lists. Shoppers should get a list link instead.</p><button class="text" data-a="close">Close</button></div>`)},
+  invite(){show('invite',`<div class="sh"><h2>Text the family link</h2><p>Send this to your spouse or anyone in the family who should see every list.</p><textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s our Family Shopper. Save this link: ${location.origin}${HM}#${base}`)}</textarea><button class="main" data-a="copy">Copy message</button><p class="mute">Keep it private. Anyone with this link can see and change all your lists. Shoppers should get a list link instead.</p><button class="text" data-a="close">Close</button></div>`)},
   async unshare(){try{await call('fs_unshare',{p_list:cur});mem.set('share:'+cur,'');close();toast('Links turned off')}catch{toast('That didn’t work. Check your signal and try again.')}},open:e=>{const l=lists.find(x=>x.id===e.id);go((l&&forMe(l)&&paid()&&mine(l.id).length&&!myDone(l)?'shop-':'list-')+e.id)},family:()=>go('family'),chats:()=>go('chats'),chatopen:e=>chatSheet('',e.id),assign:assignSheet,setto:e=>setTo(e.id),
   iam(e){if(!me())caughtUp();mem.set('me',e.id);if(pushOn())setTimeout(()=>pushSave().catch(()=>{}),500);render();toast('Welcome, '+nameOf(e.id));ping(100)},
   delperson(e){const n=nameOf(e.id);store.write('people',e.id,'delete');toast('Removed '+n,()=>store.write('people',e.id,'set',{name:n,t:Date.now()}))},make:()=>go('list-'+cur),shop(){startStop(list());go('shop-'+cur)},
