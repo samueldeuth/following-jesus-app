@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-olJiJ3p3N431LBx0rGCi4QjT2YGrsuGLvRx+OYznsbo=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o1NlbbuEOGUM9ZgB+Dk0/qC6YKWUbuUa7BfMZepPoGU=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -135,7 +135,7 @@ const store={
     for(const c of COLS)this.cb(c,[...v[c]].map(([id,d])=>({...d,id})),sure);
   },
   take(r){
-    const pl=r.plan&&JSON.stringify(r.plan)!==JSON.stringify(pln);if(pl){pln=r.plan;if(!paid()&&mode==='shop')setTimeout(route,60)}if(r.blocked)setTimeout(()=>paySheet('more'),50);
+    const pl=r.plan&&JSON.stringify(r.plan)!==JSON.stringify(pln);if(pl){pln=r.plan;if(!paid()&&mode==='shop')setTimeout(route,60)}if(r.crowd)setTimeout(crowdSheet,50);else if(r.blocked)setTimeout(()=>paySheet('more'),50);
     role=r.role;only=r.list;if(r.full)for(const c of COLS)this.srv[c].clear();
     for(const d of r.docs)d.d?this.srv[d.c].set(d.i,d.d):this.srv[d.c].delete(d.i);
     const moved=pl||r.full||r.docs.length||this.rev!==r.rev;this.rev=r.rev;return moved;
@@ -778,6 +778,8 @@ const dayOf=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric',..
 const dueDay=()=>dayOf(new Date(pln.until)-(pln.cancels?0:2592e5));
 const planText=()=>!pln?'':pln.kind==='comp'?'Free for good':pln.kind==='trial'?`Free trial until ${dayOf(pln.until)}`:pln.kind==='paid'?`${pln.per==='month'?'$1.99 a month':'$14 a year'}, ${pln.cancels?'ends':'renews'} ${dueDay()}`:'Free plan';
 const av=(p,c='')=>p?.photo?`<img class="av ${c}" src="${esc(src(p.photo))}" alt="">`:`<span class="av ${c}" aria-hidden="true">${esc((p?.name||'?').trim().slice(0,1).toUpperCase())}</span>`;
+const MAX=6,roomFor=n=>people.length<MAX||people.some(p=>norm(p.name)===norm(n));
+function crowdSheet(){show('crowd',`<div class="sh"><h2>Your family is full</h2><p>One plan covers up to ${MAX} people, and you have ${MAX}.</p><p>${me()?'Someone else shopping for you? Send them a list instead. They don’t need a spot, and they never pay.':'Ask someone in the family to make room, or tap your name if it’s already here.'}</p><button class="main" data-a="close">OK</button></div>`)}
 let acctAt=0;
 async function checkAcct(fresh){
   if(role!=='make'||!tok||(!fresh&&Date.now()-acctAt<6e5))return;acctAt=Date.now();
@@ -808,9 +810,9 @@ async function useCode(code){
 function enter(t,person){mem.set('me',person||'');mem.set('acct',null);mem.set('mkey','m-'+t);history.replaceState(null,'','#m-'+t);location.reload()}
 const REASON={shop:['Ready to shop?','Shopping mode checks things off, keeps count and tells your family how it’s going.'],share:['Share it with your family','Invite your family, send lists and message each other.'],more:['Do more with your lists','Your lists are still here, and you can keep making new ones for free.']};
 function paySheet(k){
-  if(!pln||pln.kind==='comp'||(pln.kind==='paid'&&k!=='more'))return;const c=buy.code,[h,p]=REASON[k]||['One plan for the whole family',pln.kind==='trial'?`Your free trial runs until ${dayOf(pln.until)}. Start a plan now and you won’t be charged before then.`:'Everyone in your family is included.'];
+  if(!pln||pln.kind==='comp'||(pln.kind==='paid'&&k!=='more'))return;const c=buy.code,[h,p]=REASON[k]||['One plan for the whole family',pln.kind==='trial'?`Your free trial runs until ${dayOf(pln.until)}. Start a plan now and you won’t be charged before then.`:'One person pays, and it covers up to 6 people.'];
   const opt=(per,a,b)=>`<button type="button" data-a="per" data-per="${per}" aria-pressed="${buy.per===per}"><b>${a}</b><span>${b}</span></button>`;
-  show('plans',`<form id="plnf" class="sh"><h2>${h}</h2><p>${p}</p><ul class="ticks"><li>Shopping mode, checkout and scanning</li><li>Your whole family, for one price</li><li>Send lists to anyone. They never pay.</li><li>Meals, templates, trips and way-home asks</li></ul>
+  show('plans',`<form id="plnf" class="sh"><h2>${h}</h2><p>${p}</p><ul class="ticks"><li>Shopping mode, checkout and scanning</li><li>One person pays, up to 6 in the family</li><li>Send lists to anyone. They never pay.</li><li>Meals, templates, trips and way-home asks</li></ul>
     <div class="opts">${opt('year','$14 a year','About $1.17 a month')}${opt('month','$1.99 a month','Pay as you go')}</div>
     ${c?`<div class="note promo" role="status"><p><b>${esc(c.code)}</b>: ${esc(c.text)}</p><button type="button" class="text" data-a="nocode">Remove</button></div>`:`<div id="pcb">${buy.open?'<label>Promo code</label><div class="row"><input id="pcin" class="grow" style="width:auto" maxlength="40" autocomplete="off" autocapitalize="characters" aria-label="Promo code"><button type="button" data-a="applycode">Apply</button></div>':'<button type="button" class="text" data-a="promo" style="padding:0">Have a promo code?</button>'}</div>`}
     <p class="err" role="alert" hidden></p><button class="main">${signedIn()?'Continue to payment':'Continue'}</button><p class="mute">${c?.free&&/for good/.test(c.text)?'Nothing to pay with this code':(buy.per==='year'?'$14 every year':'$1.99 every month')+(c?', after your promo code':'')}. Renews automatically until you cancel, which you can do anytime from your profile.</p><button type="button" class="text" data-a="close">Not now</button></form>`,{why:k});
@@ -880,7 +882,7 @@ function renderFamily(){
   setHTML($('#mecard'),`<button class="it" data-a="profile" style="margin-bottom:22px;padding-top:0">${av(me())}<span class="grow"><span class="big">${esc(me().name)}</span><br><span class="mute">${esc(signedIn()?.email||(acct?.mail?'Add your email to keep your lists safe':'Your profile'))}</span></span></button>`);
   setHTML($('#alr'),alertsOK?alertBox():'');
   setHTML($('#pls'),`<h2 class="sec">Home stores</h2><p class="mute">Save the locations you use, and every trip gets directions to them.</p>${[...places].sort((a,b)=>a.store.localeCompare(b.store)).map(p=>`<button class="it" data-a="place" data-s="${esc(p.store)}"><span class="grow"><span class="big">${esc(p.store)}</span><br><span class="mute one">${esc(MAPLINK.test(p.addr)?'Map link saved':p.addr)}</span></span></button>`).join('')}<button data-a="place" style="margin-top:16px">Add a home store</button>`);
-  setHTML($('#flist'),people.filter(p=>p.id!==me()?.id).sort((x,y)=>(y.id===me()?.id)-(x.id===me()?.id)||x.name.localeCompare(y.name)).map(p=>`<div class="sw"><div class="lt">${av(p)}<span class="grow"><span class="big">${esc(p.name)}</span><br><span class="mute">${esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join(''));
+  setHTML($('#flist'),`<p class="mute">${people.length} of ${MAX} people</p>`+people.filter(p=>p.id!==me()?.id).sort((x,y)=>(y.id===me()?.id)-(x.id===me()?.id)||x.name.localeCompare(y.name)).map(p=>`<div class="sw"><div class="lt">${av(p)}<span class="grow"><span class="big">${esc(p.name)}</span><br><span class="mute">${esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join(''));
 }
 function renderChats(){
   setHTML(head,'<h1>Messages</h1><p>One chat for the family, and one for each list.</p>');
@@ -1285,6 +1287,7 @@ document.addEventListener('change',e=>{const s=e.target.dataset?.split,l=list();
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=s=>$(s).value.trim();
   if((f.id==='ff'||f.id==='cf'||f.id==='asf')&&!need('share'))return;
+  const nw=$({ff:'#fname',jf:'#jname',asf:'#asname'}[f.id]||'#none')?.value.trim();if(nw&&!roomFor(nw))return crowdSheet();
   if(f.id==='emf'){const m=v('#eme');if(!m)return $('#eme').focus();return busy(f,()=>sendCode(m))}
   if(f.id==='cdf'){const c=v('#cdc');if(!c)return $('#cdc').focus();return busy(f,()=>useCode(c))}
   if(f.id==='plnf')return subscribe(f);
