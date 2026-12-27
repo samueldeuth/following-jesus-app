@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nUF7UKDVfgqaPsyLmlUZP3jHjLQJlI9w3BGKARO79Ic=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MjHOSVTWnauG8qRyAjd3OBK08AUpjTCX61oKiNtWA8M=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -315,11 +315,12 @@ async function flushTell(){
 const say=(text,x={})=>store.write('msgs',uid(),'set',{who:me()?.name||'',u:myId(),list:cur,t:Date.now(),from:mode,by:TAB,text,photos:[],item:'',...x});
 let tt;function toast(msg,undo,label='Undo'){
   toastEl.textContent=msg+' ';if(undo){const b=document.createElement('button');b.className='text';b.textContent=label;b.onclick=()=>{hideToast();undo()};toastEl.append(b)}
-  hideToast();try{toastEl.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:4500);
+  hideToast();undoTil=undo&&label==='Undo'?Date.now()+7000:0;try{toastEl.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:4500);
 }
 const nq=[];let nBusy=0;const notify=(...a)=>{nq.push(a);if(!nBusy)nextNote()};
-function nextNote(){const a=nq.shift();nBusy=a?1:0;if(a){toast(...a);setTimeout(nextNote,nq.length?2600:4200)}}
-const hideToast=()=>{try{toastEl.hidePopover()}catch{}};
+function nextNote(){const w=undoTil-Date.now();if(w>0){nBusy=1;return void setTimeout(nextNote,Math.min(w,400))}const a=nq.shift();nBusy=a?1:0;if(a){toast(...a);setTimeout(nextNote,nq.length?2600:4200)}}
+let undoTil=0;
+const hideToast=()=>{undoTil=0;try{toastEl.hidePopover()}catch{}};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 
 /* ---------- main screens ---------- */
@@ -676,6 +677,10 @@ const smsLink=(l,main)=>`<a class="btn${main?' main':''}" href="sms:?&body=${enc
 const setAsk=(l,x)=>store.write('lists',l.id,'update',{quick:{...l.quick,...x}});
 let undoGot=null;
 function gotSheet(q,line,undo){const t=textLink(q.by,`Got it! Heading home with ${line}.`);show('gotit',`<div class="sh"><h2>Nice work</h2><p>${q.name?esc(q.name)+' knows':'They know'} you got it.</p>${t}<button data-a="close">Done</button>${undo?'<button class="text" data-a="undogot">Undo</button>':''}</div>`)}
+function startStop(l){                                    // tells whoever asked, once
+  if(!l?.quick||l.done||l.to!==me()?.id||l.quick.st==='shopping')return;const st=stopsOf(l)[0]?.s;
+  setAsk(l,{st:'shopping',seen:l.quick.seen||Date.now()});say(`I’m shopping now${st?' at '+st:''}.`,{list:l.id,from:'make'});
+}
 function answerYes(l){
   const o=l.quick.opts?.length?l.quick.opts:ourStores().slice(0,6);if(l.quick.opts?.length===1)return sayYes(l,l.quick.opts[0]);
   show('yes',`<div class="sh"><h2>Where will you stop?</h2><p>${esc(askLine(l))}</p><div class="chips">${o.map(x=>`<button data-a="yesat" data-id="${esc(l.id)}" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div><button data-a="yesat" data-id="${esc(l.id)}" data-s="">Not sure yet</button><button class="text" data-a="close">Cancel</button></div>`);
@@ -689,9 +694,9 @@ function quickBox(){
   const my=me()?.id,a=quicks();
   return a.map(l=>{const q=l.quick,mineTo=l.to===my,who=nameOf(l.to)||'Someone',st=stopsOf(l)[0]?.s||'',b=(x,t,c='')=>`<button class="${c}" data-a="${x}" data-id="${esc(l.id)}">${t}</button>`;
     if(mineTo&&q.st==='asked'&&!q.seen&&!document.hidden)queueMicrotask(()=>{const n=lists.find(x=>x.id===l.id);if(n?.quick&&!n.quick.seen)setAsk(n,{seen:Date.now()})});
-    const h=mineTo?q.st==='asked'?`${q.name||'Someone'} asks: on your way home, can you grab…`:'You’re picking up':q.st==='yes'?`${who} said yes`:q.st==='no'?`${who} can’t this time`:q.seen?`${who} saw it`:`Waiting for ${who}`;
-    const where=st||(q.st==='yes'?'':orList(q.opts||[]))||(q.st==='yes'?'':'Anywhere');
-    return`<section class="ask"><p class="askh">${esc(h)}</p><button class="askw" data-a="openask" data-id="${esc(l.id)}">${mine(l.id).filter(i=>i.status!=='skip').map(i=>`<span class="${isDone(i)?'gotl':''}">${esc(cap(i.name))}${i.qty>1?' × '+i.qty:''}</span>`).join('')||'Nothing yet'}</button>${where?`<p>${esc(where)}</p>`:''}<div class="row">${mineTo?q.st==='asked'?b('askyes','Yes, I’ll get it','main')+b('askno','Can’t today'):b('askgot',mine(l.id).filter(i=>!isDone(i)).length>1||mine(l.id).some(i=>i.qty>1)?'Check them off':mine(l.id).every(isDone)?'Finish':'Got it','main')+(st?dirLink(st):''):q.st==='asked'?b('askmore','Add something','main')+smsLink(l)+b('askoff','Cancel'):q.st==='no'?b('askother','Ask someone else','main')+b('askoff','Cancel'):b('askmore','Add something','main')}</div></section>`}).join('');
+    const h=mineTo?q.st==='asked'?`${q.name||'Someone'} asks: on your way home, can you grab…`:q.st==='shopping'?'You’re shopping':'You’re picking up':q.st==='shopping'?`${who} is shopping now`:q.st==='yes'?`${who} said yes`:q.st==='no'?`${who} can’t this time`:q.seen?`${who} saw it`:`Waiting for ${who}`;
+    const on=q.st==='yes'||q.st==='shopping',its=mine(l.id),dn=its.filter(isDone).length,one=its.length===1&&its[0].qty===1,all=its.length&&dn===its.length,where=[st||(on?'':orList(q.opts||[])||'Anywhere'),q.st==='shopping'&&its.length>1?`${dn} of ${its.length} in the cart`:''].filter(Boolean).join(' · ');
+    return`<section class="ask"><p class="askh">${esc(h)}</p><button class="askw" data-a="openask" data-id="${esc(l.id)}">${mine(l.id).filter(i=>i.status!=='skip').map(i=>`<span class="${isDone(i)?'gotl':''}">${esc(cap(i.name))}${i.qty>1?' × '+i.qty:''}</span>`).join('')||'Nothing yet'}</button>${where?`<p>${esc(where)}</p>`:''}<div class="row">${mineTo?q.st==='asked'?b('askyes','Yes, I’ll get it','main')+b('askno','Can’t today'):(all?b('askgot','Finish','main'):b('askshop',q.st==='shopping'?'Keep shopping':'Start shopping','main')+(one?b('askgot','Got it'):''))+(st?dirLink(st):''):q.st==='asked'?b('askmore','Add something','main')+smsLink(l)+b('askoff','Cancel'):q.st==='no'?b('askother','Ask someone else','main')+b('askoff','Cancel'):b('askmore','Add something','main')}</div></section>`}).join('');
 }
 function renderMeals(){
   checkMeals();
@@ -1087,7 +1092,7 @@ const A={
   invite(){show('invite',`<div class="sh"><h2>Text the family link</h2><p>Send this to your spouse or anyone in the family who should see every list.</p><textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s our Family Shopper. Save this link: ${location.origin}/familyshopper#${base}`)}</textarea><button class="main" data-a="copy">Copy message</button><p class="mute">Keep it private. Anyone with this link can see and change all your lists. Shoppers should get a list link instead.</p><button class="text" data-a="close">Close</button></div>`)},
   async unshare(){try{await call('fs_unshare',{p_list:cur});mem.set('share:'+cur,'');close();toast('Links turned off')}catch{toast('That didn’t work. Check your signal and try again.')}},open:e=>{const l=lists.find(x=>x.id===e.id);go((l&&forMe(l)&&mine(l.id).length&&!myDone(l)?'shop-':'list-')+e.id)},family:()=>go('family'),chats:()=>go('chats'),chatopen:e=>chatSheet('',e.id),assign:assignSheet,setto:e=>setTo(e.id),
   iam(e){if(!me())caughtUp();mem.set('me',e.id);if(pushOn())setTimeout(()=>pushSave().catch(()=>{}),500);render();toast('Welcome, '+nameOf(e.id));ping(100)},
-  delperson(e){const n=nameOf(e.id);store.write('people',e.id,'delete');toast('Removed '+n,()=>store.write('people',e.id,'set',{name:n,t:Date.now()}))},make:()=>go('list-'+cur),shop:()=>go('shop-'+cur),
+  delperson(e){const n=nameOf(e.id);store.write('people',e.id,'delete');toast('Removed '+n,()=>store.write('people',e.id,'set',{name:n,t:Date.now()}))},make:()=>go('list-'+cur),shop(){startStop(list());go('shop-'+cur)},
   send:sendSheet,close,item:e=>itemSheet(e.id),edit:e=>editSheet(e.id),seen(){seenAll();render()},
   scan:()=>openScan('check'),scanone:e=>openScan('check',{id:e.id}),scanadd:()=>openScan('add'),scanfield:e=>openScan('field',{key:e.k}),
   again:e=>openScan('check',e.id?{id:e.id}:{}),cam:startCam,
@@ -1147,6 +1152,7 @@ const A={
   fstoreLike(b){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)},
   mbadd1:()=>addTyped(),quick:quickSheet,openask(e){const l=lists.find(l=>l.id===e.id);go((l&&l.to===me()?.id?'shop-':'list-')+e.id)},
   qreply:e=>sendChat(e.t),thumb(e){const m=msgs.find(m=>m.id===e.id);if(!m)return;const up={...(m.up||{})};up[myId()]?delete up[myId()]:up[myId()]=me()?.name||'Someone';store.write('msgs',m.id,'update',{up});drawThread()},
+  askshop(e){const l=lists.find(l=>l.id===e.id);if(!l)return;startStop(l);go('shop-'+l.id)},
   askmore:e=>moreSheet(e.id),
   askyes(e){const l=lists.find(l=>l.id===e.id);if(l)answerYes(l)},yesat(e){const l=lists.find(l=>l.id===e.id);l?sayYes(l,e.s):close()},
   askno(e){const l=lists.find(l=>l.id===e.id);if(!l)return;setAsk(l,{st:'no'});say('Sorry, I can’t this time.',{list:l.id,from:'make'});const no=textLink(l.quick.by,`Sorry, I can’t grab ${askLine(l)} this time.`);show('no',`<div class="sh"><h2>${l.quick.name?esc(l.quick.name)+' will see that':'Answer sent'}</h2>${no}<button data-a="close">Done</button></div>`)},
@@ -1162,7 +1168,7 @@ const A={
   askto(e){const l=lists.find(l=>l.id===e.id);if(!l)return close();store.write('lists',l.id,'update',{to:e.p,quick:{...l.quick,st:'asked',seen:0,t:Date.now()}});tell('assigned',l.id,e.p);close();toast('Sent to '+nameOf(e.p))},
   askoff(e){const l=lists.find(l=>l.id===e.id);if(!l)return;const{id,...d}=l,its=mine(id).map(({id,...x})=>[id,x]);for(const[i]of its)store.write('items',i,'delete');store.write('lists',id,'delete');toast('Canceled',()=>{store.write('lists',id,'set',d);for(const[i,x]of its)store.write('items',i,'set',x)})},
   mealinfo:e=>mealInfo(e.id||cur),mtag(e){mtag=mtag===e.s?'':e.s;render()},
-  check(e){const i=item(e.id),n=Date.now();if(!i||n-chkAt<300)return;chkAt=n;mem.set('chk',1);buzz(30);isDone(i)?A.undone(e):A.gotit(e);hideToast()},
+  check(e){const i=item(e.id),n=Date.now();if(!i||n-chkAt<300)return;chkAt=n;mem.set('chk',1);startStop(list());buzz(30);isDone(i)?A.undone(e):A.gotit(e);hideToast()},
   undoscan(){const f=sheet.undo;close();f?.()},
   undone(e){reopen(cur,at(item(e.id)));save(e.id,item(e.id)?.status==='skip'?{status:'need'}:{status:'need',got:0,used:'',ask:null});close()},
   pick:e=>reply(e.id,{pick:+e.n}),
