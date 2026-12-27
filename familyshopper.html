@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MjHOSVTWnauG8qRyAjd3OBK08AUpjTCX61oKiNtWA8M=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://onflrmiifjjjboeimnva.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-olJiJ3p3N431LBx0rGCi4QjT2YGrsuGLvRx+OYznsbo=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -23,6 +23,9 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>textarea{ma
 .wrap{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.mute{color:var(--mute);font-size:15px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--plumbg);color:var(--plum);font-size:22px;font-weight:700}.av.big1{width:88px;height:88px;font-size:38px}.lnk{position:relative;display:inline-block;color:var(--plum);text-decoration:underline;padding:12px 4px;cursor:pointer}.lnk input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0;min-height:0}.lnk:focus-within{outline:3px solid var(--plum);border-radius:8px}
+.err{color:var(--no);font-weight:600}@media(prefers-color-scheme:dark){.err{color:#ff9c9c}}#cdc{font-size:28px;letter-spacing:6px;text-align:center}.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ticks li{padding-inline-start:32px;position:relative}.ticks li:before{content:'';position:absolute;inset-inline-start:4px;top:4px;width:7px;height:13px;border:solid var(--plum);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts button{display:grid;gap:4px;text-align:start;border-radius:18px;padding:16px;background:none;border:2px solid var(--line);align-content:start}.opts b{font-size:19px}.opts span{font-size:14px;font-weight:400;color:var(--mute)}.opts [aria-pressed=true]{border-color:var(--plum);background:var(--plumbg)}.promo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 18px}.trl{display:block;width:100%;text-align:start;background:var(--soft);border-radius:18px;padding:14px 18px;margin:16px 0 14px;font-weight:500;border:0}
 </style></head><body><div id="scr">
 <style>
 header{background:var(--tag);color:var(--tagink);padding-block:calc(14px + env(safe-area-inset-top,0px)) 18px}
@@ -99,7 +102,7 @@ dialog{border-radius:28px 28px 0 0}dialog:focus{outline:none}@media(min-width:64
 <script>
 {
 /* ---------- settings ---------- */
-const SB='https://onflrmiifjjjboeimnva.supabase.co',KEY='sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C';
+const SB='https://lohvoovzzbkcmcvryhxu.supabase.co',KEY='sb_publishable_Ns3HeWlfBPrn6B2IyWjh2w_9cwt6oY9',OLDPH='https://onflrmiifjjjboeimnva.supabase.co/storage/v1/object/public/fs-photos/';
 const $=s=>document.querySelector(s), main=$('#main'), head=$('#head'), foot=$('#foot'),nav=$('#nav'), dlg=$('#dlg'), warn=$('#warn'), toastEl=$('#toast');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);
@@ -114,6 +117,7 @@ const alertApi=async body=>{const x=await fetch(SB+'/functions/v1/fs-notify',{me
 const mealApi=async body=>{const x=await fetch(SB+'/functions/v1/fs-meals',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)}),j=await x.json().catch(()=>({}));if(!x.ok)throw Error(j.error||'busy');return j};
 const helper=async(body,type='application/json')=>{const x=await fetch(SB+'/functions/v1/fs-products',{method:'POST',headers:{'x-fs-token':tok,'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body,signal:AbortSignal.timeout(20000)});
   if(!x.ok)throw Error('busy');return x.json()};
+let pln=null,acct=mem.get('acct',null),buy={per:'year',code:null},sign={},back='';
 let tok='',role='make',only=null,here=[],hereT=0,typedAt=0;
 const store={
   srv:null,rev:0,wait:[],busy:false,cb:null,dead:false,fails:0,timer:0,seen:Date.now(),
@@ -131,9 +135,10 @@ const store={
     for(const c of COLS)this.cb(c,[...v[c]].map(([id,d])=>({...d,id})),sure);
   },
   take(r){
+    const pl=r.plan&&JSON.stringify(r.plan)!==JSON.stringify(pln);if(pl){pln=r.plan;if(!paid()&&mode==='shop')setTimeout(route,60)}if(r.blocked)setTimeout(()=>paySheet('more'),50);
     role=r.role;only=r.list;if(r.full)for(const c of COLS)this.srv[c].clear();
     for(const d of r.docs)d.d?this.srv[d.c].set(d.i,d.d):this.srv[d.c].delete(d.i);
-    const moved=r.full||r.docs.length||this.rev!==r.rev;this.rev=r.rev;return moved;
+    const moved=pl||r.full||r.docs.length||this.rev!==r.rev;this.rev=r.rev;return moved;
   },
   async sync(){
     if(this.busy||this.dead)return;this.busy=true;clearTimeout(this.timer);
@@ -165,7 +170,7 @@ const store={
 /* product data: USDA FoodData Central and Open Food Facts */
 const OFF='https://images.openfoodfacts.org/';
 const lookup=async code=>{if(!/^\d{14}$/.test(code))return null;try{return(await Promise.race([helper({code}),new Promise((_,n)=>setTimeout(n,6000))])).product}catch{return null}};
-const src=p=>p.startsWith(OFF)?p:SB+'/storage/v1/object/public/fs-photos/'+encodeURIComponent(p);
+const src=p=>p.startsWith(OFF)||p.startsWith(OLDPH)?p:SB+'/storage/v1/object/public/fs-photos/'+encodeURIComponent(p);
 const img=(p,cls,alt='')=>p?`<img class="${cls}" src="${esc(src(p))}" alt="${esc(alt)}">`:'';
 async function toCanvas(file,max){
   const u=URL.createObjectURL(file),im=new Image;
@@ -757,9 +762,67 @@ function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderJoin(){
   document.title='Family Shopper';warn.hidden=!loadErr;warn.firstElementChild.textContent=loadErr;foot.hidden=true;tabbed(false);
   setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
-  if(!$('#jf')){main._h=null;main.innerHTML='<form id="jf" class="empty"><h2>Welcome! What’s your name?</h2><p>Your family will see your name when you add items, shop or send a message.</p><div id="jnames"></div><label style="margin-top:22px">Your first name<input id="jname" maxlength="30" autocomplete="given-name"></label><button class="main" style="width:100%;margin-top:16px">Join the family</button></form>'}
+  if(!$('#jf')){main._h=null;main.innerHTML='<form id="jf" class="empty"><h2>Welcome! What’s your name?</h2><p>Your family will see it when you add items, shop or send a message.</p><div id="jnames"></div><label style="margin-top:22px">Your first name<input id="jname" maxlength="30" autocomplete="given-name"></label><button class="main" style="width:100%;margin-top:16px">Join the family</button></form>'}
   setHTML($('#jnames'),people.length?`<p style="margin-top:22px"><b>Already on the list? Tap your name.</b></p><div class="chips">${people.map(p=>`<button type="button" data-a="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:'');
 }
+/* ---------- your profile, sign-in and plan ---------- */
+const acctApi=async body=>{
+  const x=await fetch(SB+'/functions/v1/fs-account',{method:'POST',headers:{'Content-Type':'application/json','x-fs-token':role==='make'?tok:'','x-fs-session':mem.get('sess','')},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)}),j=await x.json().catch(()=>({}));
+  if(!x.ok){const e=Error(j.error||'busy');e.code=j.error||'busy';throw e}return j};
+const WHY={bad_email:'That email doesn’t look right. Check it and try again.',too_many:'Too many tries. Wait an hour, then try again.',wrong:'That code isn’t right. Check the email and try again.',expired:'That code has expired. Send a new one.',bad_code:'That promo code isn’t working. Check the spelling.',already:'Your family already has a plan.',not_payer:'Only the person who pays can change the plan.',mail_busy:'The email didn’t send. Wait a minute, then try again.',pay_busy:'Payments aren’t answering right now. Wait a minute, then try again.'};
+const why=e=>WHY[e.code]||'That didn’t work. Check your signal and try again.';
+const paid=()=>role!=='make'||pln?.on!==false;
+const need=k=>paid()||(paySheet(k),false);
+const signedIn=()=>acct?.me?.here?acct.me:null;
+const dayOf=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric',...(new Date(d).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
+const dueDay=()=>dayOf(new Date(pln.until)-(pln.cancels?0:2592e5));
+const planText=()=>!pln?'':pln.kind==='comp'?'Free for good':pln.kind==='trial'?`Free trial until ${dayOf(pln.until)}`:pln.kind==='paid'?`${pln.per==='month'?'$1.99 a month':'$14 a year'}, ${pln.cancels?'ends':'renews'} ${dueDay()}`:'Free plan';
+const av=(p,c='')=>p?.photo?`<img class="av ${c}" src="${esc(src(p.photo))}" alt="">`:`<span class="av ${c}" aria-hidden="true">${esc((p?.name||'?').trim().slice(0,1).toUpperCase())}</span>`;
+let acctAt=0;
+async function checkAcct(fresh){
+  if(role!=='make'||!tok||(!fresh&&Date.now()-acctAt<6e5))return;acctAt=Date.now();
+  try{const{plan:p,...a}=await acctApi({do:'state',...(me()?{person:me().id}:{}),...(fresh?{fresh:1}:{})});pln=p;acct=a;mem.set('acct',a);if(!a.me&&mem.get('sess',''))mem.set('sess','');if(got.lists)render();if(sheet?.kind==='me'&&!dlg.contains(document.activeElement?.matches?.('input')?document.activeElement:null))profSheet();return true}catch{acctAt=Date.now()-54e4;return false}
+}
+function profSheet(){
+  const p=me(),a=signedIn();if(!p)return;const nm=sheet?.kind==='me'&&$('#prname')?$('#prname').value:p.name;
+  show('me',`<form id="prf" class="sh"><h2>Your profile</h2>
+    <div class="row">${av(p,'big1')}<label class="lnk"><span>${p.photo?'Change photo':'Add a photo'}</span><input type="file" accept="image/*" data-up="me"></label></div>
+    <label>Your name<input id="prname" maxlength="30" autocomplete="given-name" value="${esc(nm)}"></label>
+    ${a?`<div><b>Email</b><p class="mute">${esc(a.email)}</p></div>`:acct?.mail?'<div><b>Email</b><p class="mute" style="margin-bottom:12px">Add your email so you can get your lists back on any phone.</p><button type="button" data-a="signin">Add my email</button></div>':''}
+    ${pln&&(pln.bill||pln.kind==='comp')?`<div><b>Plan</b><p class="mute">${esc(planText())}</p>${pln.kind==='comp'?'':`<div class="row" style="margin-top:12px">${pln.kind==='paid'?a?.payer?'<button type="button" data-a="manage">Manage plan</button>':'<p class="mute">Someone in your family pays for this.</p>':'<button type="button" data-a="plans">See plans</button><button type="button" data-a="plans" data-code="1">Use a promo code</button>'}</div>`}</div>`:''}
+    <button class="main">Save</button>${a?'<button type="button" class="text" data-a="signout">Sign out</button>':''}<button type="button" class="text" data-a="close">Close</button></form>`);
+}
+function signSheet(o={}){
+  sign={...sign,...o};
+  show('sign',sign.sent?`<form id="cdf" class="sh"><h2>Check your email</h2><p>We sent a 6-digit code to <b>${esc(sign.email)}</b>. It can take a minute, and it may land in spam.</p><label>Your code<input id="cdc" inputmode="numeric" autocomplete="one-time-code" maxlength="9"></label><p class="err" role="alert" hidden></p><button class="main">Continue</button><button type="button" class="text" data-a="resend">Send a new code</button><button type="button" class="text" data-a="signin">Use a different email</button></form>`
+    :`<form id="emf" class="sh"><h2>${tok?'Add your email':'What’s your email?'}</h2><p>${tok?'We’ll send you a code. Then you can sign in on any phone and find your lists.':'We’ll send you a code. If you’re new, this sets up your family’s lists. If you’ve been here before, it brings them back.'}</p><label>Email<input id="eme" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="254" value="${esc(sign.email||'')}"></label><p class="err" role="alert" hidden></p><button class="main">Send me a code</button><button type="button" class="text" data-a="close">Cancel</button></form>`);
+}
+const oops=t=>{const e=dlg.querySelector('.err');if(e){e.textContent=t;e.hidden=!t}else if(t)toast(t)};
+async function busy(f,go1){const b=f.querySelector('button.main');if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='One moment…';oops('');try{await go1()}catch(e){oops(why(e))}finally{if(b.isConnected){b.disabled=false;b.textContent=t}}}
+const sendCode=async email=>{await acctApi({do:'code',email});signSheet({email,sent:true})};
+async function useCode(code){
+  const r=await acctApi({do:'verify',email:sign.email,code,...(me()?{person:me().id}:{})});mem.set('sess',r.session);sign={next:sign.next};
+  if(!tok||r.other){if(r.other)return show('other',`<div class="sh"><h2>You already have lists</h2><p><b>${esc(r.email)}</b> belongs to a different family’s lists. Which do you want on this phone?</p><button class="main" data-a="switchto" data-t="${esc(r.token)}" data-p="${esc(r.person||'')}">Open the lists for my email</button><button data-a="staywith">Stay with this family</button></div>`);return enter(r.token,r.person)}
+  await checkAcct(true);const n=sign.next;sign={};if(n==='plans')return paySheet();close();toast('Your email is saved. You can sign in with it on any phone.');
+}
+function enter(t,person){mem.set('me',person||'');mem.set('acct',null);mem.set('mkey','m-'+t);history.replaceState(null,'','#m-'+t);location.reload()}
+const REASON={shop:['Ready to shop?','Shopping mode checks things off, keeps count and tells your family how it’s going.'],share:['Share it with your family','Invite your family, send lists and message each other.'],more:['Do more with your lists','Your lists are still here, and you can keep making new ones for free.']};
+function paySheet(k){
+  if(!pln||pln.kind==='comp'||(pln.kind==='paid'&&k!=='more'))return;const c=buy.code,[h,p]=REASON[k]||['One plan for the whole family',pln.kind==='trial'?`Your free trial runs until ${dayOf(pln.until)}. Start a plan now and you won’t be charged before then.`:'Everyone in your family is included.'];
+  const opt=(per,a,b)=>`<button type="button" data-a="per" data-per="${per}" aria-pressed="${buy.per===per}"><b>${a}</b><span>${b}</span></button>`;
+  show('plans',`<form id="plnf" class="sh"><h2>${h}</h2><p>${p}</p><ul class="ticks"><li>Shopping mode, checkout and scanning</li><li>Your whole family, for one price</li><li>Send lists to anyone. They never pay.</li><li>Meals, templates, trips and way-home asks</li></ul>
+    <div class="opts">${opt('year','$14 a year','About $1.17 a month')}${opt('month','$1.99 a month','Pay as you go')}</div>
+    ${c?`<div class="note promo" role="status"><p><b>${esc(c.code)}</b>: ${esc(c.text)}</p><button type="button" class="text" data-a="nocode">Remove</button></div>`:`<div id="pcb">${buy.open?'<label>Promo code</label><div class="row"><input id="pcin" class="grow" style="width:auto" maxlength="40" autocomplete="off" autocapitalize="characters" aria-label="Promo code"><button type="button" data-a="applycode">Apply</button></div>':'<button type="button" class="text" data-a="promo" style="padding:0">Have a promo code?</button>'}</div>`}
+    <p class="err" role="alert" hidden></p><button class="main">${signedIn()?'Continue to payment':'Continue'}</button><p class="mute">${c?.free&&/for good/.test(c.text)?'Nothing to pay with this code':(buy.per==='year'?'$14 every year':'$1.99 every month')+(c?', after your promo code':'')}. Renews automatically until you cancel, which you can do anytime from your profile.</p><button type="button" class="text" data-a="close">Not now</button></form>`,{why:k});
+}
+async function applyCode(){const v=$('#pcin')?.value.trim();if(!v)return $('#pcin')?.focus();const k=sheet?.why;oops('');try{const c=await acctApi({do:'promo',code:v});buy.code=c;buy.open=false;if(sheet?.kind==='plans')paySheet(k)}catch(e){oops(why(e))}}
+async function subscribe(f){
+  if($('#pcin')?.value.trim()&&!buy.code){await applyCode();if(!buy.code)return}
+  if(!signedIn())return acct?.mail?signSheet({next:'plans',sent:false}):oops('Sign-in isn’t ready yet. Try again soon.');
+  await busy(f,async()=>{try{location.href=(await acctApi({do:'checkout',per:buy.per,code:buy.code?.code||''})).url}catch(e){if(e.code==='already'){await checkAcct(true);close();return toast(why(e))}if(e.code==='signed_out'){mem.set('sess','');acct.me=null;return signSheet({next:'plans',sent:false})}throw e}});
+}
+async function cameBack(){const b=back;back='';if(b==='plans')return paySheet();if(!b)return;const was=pln?.kind;await checkAcct(true);if(pln?.kind==='paid'&&was!=='paid')toast('You’re all set. Your whole family is covered.')}
+
 /* who is in the app right now: asked every 10 seconds while the page is open */
 const near=()=>here.filter(h=>h.ago<35);
 const hName=h=>h.name||'Shopper';
@@ -813,10 +876,11 @@ function openFrom(x){
 }
 function renderFamily(){
   setHTML(head,'<h1>Our family</h1><p>Everyone who opens your family link sees every list.</p>');
-  if(!$('#ff')){main._h=null;main.innerHTML='<button class="main" data-a="invite" style="width:100%;min-height:58px;font-size:20px">Text the family link</button><div id="flist" style="margin-top:14px"></div><form id="ff" class="row" style="margin-top:22px"><input id="fname" class="grow" style="width:auto" maxlength="30" autocomplete="off" placeholder="Add a first name" aria-label="Add someone to the family"><button>Add</button></form><div id="alr"></div><div id="pls"></div>'}
+  if(!$('#ff')){main._h=null;main.innerHTML='<div id="mecard"></div><button class="main" data-a="invite" style="width:100%;min-height:58px;font-size:20px">Text the family link</button><div id="flist" style="margin-top:14px"></div><form id="ff" class="row" style="margin-top:22px"><input id="fname" class="grow" style="width:auto" maxlength="30" autocomplete="off" placeholder="Add a first name" aria-label="Add someone to the family"><button>Add</button></form><div id="alr"></div><div id="pls"></div>'}
+  setHTML($('#mecard'),`<button class="it" data-a="profile" style="margin-bottom:22px;padding-top:0">${av(me())}<span class="grow"><span class="big">${esc(me().name)}</span><br><span class="mute">${esc(signedIn()?.email||(acct?.mail?'Add your email to keep your lists safe':'Your profile'))}</span></span></button>`);
   setHTML($('#alr'),alertsOK?alertBox():'');
   setHTML($('#pls'),`<h2 class="sec">Home stores</h2><p class="mute">Save the locations you use, and every trip gets directions to them.</p>${[...places].sort((a,b)=>a.store.localeCompare(b.store)).map(p=>`<button class="it" data-a="place" data-s="${esc(p.store)}"><span class="grow"><span class="big">${esc(p.store)}</span><br><span class="mute one">${esc(MAPLINK.test(p.addr)?'Map link saved':p.addr)}</span></span></button>`).join('')}<button data-a="place" style="margin-top:16px">Add a home store</button>`);
-  setHTML($('#flist'),[...people].sort((x,y)=>(y.id===me()?.id)-(x.id===me()?.id)||x.name.localeCompare(y.name)).map(p=>`<div class="sw"><div class="lt"><span class="grow"><span class="big">${esc(p.name)}</span><br><span class="mute">${p.id===me()?.id?'You, on this phone':esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join(''));
+  setHTML($('#flist'),people.filter(p=>p.id!==me()?.id).sort((x,y)=>(y.id===me()?.id)-(x.id===me()?.id)||x.name.localeCompare(y.name)).map(p=>`<div class="sw"><div class="lt">${av(p)}<span class="grow"><span class="big">${esc(p.name)}</span><br><span class="mute">${esc(agoText(p))}</span></span>${near().some(h=>h.p===p.id)?'<span class="for on"><i></i>Here now</span>':''}</div>${act('delperson','Remove',`data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}"`,'del')}</div>`).join(''));
 }
 function renderChats(){
   setHTML(head,'<h1>Messages</h1><p>One chat for the family, and one for each list.</p>');
@@ -845,7 +909,7 @@ function render(){
     setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');
     if(!$('#newlist')){main._h=null;main.innerHTML='<form id="newlist" class="row"><input id="lname" class="grow" style="width:auto" placeholder="New list, like Costco run" aria-label="New list name" maxlength="60" autocomplete="off"><button class="main">Create</button></form><div id="all"></div>'}
     const nd=doneLists().length;
-    setHTML($('#all'),`<button class="way" data-a="quick"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg><span><b>On the way home</b><br>Ask someone to grab a thing or two</span></button>${quickBox()}<div class="row" style="margin:14px 0 18px"><button data-a="templates">Templates</button>${nd?`<button data-a="finished">Finished</button>`:''}</div>`+laterBox(false)+(homeLists().length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
+    setHTML($('#all'),`${pln?.bill&&pln.kind==='trial'&&new Date(pln.until)-Date.now()<6048e5?`<button class="trl" data-a="plans">Your free trial ends ${dayOf(pln.until)}. <u>See plans</u></button>`:''}<button class="way" data-a="quick"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg><span><b>On the way home</b><br>Ask someone to grab a thing or two</span></button>${quickBox()}<div class="row" style="margin:14px 0 18px"><button data-a="templates">Templates</button>${nd?`<button data-a="finished">Finished</button>`:''}</div>`+laterBox(false)+(homeLists().length?homeLists().map(x=>{const a=mine(x.id),d=a.filter(isDone).length,w=waiting(x.id).length;
       return`${x.head?`<h2 class="sec">${x.head}</h2>`:''}<div class="sw"><div class="card"><button class="list" data-a="open" data-id="${esc(x.id)}"><span class="big">${esc(x.name)}</span><br><span class="mute">${x.checkout&&!multi(x)&&d===a.length&&a.length?'At checkout, '+d+' of '+a.length+' done':a.length?d===a.length?'All done':d?`${d} of ${a.length} done`:plural(a.length,'item'):'Empty'}</span> ${whoLabel(x)?`<span class="for">${esc(whoLabel(x))}</span>`:''} ${near().filter(h=>h.list===x.id).map(h=>`<span class="for on"><i></i>${esc(hName(h))} ${h.doing==='shopping'?'is shopping':'is in here'}</span>`).join(' ')} ${w?`<span class="pill">${plural(w,'question')}</span>`:''}${bar(x.id)}</button>${finished(x)?'':stopsOf(x).map(p=>{const v=a.filter(i=>norm(at(i))===norm(p.s)),k=v.filter(i=>!isDone(i)).length;return`<div class="stp"><span class="grow"><b>${esc(p.s)}</b>${multi(x)?` <span class="mute">${!v.length?'Nothing yet':!k?'Done':k<v.length?k+' left':plural(k,'item')}</span>`:''}${multi(x)&&p.to&&nameOf(p.to)?`<br><span class="mute">${p.to===me()?.id?'You’re going':esc(nameOf(p.to))+' is going'}</span>`:''}</span>${v.length&&!k?'':dirLink(p.s)}</div>`}).join('')}</div>${act('rename','Rename',`data-id="${esc(x.id)}"`)}${act('dellist','Delete',`data-id="${esc(x.id)}"`,'del')}</div>`}).join('')
       :favs().length?'<p class="mute" style="margin-top:22px">Nothing to shop right now. Start a list, or use one of your templates.</p>':'<div class="empty"><h2>Who’s going to the store?</h2><p>Create a list, add exactly what you want, then send it to whoever is shopping.</p><p style="margin-top:16px"><button data-a="practice">Try a practice list</button></p></div>')+(lists.length&&!mem.get('swiped',0)?'<p class="mute" style="margin-top:14px">Swipe left on a list to rename or delete it.</p>':'')+laterBox(false,true));
     return;
@@ -876,6 +940,7 @@ function render(){
 function show(kind,html,data){ping();stopCam();sheet={kind,...data};dlg._h=null;dlg.innerHTML=html;const acts=dlg.querySelectorAll('.act');if(!dlg.open){for(const x of acts)x.inert=true;dlg.showModal();setTimeout(()=>{for(const x of acts)x.inert=false},400)}rest();requestAnimationFrame(()=>{if(!document.activeElement?.matches?.('#dlg input,#dlg textarea'))rest()})}
 function rest(){dlg.focus({preventScroll:true});dlg.scrollTop=0;for(const w of dlg.querySelectorAll('.sw')){w.style.scrollBehavior='auto';w.scrollLeft=0;w.style.scrollBehavior=''}}
 function close(){ping();stopCam();sheet=null;draft=null;if(dlg.open)dlg.close();render()}
+for(const[k,v]of Object.entries({shop:'shop',askshop:'shop',askgot:'shop',askyes:'shop',finish:'shop',quick:'more',send:'share',invite:'share',assign:'share',give:'share',chat:'share',newmeal:'more',plan:'more',savefav:'more',mealfrom:'more',mkfrom:'more',planinto:'more',suggest1:'more'}))queueMicrotask(()=>{const f=A[k];A[k]=(...a)=>need(v)&&f.apply(A,a)});
 dlg.addEventListener('close',()=>{if(dlg.open)return;stopCam();sheet=null;draft=null});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&sheet?.kind!=='edit')close()});
 
@@ -1077,7 +1142,8 @@ function go(h){const x='#'+base+(h?'~'+h:'');if(location.hash!==x)location.hash=
 function route(){
   const m=location.hash.match(HASH);if(m&&m[1]!==base)return base?location.reload():undefined;
   view=role==='make'&&m?.[4]||'';cur=role==='shop'?only:m?.[3]||null;mode=role==='shop'||(m?.[2]==='shop'&&!usual(lists.find(l=>l.id===cur)))?'shop':'make';
-  lastAt=location.hash;ping();if(dlg.open)dlg.close();selIds=null;clearSearch();render();initSeen();$('#scr').scrollTo(0,0);
+  const stop=mode==='shop'&&!paid();if(stop)mode='make';
+  lastAt=location.hash;ping();if(dlg.open)dlg.close();selIds=null;clearSearch();render();initSeen();$('#scr').scrollTo(0,0);if(stop)paySheet('shop');
 }
 const rqT={};let mtag='';
 let lastAt='',chkAt=0;                                  // ignore a second tap that lands on the next item as the list moves up
@@ -1090,7 +1156,7 @@ const A={
   suggest(e){const c=sheet.code;outSheet(e.id,{ask:[{code:c,name:'',photo:''}],text:''});fillOpt(c)},
   subrepl(){const o=draft.base.sub;$('#f-name').value=o.name.slice(0,80);$('#f-detail').value='';draft.photo=o.photo||'';draft.code=o.code||'';drawEdit()},
   invite(){show('invite',`<div class="sh"><h2>Text the family link</h2><p>Send this to your spouse or anyone in the family who should see every list.</p><textarea id="smsgtext" rows="4" readonly aria-label="Message to send">${esc(`Here’s our Family Shopper. Save this link: ${location.origin}/familyshopper#${base}`)}</textarea><button class="main" data-a="copy">Copy message</button><p class="mute">Keep it private. Anyone with this link can see and change all your lists. Shoppers should get a list link instead.</p><button class="text" data-a="close">Close</button></div>`)},
-  async unshare(){try{await call('fs_unshare',{p_list:cur});mem.set('share:'+cur,'');close();toast('Links turned off')}catch{toast('That didn’t work. Check your signal and try again.')}},open:e=>{const l=lists.find(x=>x.id===e.id);go((l&&forMe(l)&&mine(l.id).length&&!myDone(l)?'shop-':'list-')+e.id)},family:()=>go('family'),chats:()=>go('chats'),chatopen:e=>chatSheet('',e.id),assign:assignSheet,setto:e=>setTo(e.id),
+  async unshare(){try{await call('fs_unshare',{p_list:cur});mem.set('share:'+cur,'');close();toast('Links turned off')}catch{toast('That didn’t work. Check your signal and try again.')}},open:e=>{const l=lists.find(x=>x.id===e.id);go((l&&forMe(l)&&paid()&&mine(l.id).length&&!myDone(l)?'shop-':'list-')+e.id)},family:()=>go('family'),chats:()=>go('chats'),chatopen:e=>chatSheet('',e.id),assign:assignSheet,setto:e=>setTo(e.id),
   iam(e){if(!me())caughtUp();mem.set('me',e.id);if(pushOn())setTimeout(()=>pushSave().catch(()=>{}),500);render();toast('Welcome, '+nameOf(e.id));ping(100)},
   delperson(e){const n=nameOf(e.id);store.write('people',e.id,'delete');toast('Removed '+n,()=>store.write('people',e.id,'set',{name:n,t:Date.now()}))},make:()=>go('list-'+cur),shop(){startStop(list());go('shop-'+cur)},
   send:sendSheet,close,item:e=>itemSheet(e.id),edit:e=>editSheet(e.id),seen(){seenAll();render()},
@@ -1152,6 +1218,13 @@ const A={
   fstoreLike(b){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)},
   mbadd1:()=>addTyped(),quick:quickSheet,openask(e){const l=lists.find(l=>l.id===e.id);go((l&&l.to===me()?.id?'shop-':'list-')+e.id)},
   qreply:e=>sendChat(e.t),thumb(e){const m=msgs.find(m=>m.id===e.id);if(!m)return;const up={...(m.up||{})};up[myId()]?delete up[myId()]:up[myId()]=me()?.name||'Someone';store.write('msgs',m.id,'update',{up});drawThread()},
+  profile:profSheet,signin:()=>signSheet({sent:false}),async resend(){try{await sendCode(sign.email);toast('New code sent')}catch(e){oops(why(e))}},
+  plans(e){buy.open=!!e.code;paySheet()},per(e){buy.per=e.per;paySheet(sheet?.why)},promo(){buy.open=true;paySheet(sheet?.why);$('#pcin')?.focus()},applycode:applyCode,nocode(){buy.code=null;paySheet(sheet?.why)},
+  switchto(e){enter(e.t,e.p)},async staywith(){try{await acctApi({do:'signout'})}catch{}mem.set('sess','');close()},
+  async manage(e,b){if(b.disabled)return;b.disabled=true;try{location.href=(await acctApi({do:'portal'})).url}catch(x){b.disabled=false;toast(why(x))}},
+  signout(){show('signout','<div class="sh"><h2>Sign out on this phone?</h2><p>Your lists stay safe. Use your email to get back in.</p><button class="main" data-a="signout1">Sign out</button><button data-a="close">Cancel</button></div>')},
+  async signout1(){if(store.wait.length){await store.sync();if(store.wait.length)return toast('Some changes haven’t been saved yet. Check your signal, then try again.')}try{await A.pushoff()}catch{}try{await acctApi({do:'signout'})}catch{}const n=[store.name('snap'),store.name('wait')];store.dead=true;for(const k of['mkey','me','sess','acct',...n])try{localStorage.removeItem('hs:'+k)}catch{}history.replaceState(null,'',location.pathname);location.reload()},
+  havelink(){$('#lk').hidden=false;$('#lkt').focus()},
   askshop(e){const l=lists.find(l=>l.id===e.id);if(!l)return;startStop(l);go('shop-'+l.id)},
   askmore:e=>moreSheet(e.id),
   askyes(e){const l=lists.find(l=>l.id===e.id);if(l)answerYes(l)},yesat(e){const l=lists.find(l=>l.id===e.id);l?sayYes(l,e.s):close()},
@@ -1211,6 +1284,11 @@ document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w&&!e.t
 document.addEventListener('change',e=>{const s=e.target.dataset?.split,l=list();if(s==null||!l)return;setStops(l,stopsOf(l).map(x=>x.s===s?{...x,to:e.target.value}:x));if(e.target.value&&e.target.value!==me()?.id)tell('assigned',l.id,e.target.value)});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=s=>$(s).value.trim();
+  if((f.id==='ff'||f.id==='cf'||f.id==='asf')&&!need('share'))return;
+  if(f.id==='emf'){const m=v('#eme');if(!m)return $('#eme').focus();return busy(f,()=>sendCode(m))}
+  if(f.id==='cdf'){const c=v('#cdc');if(!c)return $('#cdc').focus();return busy(f,()=>useCode(c))}
+  if(f.id==='plnf')return subscribe(f);
+  if(f.id==='prf'){const n=v('#prname');if(!n)return $('#prname').focus();if(n!==me().name)store.write('people',me().id,'update',{name:n});close();return toast('Saved')}
   if(f.id==='newlist'){const name=v('#lname');if(!name)return $('#lname').focus();const id=uid();const st=guessStore(name);$('#lname').value='';lists=[...lists,{id,name,t:Date.now(),store:st}];store.write('lists',id,'set',{name,t:Date.now(),store:st});go('list-'+id);if(!st)storeSheet()}
   if(f.id==='sf'){const n=v('#sname');if(n)addStops(list(),[STORES.find(x=>norm(x)===norm(n))||n]);close()}
   if(f.id==='plf'){if(!f.dataset.s){const n=v('#pname');return n?placeSheet(STORES.find(x=>norm(x)===norm(n))||n):$('#pname').focus()}
@@ -1248,7 +1326,7 @@ document.addEventListener('change',async e=>{
   const t=e.target,file=t.files?.[0];if(!file)return;t.value='';const my=sheet;
   if(t.id==='bcpic'){smsg('Reading the photo…');try{const c=await readPhoto(file);if(sheet!==my)return;c?onCode(c):smsg('No barcode found. Get closer, keep it flat, and try again.')}catch(x){smsg(x.message)}return}
   const k=t.dataset.up,lab=t.parentElement.firstElementChild===t?t.parentElement.firstChild:t.parentElement.firstElementChild,old=lab.textContent;lab.textContent='Saving photo…';
-  try{const p=await store.photo(file);if(sheet!==my)return;
+  try{const p=await store.photo(file);if(k==='me'){const u=sheet?.kind==='me';store.write('people',me().id,'update',{photo:p});if(u)profSheet();return toast('Photo saved')}if(sheet!==my)return;
     lab.textContent=old;draft.menu='';
     if(k==='ask'){keepNames();draft.ask.push({photo:p,name:'',code:''});drawOpts()}
     else if(k==='opt'){keepNames();draft.ask[+t.dataset.n].photo=p;drawOpts()}
@@ -1262,13 +1340,15 @@ addEventListener('hashchange',()=>{if(location.hash!==lastAt)route()});
 /* ---------- start ---------- */
 let prev='';
 function landing(t,p,ask){loadErr='';warn.hidden=true;foot.hidden=true;tabbed(false);setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h4l3.6 15.5h13.2L27.5 10H8.3"/><circle cx="12.5" cy="26" r="1.6" fill="currentColor"/><circle cx="22.5" cy="26" r="1.6" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');main._h=null;main.innerHTML=`<div class="empty"><h2>${t}</h2><p>${p}</p></div>${ask?'<form id="lk" class="sh" style="padding:0"><label>Have the link? Paste it here<input id="lkt" autocomplete="off" autocapitalize="none"></label><button class="main">Open</button></form>':''}`}
+function welcome(){main.innerHTML='<div class="empty"><h2>Shop as a family</h2><p>Make a list, send it to whoever’s at the store, and see it get done. Sign up or sign in with your email.</p><button class="main" data-a="signin" style="width:100%;margin-top:22px">Continue with email</button><p style="margin-top:14px"><button class="text" data-a="havelink">I have a link</button></p></div><form id="lk" class="sh" style="padding:0" hidden><label>Paste your link<input id="lkt" autocomplete="off" autocapitalize="none"></label><button class="main">Open</button></form>'}
 function gone(){if(dlg.open)dlg.close();if(mem.get('mkey','')===base)mem.set('mkey','');landing('This link is turned off','Ask whoever sent it for a new one.')}
 function start(){
   if(canPush){swReg().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.open){toOpen=e.data.open;openFrom(toOpen)}})}
+  if(/^#(paid|plans)$/.test(location.hash)){back=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
   const op=location.hash.match(/^#open-((?:chat|list)-[a-z0-9]+)$/);if(op){toOpen=op[1];history.replaceState(null,'',location.pathname)}
   let m=location.hash.match(HASH);
   if(!m&&mem.get('mkey','')){history.replaceState(null,'','#'+mem.get('mkey',''));m=location.hash.match(HASH)}
-  if(!m)return landing('Open the link you were sent','Your list opens from the link in your text message.',1);
+  if(!m){landing('Open the link you were sent','Your list opens from the link in your text message.',1);if(acct?.mail)welcome();acctApi({do:'ready'}).then(a=>{const w=acct?.mail;acct=a;mem.set('acct',a);if(a.mail&&!w&&!tok)welcome()}).catch(()=>{});return}
   base=m[1];tok=base.slice(2);role=base[0]==='s'?'shop':'make';if(role==='make')mem.set('mkey',base);
   checkAlerts();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlerts()});
   let first=true;route();
@@ -1284,7 +1364,7 @@ function start(){
     if(c==='msgs'){if(sheet?.kind==='chat')drawThread();else if(had&&store.live){const m=chats().concat(role==='shop'?[]:rows.map(x=>x.list)).filter((c,n,a)=>a.indexOf(c)===n).flatMap(unread).filter(m=>!old.has(m.id)).pop();if(m){buzz([60,40,60]);const w=m.who||'Shopper',x=m.text||'sent a photo';notify(`${w}: ${x.length>70?x.slice(0,70)+'…':x}`,()=>chatSheet('',m.list),'Open')}}}
     if(c!=='shelf')return;                       // the last one of each update: draw once
     if(role==='shop')cur=only||cur;
-    render();if(sure){initSeen();tidy();if(toOpen)openFrom(toOpen);if(pushOn()&&me()&&Date.now()-mem.get('push',0)>864e5){mem.set('push',Date.now());pushSave().catch(()=>{})}}
+    render();if(sure){checkAcct(!!back&&back!=='plans');if(back&&pln)cameBack();initSeen();tidy();if(toOpen)openFrom(toOpen);if(pushOn()&&me()&&Date.now()-mem.get('push',0)>864e5){mem.set('push',Date.now());pushSave().catch(()=>{})}}
     if(mode==='shop'&&cur&&got.items&&got.lists){const n=news().map(x=>x.text).join('|');if(n&&n!==prev)buzz([60,40,60]);prev=n}
     if(sheet?.kind==='checkout'&&cur&&list()&&stopState().need){close();toast('Hold on, something was just added')}
     if(sheet?.kind==='item'&&item(sheet.id)){const h=JSON.stringify(item(sheet.id));if(sheet.h&&sheet.h!==h)itemSheet(sheet.id);if(sheet)sheet.h=h}
