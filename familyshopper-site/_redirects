@@ -2,4 +2,5 @@
 /privacy  /privacy.html  200
 /api/*  https://lohvoovzzbkcmcvryhxu.supabase.co/functions/v1/:splat  200
 /app  /app.html  200
+/admin  /admin.html  200
 /familyshopper  /app  301
