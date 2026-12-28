@@ -17,6 +17,7 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
 .hero h1{font-size:clamp(45px,12.4vw,54px);line-height:1.02;letter-spacing:-.015em;margin:0 0 16px}
 .hero p{font-size:18px;color:#3d332d;max-width:29em;margin:0 auto 22px}
 .hero .go{justify-content:center}
+@media(max-width:480px){#over .hero .go .btn{flex:1 1 40%}#over .hero .go .try{flex-basis:100%}#over .hero .go.go{flex-wrap:wrap}}
 @media(max-width:480px){#over .hero .btn,#over .last .btn{min-width:0;flex:1 1 0;padding-inline:8px;white-space:nowrap}#over .hero .go,#over .last .go{flex-wrap:nowrap}}
 @media(max-width:359px){.over header{padding-inline:14px}.over header .brand{font-size:20px}#in{padding:8px 14px}#over .hero .btn,#over .last .btn{font-size:15px}}
 
