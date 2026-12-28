@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png?v=4"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j+WKX9BBxsEjQxzOJOVGul8c5vtY6Z4jftjsflr185U=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WfhdzGDd7Hl5fPmHoa8aWXN41wktyui+oqoFCo6/EOk=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/440x956-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/402x874-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/420x912-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/430x932-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/393x852-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/428x926-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/390x844-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/414x896-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/start/414x896-2.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/375x812-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/414x736-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/start/375x667-2.png?v=4">
 <style>
@@ -1006,7 +1006,7 @@ function renderGuest(){
 }
 
 const look1=()=>{const k=mem.get('look','');if(k)document.documentElement.dataset.theme=k;else delete document.documentElement.dataset.theme};look1();
-document.addEventListener('change',e=>{const k=e.target.dataset?.mute;if(!k||!me())return;const a=new Set(Array.isArray(me().mute)?me().mute:[]);e.target.checked?a.delete(k):a.add(k);store.write('people',me().id,'update',{mute:[...a]})});
+document.addEventListener('change',e=>{if(e.target.dataset?.news!=null&&me())return store.write('people',me().id,'update',{news:e.target.checked});const k=e.target.dataset?.mute;if(!k||!me())return;const a=new Set(Array.isArray(me().mute)?me().mute:[]);e.target.checked?a.delete(k):a.add(k);store.write('people',me().id,'update',{mute:[...a]})});
 /* ---------- your profile, sign-in and plan ---------- */
 const LEGAL='<a href="https://familyshopper.app/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://familyshopper.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>';
 const held=()=>pln?.kind==='trial'&&new Date(pln.until)-Date.now()>1.77e8;
@@ -1063,7 +1063,7 @@ function renderYou(){
 function renderAlerts(){
   const off=Array.isArray(me()?.mute)?me().mute:[];
   setHTML(head,back1('profile','Profile and settings')+'<h1>Notifications</h1>');
-  setHTML(main,`<div id="alr">${alertBox()}</div>${pushOn()?`<h2 class="sec">Tell me about</h2>${[['assigned','Lists and asks for me','Someone sends you a list or asks for something on your way home'],['added','Items added while you shop','Something new on the list after you’ve started'],['msg','Messages','Family chat and questions from the store'],['finished','Finished runs','What they got, and anything they couldn’t find'],['claim','Gather replies','Guests saying yes, and what they’re bringing']].map(([k,t,d])=>`<label class="sw1"><span class="grow"><b>${t}</b><br><span class="mute">${d}</span></span><input type="checkbox" role="switch" data-mute="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}`:''}`);
+  setHTML(main,`<div id="alr">${alertBox()}</div>${pushOn()?`<h2 class="sec">Tell me about</h2>${[['assigned','Lists and asks for me','Someone sends you a list or asks for something on your way home'],['added','Items added while you shop','Something new on the list after you’ve started'],['msg','Messages','Family chat and questions from the store'],['finished','Finished runs','What they got, and anything they couldn’t find'],['claim','Gather replies','Guests saying yes, and what they’re bringing']].map(([k,t,d])=>`<label class="sw1"><span class="grow"><b>${t}</b><br><span class="mute">${d}</span></span><input type="checkbox" role="switch" data-mute="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}<label class="sw1"><span class="grow"><b>News and tips</b><br><span class="mute">New features and ideas from Family Shopper, once in a while</span></span><input type="checkbox" role="switch" data-news ${me()?.news===true?'checked':''}></label>`:''}`);
 }
 let sub1=null,subAt=0;
 async function loadSub(f){
@@ -1237,19 +1237,20 @@ const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(
 const APP=NAT||/median|gonative/i.test(navigator.userAgent);
 if(APP&&!NAT){const bar=()=>{try{median.statusbar.set({style:'dark',color:'FF1F7A46',overlay:false})}catch{}},was=window.median_library_ready;window.median_library_ready=()=>{try{was?.()}catch{}bar()};setTimeout(bar,0);setTimeout(bar,1500)}
 const installed=()=>APP||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const canPush=!APP&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
-const pushOn=()=>canPush&&Notification.permission==='granted'&&!!mem.get('push',0);
+const FP=window.FSPush,canPush=!!FP||!APP&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,okd=()=>FP?FP.perm:Notification.permission;
+const pushOn=()=>canPush&&okd()==='granted'&&!!mem.get('push',0);
 function alertBox(){
   const say=IOS&&!installed()?`<p>To get them on this phone, put Family Shopper on your Home Screen first:</p><ol><li>Tap the Share button (a square with an arrow pointing up).</li><li>Choose <b>Add to Home Screen</b>. You may need to scroll or tap More.</li><li>Open Family Shopper from the new icon, tap your name, and come back to your profile.</li></ol>`
-    :APP?'<p>Notifications aren’t ready in this version of the app yet.</p>'
+    :APP&&!FP?'<p>Update Family Shopper to the newest version to get notifications.</p>'
     :!canPush?'<p>This browser can’t show notifications. Try Chrome, or Safari on a newer iPhone.</p>'
-    :Notification.permission==='denied'?'<p>Notifications are blocked for this app. Turn them on in your phone’s settings, then come back here.</p>'
+    :okd()==='denied'?`<p>Notifications are blocked for this app. ${FP?'On your phone, open Settings, then Apps, Family Shopper, Notifications, and turn them on.':'Turn them on in your phone’s settings, then come back here.'}</p>`
     :pushOn()?'<p>On for this phone.</p><div class="row" style="margin-top:12px"><button data-a="pushtest">Send a test</button><button data-a="pushoff">Turn off</button></div>'
     :'<button class="main" data-a="pushon" style="margin-top:12px">Turn on notifications</button>';
   return`<p class="mute">Hear when a run is finished, a list is sent to you, or a shopper has a question.</p>${say}`;
 }
 const swReg=()=>navigator.serviceWorker.register(SWF,{scope:HM});
 async function pushSave(test){
+  if(FP)return alertApi({phone:await FP.token(),person:me().id,...(test?{test:1}:{})});
   const reg=await swReg();for(let n=0;!reg.active&&n<50;n++)await new Promise(r=>setTimeout(r,100));
   const{key}=await alertApi({key:1}),raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
@@ -1258,6 +1259,7 @@ async function pushSave(test){
 /* a tapped notification opens the right screen */
 let toOpen='';
 function openFrom(x){
+  const w=String(x||'').match(/^go-(family|meals|templates|favs)$/);if(w){if(role==='make'&&me()&&got.lists){toOpen='';if(dlg.open)close();go(w[1])}return}
   const m=String(x||'').match(/^(chat|list|gath)-([a-z0-9]+)$/);if(!m||role!=='make'||!me()||!got.items)return;toOpen='';if(m[1]==='gath')return gaths.some(g=>g.id===m[2])&&go('gath-'+m[2]);
   const l=lists.find(l=>l.id===m[2]);
   if(m[1]==='list'&&l&&cur===l.id&&mode==='shop')return popNews();
@@ -1639,11 +1641,11 @@ const A={
   delplace(e){const p=placeOf(e.s);if(!p)return close();const{id,...d}=p;store.write('shelf',id,'delete');close();toast('Removed',()=>store.write('shelf',id,'set',d))},
   async pushon(e,b){
     b.disabled=true;b.textContent='Turning on…';
-    try{const p=await Notification.requestPermission();if(p==='granted'){const r=await pushSave(true);mem.set('push',Date.now());toast(r.sent?'Notifications are on. A test is on its way.':'Notifications are on')}else toast('Notifications weren’t allowed')}
+    try{const p=await(FP?FP.ask():Notification.requestPermission());if(p==='granted'){const r=await pushSave(true);mem.set('push',Date.now());toast(r.sent?'Notifications are on. A test is on its way.':'Notifications are on')}else toast('Notifications weren’t allowed')}
     catch{toast('That didn’t work. Check your signal and try again.')}
     $('#alr')&&($('#alr')._h=null);main._h=null;render();if(sheet?.kind==='setup')setupSheet()},
   async pushtest(){try{const r=await pushSave(true);toast(r.sent?'Test sent':'The test didn’t go through. Try turning notifications off and on.')}catch{toast('That didn’t work. Check your signal and try again.')}},
-  async pushoff(){mem.set('push',0);render();try{const r=await swReg(),s=await r.pushManager.getSubscription();if(s){await alertApi({off:s.endpoint});await s.unsubscribe()}toast('Off for this phone')}catch{toast('Off for this phone')}},
+  async pushoff(){mem.set('push',0);render();try{if(FP){const t=await FP.token();await alertApi({off:'fcm:'+t});await FP.off();return toast('Off for this phone')}const r=await swReg(),s=await r.pushManager.getSubscription();if(s){await alertApi({off:s.endpoint});await s.unsubscribe()}toast('Off for this phone')}catch{toast('Off for this phone')}},
   finish(){const l=list();if(!l||!mine().length||!mine().every(isDone))return close();const q=l.quick,line=askLine(l);finishRun(l);close();if(role==='make')go('');if(q&&role==='make'&&q.by!==me()?.id)return gotSheet(q,line);toast('Nice work. '+(role==='make'?l.name+' is finished.':'The family knows you’re done.'))},
   suggest1:()=>suggestSheet(),ideasagain:()=>suggestSheet(ideas?.v),newmeal:()=>mealSheet(),mealfrom:()=>mealSheet(cur),mealgo:e=>mealNext(e.id),mealinto:e=>runSheet(e.id,e.l),mbsrc(e){mb.src=e.id;drawMeal()},mbadd(e){const p=mbRows[+e.n];if(p)mbToggle(p)},mbqty(e){const i=mb.items[+e.k];if(!i)return;i.qty=Math.min(99,i.qty+ +e.n);if(i.qty<1)mb.items.splice(+e.k,1);drawMeal()},finished:()=>go('finished'),templates:()=>go('templates'),meals:()=>go('meals'),favs1:()=>go('favs'),mkfrom:e=>e.id?favSheet(e.id):fromListSheet(),plan:()=>planSheet(),planinto:()=>planSheet(cur),
   select(){hideToast();runPick=false;selIds=new Set;render()},mkrun:()=>giveSheet(1,1),runpick(){close();hideToast();runPick=true;selIds=new Set;render();$('.ckr.sel')?.scrollIntoView({block:'center'})},selcancel(){selIds=null;render()},selrow(e){selIds.has(e.id)?selIds.delete(e.id):selIds.add(e.id);render()},give:()=>giveSheet(),selrun:()=>giveSheet(1),
@@ -1828,10 +1830,10 @@ const VER=()=>NAT&&window.FSBUILD?`<p class="mute" style="margin-top:26px;font-s
 function welcome(){main.innerHTML='<div class="empty"><h2>Shop as a family</h2><p>Make a list, send it to whoever’s at the store, and see it get done. Create your family’s account, or sign back in.</p>'+(refOf()?'<p class="tryit"><b>A friend gave you a free month.</b> Your free trial is 30 days instead of 14.</p>':'')+'<div class="ways">'+socials()+'<button class="'+(socials()?'':'main')+'" data-a="signin">Continue with email</button></div><p class="mute legal">By continuing, you agree to the '+LEGAL+'.</p><p style="margin-top:6px"><button class="text" data-a="havelink">I have a link</button></p>'+VER()+'</div><form id="lk" class="sh" style="padding:0" hidden><label>Paste your link<input id="lkt" autocomplete="off" autocapitalize="none"></label><button class="main">Open</button></form>'}
 function gone(){if(dlg.open)dlg.close();if(mem.get('mkey','')===base)mem.set('mkey','');landing('This link is turned off','Ask whoever sent it for a new one.')}
 function start(){
-  if(canPush){swReg().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.open){toOpen=e.data.open;openFrom(toOpen)}})}
+  if(FP){FP.onOpen(x=>{toOpen=x;openFrom(x)});FP.onToken(()=>{if(pushOn()&&me())pushSave().catch(()=>{})})}else if(canPush){swReg().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.open){toOpen=e.data.open;openFrom(toOpen)}})}
   const sq=new URLSearchParams(location.search),rf=sq.get('r')||'';if(/^[a-z0-9]{8}$/.test(rf)){mem.set('ref',{c:rf,t:Date.now()});history.replaceState(null,'',location.pathname+location.hash)}if(sq.get('code')||sq.get('error')){history.replaceState(null,'',location.pathname+(HASH.test(location.hash)?location.hash:''));setTimeout(()=>socialBack(sq),0)}
   if(/^#(paid|plans)$/.test(location.hash)){back=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
-  const op=location.hash.match(/^#open-((?:chat|list|gath)-[a-z0-9]+)$/);if(op){toOpen=op[1];history.replaceState(null,'',location.pathname)}
+  const op=location.hash.match(/^#open-((?:chat|list|gath|go)-[a-z0-9]+)$/);if(op){toOpen=op[1];history.replaceState(null,'',location.pathname)}
   let m=location.hash.match(HASH);
   if(!m&&mem.get('mkey','')){history.replaceState(null,'','#'+mem.get('mkey',''));m=location.hash.match(HASH)}
   if(!m){landing('Open the link you were sent','Your list opens from the link in your text message.',1);if(acct?.mail)welcome();acctApi({do:'ready'}).then(a=>{const w=acct?.mail,ws=String(acct?.social||'');acct=a;mem.set('acct',a);if(a.mail&&(!w||ws!==String(a.social||''))&&!tok&&!dlg.open&&$('#lk')?.hidden!==false)welcome();else if(a.mail&&!w&&!tok)welcome()}).catch(()=>{});return}

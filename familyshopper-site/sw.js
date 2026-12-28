@@ -14,6 +14,6 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async all => {
     const c = all.find(c => new URL(c.url).pathname.startsWith('/app'));
     if (c) { c.postMessage({ open }); return c.focus(); }
-    return self.clients.openWindow('/app' + (/^(chat|list|gath)-/.test(open) ? '#open-' + open : ''));
+    return self.clients.openWindow('/app' + (/^(chat|list|gath|go)-/.test(open) ? '#open-' + open : ''));
   }));
 });
