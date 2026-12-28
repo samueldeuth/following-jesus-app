@@ -26,3 +26,5 @@
 /marriage-admin  /marriage-admin.html  200
 /pre-marriage  /marriage.html  200
 /premarriage  /marriage.html  200
+/marriagesafeguards  https://marriage-safeguards.netlify.app/  302
+/marriagesafeguard  https://marriage-safeguards.netlify.app/  302
