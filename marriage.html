@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marriage Safeguards: Engaged Couples Assessment</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><style>
+:root{--ink:#0a0a0a;--mute:#5d5d5d;--line:#e2e2e2;--bg:#f5f5f4;--gold:#8a6a1f;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a,header button{color:#fff}header .brand{font:600 19px var(--serif);text-decoration:none}
+main{max-width:660px;margin:0 auto;padding:28px 18px 60px}h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+h1{font-size:33px}h2{font-size:23px}h3{font-size:19px}p{margin:0 0 14px}.mute{color:var(--mute)}.small{font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 16px}.dark{background:var(--ink);color:#fff}.dark .mute{color:#c9c9c9}
+.gold{color:var(--gold);font-weight:600;font-size:15px;margin:0 0 6px}.dark .gold{color:#dcb95f}
+label{display:block;font-weight:600;margin:0 0 14px}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin-top:5px;padding:12px;font:inherit;border:1px solid #8b8b8b;border-radius:9px;background:#fff;color:var(--ink)}
+label.check{display:flex;gap:11px;font-weight:400;align-items:flex-start}label.check input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#000}
+button,.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:12px 18px;min-height:46px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;display:inline-block}
+.dark button,.dark .btn{background:#fff;color:#000}.alt{background:#fff;color:var(--ink)}.wide{width:100%;text-align:center}.link{background:none!important;border:0;color:inherit!important;text-decoration:underline;padding:8px 4px;font-weight:400}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #c79a2e;outline-offset:2px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{background:#fdeceb;border:1px solid #d99;color:#7d1712;border-radius:9px;padding:11px 14px;margin:0 0 14px}.ok{background:#eaf5ec;border-color:#9cc5a3;color:#17532a}
+.bar{height:8px;background:#ddd;border-radius:9px;overflow:hidden;margin:8px 0 26px}.bar i{display:block;height:100%;background:var(--ink)}
+.q{font:600 27px/1.3 var(--serif);min-height:140px;text-wrap:pretty}.scale{display:grid;gap:9px}.scale button{background:#fff;color:var(--ink);text-align:left;border-color:#a9a9a9;padding:14px 18px;font-weight:500}.scale button[aria-pressed=true]{background:var(--ink);color:#fff}
+.step{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.step:first-of-type{border:0}
+.pill{font-size:14px;font-weight:600;border-radius:99px;padding:3px 11px;white-space:nowrap;height:max-content;border:1px solid}.strong{background:#e7f3e9;color:#17532a}.talk{background:#fbf1d6;color:#674b05}.build{background:#fae5e1;color:#7d1e12}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}th{border:0}td.n,th.n{text-align:center;width:76px;overflow-wrap:anywhere}.flag{background:#fbf1d6}
+footer{text-align:center;padding:0 18px 40px;color:var(--mute);font-size:15px}footer a,footer button{color:var(--mute)!important}
+@media print{header,footer,button{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style></head><body>
+<header><a class="brand" href="marriage.html">Marriage Safeguards</a><button class="link" id="out" hidden>Sign out</button></header>
+<main id="app"><p class="mute">Loading</p></main><footer><button class="link" id="help">Private help</button> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C');
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(f,a){const{data,error}=await sb.rpc(f,a);if(error)throw new Error(error.message||'Something went wrong. Please try again.');return data}
+function show(h){app.innerHTML=h;scrollTo(0,0)}
+function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='msg';b.setAttribute('role','alert');app.prepend(b)}b.className='err';b.textContent=e.message||e;b.scrollIntoView({block:'center'})}
+// Runs a button's work once, and shows any error on the page.
+const on=(s,f,ev='click')=>document.querySelectorAll(s).forEach(el=>el.addEventListener(ev,async e=>{e.preventDefault();const b=ev==='submit'?el.querySelector('[type=submit]'):el;if(b.disabled)return;b.disabled=true;try{await f(el)}catch(x){fail(x)}finally{b.disabled=false}}));
+const day=d=>d?new Date(d.length>10?d:d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
+const LV={build:'Build This First',talk:'Talk About This',strong:'Strong Together'},OPTS=['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'];
+let me,user,code=new URLSearchParams(location.search).get('invite');
+try{if(code)sessionStorage.setItem('mg_invite',code);else code=sessionStorage.getItem('mg_invite')}catch(e){}
+const clearCode=()=>{code=null;try{sessionStorage.removeItem('mg_invite')}catch(e){}history.replaceState(null,'',location.pathname)};
+const here=()=>location.origin+location.pathname+(code?'?invite='+encodeURIComponent(code):'');
+const link=c=>location.origin+location.pathname+'?invite='+c;
+const consent=`<label class="check"><input type="checkbox" name="ok" required><span>I understand that my partner and I will see shared results. If we both approve a pastor or leader, that person can see each of our answers.</span></label>`;
+
+function landing(inv){
+  const h=inv?(inv.kind==='partner'?[`${esc(inv.names)} invited you`,'You each answer 48 statements on your own. When you have both finished, you see your results together.']:[`${esc(inv.names)} invited you to walk with them`,'Sign in to join as their pastor or leader. You can see their answers once they both approve you and finish.'])
+   :['Build your marriage before the wedding day','Answer 48 honest statements on your own. Your partner does the same. Then see where you are strong together, and what to talk about before you say "I do."'];
+  show(`<h1>${h[0]}</h1><p>${h[1]}</p>${inv?'':`<p class="mute">Based on <em>12 Marriage Safeguards</em> by Samuel and Katie Deuth. Plan on about 10 minutes each.</p>`}
+  <div class="card"><h2>Sign in or create your account</h2><p class="mute small">Use your Following Jesus account if you have one.</p>
+  <button class="alt wide" id="google">Continue with Google</button><p class="mute small" style="text-align:center;margin:12px 0">or use your email</p>
+  <form id="f"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+  <button type="submit" class="wide">Sign in</button></form><div class="row" style="justify-content:space-between"><button class="link" id="new">Create an account</button><button class="link" id="forgot">Forgot password</button></div></div>`);
+  let create=false;
+  on('#google',async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here()}});if(error)throw error});
+  on('#new',()=>{create=!create;$('#f [type=submit]').textContent=create?'Create account':'Sign in';$('#new').textContent=create?'I already have an account':'Create an account';$('#f [name=pw]').autocomplete=create?'new-password':'current-password'});
+  on('#forgot',async()=>{const e=$('#f [name=email]');if(!e.reportValidity())return;const{error}=await sb.auth.resetPasswordForEmail(e.value,{redirectTo:here()});if(error)throw error;note('Check your email for a link to set a new password.')});
+  on('#f',async f=>{const c={email:f.email.value.trim(),password:f.pw.value};
+    const{data,error}=create?await sb.auth.signUp({...c,options:{emailRedirectTo:here()}}):await sb.auth.signInWithPassword(c);
+    if(error)throw error;if(!data.session)return note('Check your email to confirm your account, then come back to this page.');await boot()},'submit');
+}
+function note(t){fail(t);$('#msg').className='err ok'}
+
+function joinForm(inv){
+  const p=inv&&inv.kind==='pastor',nm=user.user_metadata?.full_name||user.user_metadata?.name||'';
+  show(`<h1>${inv?(p?'Join as their pastor or leader':`Join ${esc(inv.names)}`):'Start your assessment'}</h1>
+  <form id="f" class="card"><label>${p?'Your name, as they know you':'Your first name'}<input name="name" maxlength="60" required value="${esc(p?nm:nm.split(' ')[0])}"></label>
+  ${inv?'':`<label>Your fiancé or fiancée's first name<input name="partner" maxlength="60" required></label><label>Wedding date, if you have one<input name="date" type="date"></label>`}
+  ${p?'':consent}<button type="submit" class="wide">${p?'Join this couple':'Continue'}</button></form>${inv?'<button class="link" id="skip">This invite isn\'t for me</button>':''}`);
+  on('#skip',async()=>{clearCode();await boot()});
+  on('#f',async f=>{
+    if(inv)await rpc('mg_join',{p_code:code,p_name:f.elements.name.value,p_consent:p?false:f.ok.checked});
+    else await rpc('mg_start',{p_name:f.elements.name.value,p_partner_name:f.partner.value,p_wedding:f.date.value||null,p_consent:f.ok.checked});
+    clearCode();await boot()},'submit');
+}
+
+function share(id,label,url,text){return `<div class="row"><button data-share="${id}">${label}</button><button class="alt" data-copy="${id}">Copy link</button></div>`}
+function bindShare(id,url,text){
+  const copy=async()=>{try{await navigator.clipboard.writeText(url);note('Link copied. Paste it in a text or email.')}catch(e){prompt('Copy this link:',url)}};
+  on(`[data-copy=${id}]`,copy);
+  on(`[data-share=${id}]`,async()=>{if(!navigator.share)return copy();try{await navigator.share({text,url})}catch(e){if(e.name!=='AbortError')await copy()}});
+}
+
+async function home(){
+  me=await rpc('mg_me');const c=me.couple;let h='';
+  if(c){
+    const pn=esc(c.partner_name),both=c.finished&&c.partner_finished;
+    h+=`<h1>${esc(c.name)} &amp; ${pn}</h1>${c.wedding_date?`<p class="mute">Wedding day: ${day(c.wedding_date)}</p>`:''}
+    <section class="card dark"><p class="gold">Your next step</p>${both?`<h2>Your results are ready</h2><p class="mute">Set aside an hour and open them together.</p><button id="results">See our results</button>`
+      :!c.finished?`<h2>${c.answered?'Keep going':'Take the assessment'}</h2><p class="mute">${c.answered?`${c.answered} of ${me.active} answered.`:'Answer on your own, not together. About 10 minutes.'}</p><button id="take">${c.answered?'Continue':'Begin'}</button>`
+      :`<h2>Waiting on ${pn}</h2><p class="mute">You're done. Your results open when ${pn} finishes.</p><button id="again">Check again</button>`}</section>
+    <section class="card"><h2>Your progress</h2><div class="step"><span>${esc(c.name)}</span><strong>${c.finished?'Finished':`${c.answered} of ${me.active}`}</strong></div><div class="step"><span>${pn}</span><strong>${c.partner_finished?'Finished':c.partner_joined?'Joined':'Not joined yet'}</strong></div>
+    ${c.partner_joined?'':`<p class="small mute" style="margin-top:10px">Send ${pn} this private link to join you.</p>${share('partner',`Invite ${pn}`)}`}</section>
+    <section class="card"><h2>Your pastor or leader</h2>${c.pastors.map(p=>`<div class="step"><span><strong>${esc(p.name)}</strong><br><span class="small mute">${esc(p.email)}</span><br><span class="small">${p.approved?'Approved by both of you':p.i_approved?`Waiting for ${pn} to approve`:'Needs your approval to see both your answers'}</span></span><span class="row">${p.i_approved?'':`<button data-ok="${p.user_id}">Approve</button>`}<button class="link" data-no="${p.user_id}">Remove</button></span></div>`).join('')}
+    ${c.pastors.length<2?`<p class="mute small">${c.pastors.length?'You can add one more, such as their spouse.':'Invite the person preparing you for marriage. They see your answers only after you both approve them here.'}</p>${share('pastor','Invite a pastor')}`:''}</section>
+    <p><button class="link small" id="leave">Delete my answers and leave</button></p>`;
+  }
+  if(me.pastoring.length)h+=`<h${c?2:1}>Couples you are walking with</h${c?2:1}>`+me.pastoring.map((p,i)=>{const ps=p.partners||[],done=ps.length===2&&ps.every(x=>x.finished);return `<section class="card"><h2>${ps.map(x=>esc(x.name)).join(' &amp; ')}</h2>${p.wedding_date?`<p class="mute small">Wedding day: ${day(p.wedding_date)}</p>`:''}${ps.map(x=>`<div class="step"><span>${esc(x.name)}</span><strong>${x.finished?'Finished':`${x.answered} of ${me.active}`}</strong></div>`).join('')}${p.approved&&done?`<button data-view="${p.couple_id}">See their answers</button>`:`<p class="small mute">${p.approved?'Their answers open when they have both finished.':'Waiting for both of them to approve you.'}</p>`}</section>`}).join('');
+  if(!c&&me.pastoring.length)h+='<button class="link" id="own">Start my own assessment</button>';
+  if(me.is_admin)h+='<p><a href="marriage-admin.html">Edit questions and see the pilot</a></p>';
+  show(h);
+  if(c){bindShare('partner',link(c.partner_code),'Take this engaged couples assessment with me:');bindShare('pastor',link(c.pastor_code),'Would you walk with us as we prepare for marriage?')}
+  on('#take',take);on('#results',results);on('#again',home);on('#own',()=>joinForm());
+  on('[data-ok]',async b=>{await rpc('mg_decide_pastor',{p_pastor:b.dataset.ok,p_ok:true});await home()});
+  on('[data-no]',async b=>{if(b.dataset.sure){await rpc('mg_decide_pastor',{p_pastor:b.dataset.no,p_ok:false});await home()}else{b.dataset.sure=1;b.textContent='Tap again to remove'}});
+  on('#leave',async b=>{if(b.dataset.sure){await rpc('mg_leave');await boot()}else{b.dataset.sure=1;b.textContent='This cannot be undone. Tap again to delete my answers and leave.'}});
+  on('[data-view]',b=>pastorView(b.dataset.view));
+}
+
+async function take(){
+  const qs=await rpc('mg_my_questions');let i=qs.findIndex(q=>!q.value);if(i<0)i=qs.length;
+  const n=me.couple.partner_name;
+  const named=s=>esc(s).replace(/my fiancé\(e\)/gi,()=>esc(n));
+  const draw=()=>{
+    if(i>=qs.length)return safety(()=>{i=qs.length-1;draw()});
+    const q=qs[i];show(`<p class="mute small" style="margin:0" aria-live="polite">${i+1} of ${qs.length}</p><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><h1 class="q" tabindex="-1">${named(q.body)}</h1>
+    <div class="scale">${OPTS.map((o,k)=>`<button data-v="${k+1}" aria-pressed="${q.value===k+1}">${o}</button>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:18px"><button class="link" id="back">${i?'Back':'Home'}</button><button class="link" id="later">Save and finish later</button></div>`);
+    $('.q').focus({preventScroll:true});
+    let busy=false;
+    on('[data-v]',async b=>{if(busy)return;busy=true;try{const v=+b.dataset.v;await rpc('mg_save',{p_question:q.id,p_value:v});q.value=v;i++;draw()}finally{busy=false}});
+    on('#back',()=>i?(i--,draw()):home());on('#later',home);
+  };draw();
+}
+
+// These answers are never saved or sent anywhere.
+function safety(back){
+  const Q=[`I sometimes feel afraid of my fiancé(e).`,`My fiancé(e) has hit, pushed, or threatened me, or forced me into something sexual.`,`I feel controlled by my fiancé(e), or pressured to go through with this wedding.`];
+  show(`<h1>Three private questions</h1><p>Only you see these. Your answers are <strong>not saved</strong> and not shared with your partner or pastor.</p><form id="f">${Q.map((q,i)=>`<fieldset class="card" style="margin-inline:0"><legend style="float:left;width:100%;font-weight:600;padding:0;margin-bottom:12px">${q}</legend><div class="row" style="clear:both;gap:26px">${['Yes','No'].map(v=>`<label class="check" style="margin:0;align-items:center"><input type="radio" name="s${i}" value="${v}" required style="width:22px;height:22px;margin:0">${v}</label>`).join('')}</div></fieldset>`).join('')}<button type="submit" class="wide">Continue</button></form><button class="link" id="back">Back</button>`);
+  on('#back',back);on('#f',f=>[0,1,2].some(i=>f['s'+i].value==='Yes')?help(turnIn):turnIn(),'submit');
+}
+function help(next){
+  show(`<div class="row" style="justify-content:flex-end"><button id="exit">Leave this page now</button></div><h1 style="margin-top:14px">You don't have to face this alone</h1><p>Being afraid, hurt, or controlled is not God's design for marriage, and it is not your fault. You can talk to a trained advocate for free, any time.</p>
+  <section class="card"><h2>National Domestic Violence Hotline</h2><p>Call <a href="tel:18007997233">800-799-7233</a><br>Text START to <a href="sms:88788">88788</a><br>Chat at <a href="https://www.thehotline.org/" rel="noreferrer">thehotline.org</a></p><p style="margin:0">If you are in danger right now, call <a href="tel:911">911</a>.</p></section>
+  <p class="mute small">If someone may check your phone or computer, call from a device they can't see. We don't save or send anything about this page.</p><button class="alt" id="next">${next?'Continue':'Back'}</button>`);
+  on('#exit',()=>location.replace('https://www.google.com/search?q=weather'));on('#next',()=>next?next():boot());
+}
+function turnIn(){
+  show(`<h1>Ready to turn in your answers?</h1><p>You can't change them after this. Your results open when you have both finished.</p><div class="row"><button id="go">Turn in my answers</button><button class="alt" id="rev">Not yet</button></div>`);
+  on('#go',async()=>{await rpc('mg_submit');await home()});on('#rev',home);
+}
+const levelCards=L=>['build','talk','strong'].map(k=>{const x=L.filter(l=>l.level===k);return x.length?`<h2 style="margin-top:28px">${LV[k]}</h2>`+x.map(l=>`<section class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h3>${esc(l.name)}</h3><span class="pill ${k}">${LV[k]}</span></div><p class="gold">${esc(l.verse)}</p><p style="margin:0"><strong>Talk about it:</strong> ${esc(l.talk)}</p></section>`).join(''):''}).join('');
+async function results(){
+  const L=await rpc('mg_results'),c=me.couple,n=k=>L.filter(l=>l.level===k).length;
+  show(`<button class="link" id="home">Back</button><h1>Your results together</h1><p>You are strong together in ${n('strong')} of ${L.length} safeguards. Start at the top and take one conversation at a time.</p><p class="mute small">These results guide your conversations. They don't predict how your marriage will go.</p>${levelCards(L)}
+  <section class="card"><h2>${c.feedback_given?'Thank you for your feedback':'Help us make this better'}</h2>${c.feedback_given?'':`<form id="f"><label>How clear were the questions?<select name="r" required><option value="">Choose one</option><option value="5">Very clear</option><option value="4">Mostly clear</option><option value="3">Some were confusing</option><option value="2">Many were confusing</option><option value="1">Very confusing</option></select></label><label>What would you change?<textarea name="t" rows="4" maxlength="2000"></textarea></label><button type="submit">Send feedback</button></form>`}</section><button class="alt" id="print">Print</button>`);
+  on('#home',home);on('#print',()=>print());on('#f',async f=>{await rpc('mg_send_feedback',{p_rating:+f.r.value,p_comment:f.t.value});c.feedback_given=true;f.outerHTML='<p>Thank you. We got it.</p>'},'submit');
+}
+async function pastorView(id){
+  const d=await rpc('mg_pastor_view',{p_couple:id}),[a,b]=d.partners,by={};
+  d.answers.forEach(x=>{const q=(by[x.sg]??={})[x.id]??={bodies:[],v:[]};if(!q.bodies.includes(x.body))q.bodies.push(x.body);q.v.push({n:x.consent_at,val:x.value,s:x.agree_is_strong?x.value:6-x.value})});
+  const order=[...new Set(d.answers.map(x=>x.consent_at))].sort();
+  const cell=(q,i)=>{const v=q.v.find(x=>x.n===order[i]);return v?`<td class="n ${v.s<=2?'flag':''}">${v.val}</td>`:'<td class="n">-</td>'};
+  show(`<button class="link" id="home">Back</button><h1>${esc(a)} &amp; ${esc(b)}</h1><p>1 is strongly disagree and 5 is strongly agree. Shaded answers are ones to ask about.</p><p class="mute small">They trusted you with this. Please keep it private, except when someone's safety is at risk.</p>
+  ${d.levels.map(l=>`<section class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2>${esc(l.name)}</h2><span class="pill ${l.level}">${LV[l.level]}</span></div><table><thead><tr><th>Statement</th><th class="n">${esc(a)}</th><th class="n">${esc(b)}</th></tr></thead><tbody>${Object.values(by[l.id]||{}).map(q=>`<tr><td>${q.bodies.map(esc).join('<br>')}</td>${cell(q,0)}${cell(q,1)}</tr>`).join('')}</tbody></table><p style="margin:12px 0 0"><strong>Ask them:</strong> ${esc(l.talk)}</p></section>`).join('')}<button class="alt" id="print">Print</button>`);
+  on('#home',home);on('#print',()=>print());
+}
+function newPassword(){show(`<h1>Set a new password</h1><form id="f" class="card"><label>New password<input name="pw" type="password" minlength="6" autocomplete="new-password" required></label><button type="submit">Save password</button></form>`);
+  on('#f',async f=>{const{error}=await sb.auth.updateUser({password:f.pw.value});if(error)throw error;recovering=false;await boot()},'submit')}
+
+let recovering=/type=recovery/.test(location.hash);
+async function boot(){
+  try{
+    const{data:{session}}=await sb.auth.getSession();user=session?.user;$('#out').hidden=!user;
+    if(recovering&&user)return newPassword();
+    let inv=null;if(code){inv=await rpc('mg_invite',{p_code:code});if(!inv)clearCode()}
+    if(!user){landing(inv);return}
+    me=await rpc('mg_me');
+    if(inv){const mine=me.couple&&[me.couple.partner_code,me.couple.pastor_code].includes(code);if(!mine)return joinForm(inv);clearCode();await home();if(inv.kind==='pastor')note('That link is for your pastor. Send it to them instead of opening it yourself.');return}
+    if(!me.couple&&!me.pastoring.length)return joinForm();
+    await home();
+  }catch(e){show('<h1>We couldn\'t load this page</h1><button id="retry">Try again</button>');fail(e);on('#retry',boot)}
+}
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(boot,0)}});
+on('#out',async()=>{await sb.auth.signOut();clearCode();await boot()});on('#help',()=>help());
+boot();
+</script></body></html>
