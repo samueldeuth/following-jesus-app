@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>365 Days with Jesus Journal</title>
+<meta name="description" content="Read the Bible, write your SOAP, and look back at what God has said. A year with Jesus, saved to your Following Jesus profile.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light;--k:#0a0a0a;--g:#555;--l:#d9d9d9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--k);font:400 16px/1.5 Inter,system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid #c89b3c;outline-offset:2px}
+h1,h2,.big,.L{font-family:Archivo,Arial,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:.95;margin:0}
+h1{font-size:56px;outline:0}h2{font-size:24px;letter-spacing:-.025em;margin:0 0 6px}
+p{margin:0}a{color:inherit}
+main{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.pad{padding:24px 22px}.stack{display:flex;flex-direction:column;gap:22px}
+.dark{background:var(--k);color:#fff}.grey{background:#ececec}
+.sm{font-size:14px}.mut{color:var(--g)}.dark .mut{color:#d0d0d0}
+.top{padding:calc(20px + env(safe-area-inset-top)) 22px 16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.ic{width:44px;height:44px;display:grid;place-items:center;margin-left:-12px}.ic svg,nav svg{fill:none;stroke:currentColor;stroke-width:2;width:24px;height:24px}
+.ic:disabled{opacity:.3}
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 18px;background:var(--k);color:#fff;font:700 17px Archivo,Arial,sans-serif;text-align:center;border:1.5px solid var(--k)}
+.btn.w{background:#fff;color:var(--k)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:flex;width:100%;min-height:64px;padding:12px 0;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--l)}.item b{display:block}
+.prog{height:5px;background:#3a3a3a;margin-top:10px}.prog i{display:block;height:5px;background:#fff}
+.rd{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--l)}.rd label{display:flex;align-items:center;gap:12px;flex:1;min-height:50px;font-weight:600;cursor:pointer}
+input[type=checkbox]{width:23px;height:23px;margin:0;accent-color:var(--k);flex:none}
+.lnk{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600}
+.hero .big{font-size:clamp(38px,11.5vw,60px);margin:6px 0 10px;overflow-wrap:break-word}.hero p{font-size:18px;line-height:1.4}.hero b{display:block;margin-top:8px;font-size:14px}
+.f{display:grid;grid-template-columns:50px minmax(0,1fr)}.f .L{font-size:46px;line-height:.85}
+.f label,.fl label{display:block;margin-bottom:8px}.f label b{display:block;font-size:13px}
+textarea,.in{display:block;width:100%;border:1.5px solid #8a8a8a;border-radius:0;padding:11px 12px;background:#fff;font-size:16px;line-height:1.5}textarea{min-height:92px;resize:vertical;overflow:hidden}
+.ph{position:relative;background:#111;color:#fff;overflow:hidden}.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.48)}.ph>div{position:relative}
+.dv p{font-size:18px;line-height:1.58}.call{font:800 30px/1.04 Archivo,Arial,sans-serif;letter-spacing:-.035em;padding:24px 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{flex:1;min-height:44px;padding:0 10px;border:1.5px solid var(--k);font-size:14px;font-weight:600;text-align:center}.chips [aria-pressed=true]{background:var(--k);color:#fff}
+.note{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--l)}.note .t{font:800 23px Archivo,Arial,sans-serif;letter-spacing:-.03em}.note b,.note span.s{display:block}
+.pre{white-space:pre-line;font-size:17px;overflow-wrap:anywhere}
+.wk{background:var(--k);color:#fff;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 12px;font-weight:700;font-size:14px;margin-top:16px}
+.dr{display:grid;grid-template-columns:24px 40px minmax(0,1fr);align-items:center;width:100%;min-height:48px;border-bottom:1px solid var(--l);font-size:14px;gap:6px}.dr i{width:16px;height:16px;border:1.5px solid var(--k)}.dr.on i{background:var(--k)}.dr.now{background:#ececec}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st .big{font-size:40px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#050505;color:#c9c9c9;padding-bottom:env(safe-area-inset-bottom);z-index:5}nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}nav button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}nav svg{stroke-width:1.6;width:22px;height:22px}nav [aria-current]{color:#d8ac4e}
+dialog{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;height:100%;max-height:100%;background:#fff;color:var(--k)}dialog::backdrop{background:rgba(0,0,0,.6)}.rb{font-size:19px;line-height:1.7}.rb sup{font-size:12px;font-weight:700;margin-right:4px}.rb h2{margin:26px 0 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.err{background:#fff3cd;color:#3d2f00;padding:12px 22px;font-size:14px;font-weight:600}
+@media(max-width:350px){h1{font-size:46px}}
+</style>
+</head>
+<body>
+<div class="err" id="warn" role="status" hidden></div>
+<main id="app"><div class="pad"><p>Loading your journal…</p></div></main>
+<nav id="nav" aria-label="Journal" hidden><div></div></nav>
+<dialog id="reader" aria-label="Bible reading"></dialog>
+<script>
+(function(){
+'use strict';
+var SB=window.supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C');
+var C=null,user=null,E={},pend={},ready=false,saving=false,timer=null,failed=false,q='',filt='All',lastMain='today';
+var $=function(s,r){return(r||document).querySelector(s)},app=$('#app');
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var pad=function(n,w){return String(n).padStart(w,'0')},dk=function(d){return'd'+pad(d,3)},wkk=function(w){return'w'+pad(w,2)},mk=function(m){return'm'+pad(m,2)};
+var SOAP=[['scripture','S','Scripture','Write out the verse that stood out to you.'],['observation','O','Observation'],['application','A','Application'],['prayer','P','Prayer']];
+var MQ=[['spoke','What did God speak to me most clearly this month?'],['answered','What prayers did He answer?'],['asking','What am I asking God for now?'],['carry','What is one thing I will carry with me?']];
+var YQ=[['different','How am I different than I was on Day 1?'],['biggest','What are the biggest things God did this year?'],['helped','Who did I help follow Jesus?'],['next','What is God inviting me into next?']];
+var ico=function(d){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'},BACK='M15 5l-7 7 7 7',FWD='M9 5l7 7-7 7';
+
+/* ---------- saving ---------- */
+var pkey=function(){return'fj_journal_pending_'+user.id};
+function ent(k){return E[k]||(E[k]={fields:{},favorite:false,done:false})}
+function val(k,f){return(E[k]&&E[k].fields[f])||''}
+function store(){try{Object.keys(pend).length?localStorage.setItem(pkey(),JSON.stringify(pend)):localStorage.removeItem(pkey())}catch(e){}}
+function change(k,ch){
+  var e=ent(k),p=pend[k]||(pend[k]={fields:{}});
+  if(ch.fields)Object.keys(ch.fields).forEach(function(f){e.fields[f]=ch.fields[f];p.fields[f]=ch.fields[f]});
+  if('favorite'in ch)e.favorite=p.favorite=ch.favorite;
+  if('done'in ch)e.done=p.done=ch.done;
+  e.at=new Date().toISOString();store();label();clearTimeout(timer);timer=setTimeout(flush,800);
+}
+async function flush(){
+  if(!user||saving)return;var keys=Object.keys(pend);if(!keys.length){label();return}
+  saving=true;clearTimeout(timer);var bad=false,who=user.id;
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i],sent=JSON.parse(JSON.stringify(pend[k])),r;
+    try{r=await SB.rpc('save_journal_entry',{p_key:k,p_fields:sent.fields,p_favorite:'favorite'in sent?sent.favorite:null,p_done:'done'in sent?sent.done:null})}catch(e){r={error:e}}
+    if(!user||user.id!==who){saving=false;return}
+    if(r.error){bad=true;console.error('Journal save failed',r.error);break}
+    var p=pend[k];Object.keys(sent.fields).forEach(function(f){if(p.fields[f]===sent.fields[f])delete p.fields[f]});
+    ['favorite','done'].forEach(function(f){if(f in sent&&p[f]===sent[f])delete p[f]});
+    if(!Object.keys(p.fields).length&&!('favorite'in p)&&!('done'in p))delete pend[k];
+    store();
+  }
+  saving=false;failed=bad;label();
+  if(Object.keys(pend).length){clearTimeout(timer);timer=setTimeout(flush,bad?15000:300)}
+}
+function label(){var n=Object.keys(pend).length,t=failed&&n?'Not saved yet. We’ll keep trying.':n?'Saving…':'Saved to your profile';document.querySelectorAll('[data-save]').forEach(function(e){if(e.textContent!==t)e.textContent=t});
+  var w=$('#warn');if(failed&&n){w.textContent='We can’t reach your profile right now. Your writing is kept on this device and will save when you’re back online.';w.hidden=false}else if(ready)w.hidden=true}
+document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
+window.addEventListener('online',flush);
+window.addEventListener('beforeunload',function(e){if(failed&&Object.keys(pend).length){e.preventDefault();e.returnValue=''}});
+
+/* ---------- which day ---------- */
+function dnum(y,m,d){return Math.round(Date.UTC(y,m,d)/864e5)}
+function today(){
+  var n=new Date(),y=n.getFullYear(),s=E.settings&&E.settings.fields||{},t=dnum(y,n.getMonth(),n.getDate());
+  if(s.mode==='custom'&&/^\d{4}-\d\d-\d\d$/.test(s.start||'')){var a=s.start.split('-').map(Number);return Math.max(1,Math.min(365,t-dnum(a[0],a[1]-1,a[2])+1))}
+  var d=t-dnum(y,0,1)+1,leap=new Date(y,1,29).getMonth()===1;if(leap&&d>=60)d--;return d;
+}
+function iso(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1,2)+'-'+pad(n.getDate(),2)}
+function custom(){return E.settings&&E.settings.fields.mode==='custom'}
+function dateOf(d){
+  var s=E.settings&&E.settings.fields;
+  if(custom()){var a=s.start.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]+d-1).toLocaleDateString('en-US',{month:'long',day:'numeric'})}
+  return C.days[d-1].date;
+}
+/* Readings already checked off in the app's 365 plan on this device show as checked here. */
+function appRead(d,i){try{var p=JSON.parse(localStorage.getItem('fj_main_planProgress')||'null');if(!p)return false;if((p.completedDays||[]).indexOf(d)>-1)return true;var g=groups(d)[i],sd=(p.segmentDone||{})[d]||[];return g.idx.every(function(x){return sd[x]})}catch(e){return false}}
+function groups(d){var o=[],kind=function(b){return b==='PSA'||b==='PRO'?1:/^(MAT|MRK|LUK|JHN|ACT|ROM|[12]CO|GAL|EPH|PHP|COL|[12]TH|[12]TI|TIT|PHM|HEB|JAS|[12]PE|[123]JN|JUD|REV)$/.test(b)?2:0};
+  C.days[d-1].plan_refs.forEach(function(r,i){var k=kind(r.slice(0,3)),g=o.find(function(x){return x.k===k});if(!g)o.push(g={k:k,refs:[],idx:[]});g.refs.push(r);g.idx.push(i)});
+  o.sort(function(a,b){return a.k-b.k});return o}
+function isRead(d,i){var v=E[dk(d)]&&E[dk(d)].fields['read'+(i+1)];return v===true||v===false?v:appRead(d,i)}
+
+/* ---------- pieces ---------- */
+function parts(k){if(k[0]==='d')return SOAP.map(function(s){return[s[1],s[2],val(k,s[0])]});if(k[0]==='w'){var w=C.weeks[+k.slice(1)-1];return w.questions.map(function(t,i){return[i+1,t,val(k,'q'+(i+1))]})}return(k==='year'?YQ:MQ).map(function(x,i){return[i+1,x[1],val(k,x[0])]})}
+function hasText(k){return k!=='settings'&&parts(k).some(function(p){return String(p[2]).trim()})}
+function meta(k){var n=+k.slice(1);if(k==='year')return{t:'My year',s:'Look back',ref:'My year with Jesus',v:'',type:'Look back',go:'year'};
+  if(k[0]==='d')return{t:'Day '+n,s:dateOf(n),ref:C.days[n-1].verse.ref,v:C.days[n-1].verse.text,type:'Daily',go:'day/'+n};
+  if(k[0]==='w')return{t:'Week '+n,s:C.weeks[n-1].title,ref:C.weeks[n-1].verse.ref,v:C.weeks[n-1].verse.text,type:'Weekly',go:'week/'+n};
+  return{t:C.months[n-1].month,s:'Look back',ref:'Look back at '+C.months[n-1].month,v:'',type:'Look back',go:'month/'+n}}
+var order=function(k){var n=+k.slice(1);return k==='year'?999:k[0]==='d'?n:k[0]==='w'?n*7-6.5:C.months[n-1].first_day+C.months[n-1].days-.5};
+var ta=function(k,f,lab,id,ph){return'<textarea id="'+id+'" data-k="'+k+'" data-f="'+f+'" maxlength="8000"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(val(k,f))+'</textarea>'};
+var saveNote='<p class="sm mut" data-save role="status"></p>';
+var head=function(back,extra){return'<div class="bar"><button class="ic" data-go="'+back+'" aria-label="Back">'+ico(BACK)+'</button>'+(extra||'')+'</div>'};
+function verse(v){var t=v.text,i=t.indexOf(v.callout),a=i<0?'':t.slice(0,i).trim(),b=v.callout,c=i<0?t:t.slice(i+b.length).trim(),m=c.match(/^([,.;:?!’”—]+)([\s\S]*)$/);if(m){b+=m[1];c=m[2].trim()}m=a.match(/^([\s\S]*?)([“‘]+)$/);if(m){b=m[2]+b;a=m[1].trim()}
+  return(a?'<p>'+esc(a)+'</p>':'')+'<div class="big">'+esc(b)+'</div>'+(c?'<p>'+esc(c)+'</p>':'')+'<b>'+esc(v.ref)+'</b>'}
+var doneCount=function(){return Object.keys(E).filter(function(k){return k[0]==='d'&&E[k].done}).length};
+var noteKeys=function(){return Object.keys(E).filter(hasText)};
+
+/* ---------- screens ---------- */
+var S={};
+S.today=function(){var d=today(),x=C.days[d-1],w=x.week,n=doneCount(),k=dk(d);
+  var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=d>=mo.first_day+mo.days-3;
+  return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+n+' of 365 days finished</span></div><div class="prog"><i style="width:'+n/3.65+'%"></i></div></div>'+
+  '<div class="pad stack"><div class="grey pad stack" style="gap:12px"><div class="big" style="font-size:38px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
+  '<div><h2>This week</h2><button class="item" data-go="week/'+w+'"><span><b>'+esc(C.weeks[w-1].title)+'</b>Week '+w+' devotional and questions</span>'+ico2()+'</button>'+
+  (last?'<button class="item" data-go="month/'+(m+1)+'"><span><b>Look back at '+mo.month+'</b>What did God do this month?</span>'+ico2()+'</button>':'')+(d>=363?'<button class="item" data-go="year"><span><b>My year with Jesus</b>Look back at the whole year</span>'+ico2()+'</button>':'')+
+  '<button class="item" data-go="notes"><span><b>My notes</b>Look back at what God has said</span>'+ico2()+'</button></div></div>'};
+function ico2(){return'<span class="ic" style="margin:0 -10px 0 0" aria-hidden="true">'+ico(FWD)+'</span>'}
+S.day=function(n){n=clamp(n,365);var x=C.days[n-1],k=dk(n),dn=E[k]&&E[k].done;
+  return'<div class="top">'+head('today','<span class="bar" style="gap:0"><button class="ic" style="margin:0" data-go="day/'+(n-1)+'" aria-label="Previous day"'+(n<2?' disabled':'')+'>'+ico(BACK)+'</button><button class="ic" style="margin:0 -12px 0 0" data-go="day/'+(n+1)+'" aria-label="Next day"'+(n>364?' disabled':'')+'>'+ico(FWD)+'</button></span>')+'<div class="row" style="border-bottom:2px solid;padding-bottom:12px"><h1 tabindex="-1">Day '+n+'</h1><b class="sm">'+esc(dateOf(n))+'</b></div>'+
+  x.readings.map(function(r,i){return'<div class="rd"><label><input type="checkbox" data-read="'+n+'|'+i+'"'+(isRead(n,i)?' checked':'')+'>'+esc(r)+'</label><button class="lnk" data-open="'+n+'|'+i+'" aria-label="Read '+esc(r)+'">Read</button></div>'}).join('')+'</div>'+
+  '<div class="hero pad '+(n%2?'grey':'dark')+'">'+verse(x.verse)+'</div><div class="pad stack">'+
+  SOAP.map(function(s){var pr=s[3]||x.prompts[s[0]];return'<div class="f"><div class="L" aria-hidden="true">'+s[1]+'</div><div><label for="f_'+s[0]+'"><b>'+s[2]+'</b>'+esc(pr)+'</label>'+ta(k,s[0],'','f_'+s[0])+'</div></div>'}).join('')+saveNote+
+  '<button class="btn'+(dn?' w':'')+'" data-done="'+n+'">'+(dn?'Day '+n+' finished. Tap to undo':'Finish Day '+n)+'</button></div>'};
+S.week=function(n){n=clamp(n,52);var x=C.weeks[n-1],k=wkk(n);
+  return'<div class="ph"><img src="/assets/nature/'+C.photos[n-1]+'.jpg" alt=""><div class="hero top" style="padding-bottom:30px">'+head('today')+verse(x.verse)+'</div></div>'+
+  '<div class="pad stack dv" style="gap:15px"><b class="sm">Week '+n+'</b><h1 tabindex="-1" style="font-size:46px;margin:-8px 0 2px">'+esc(x.title)+'</h1>'+x.devotional.slice(0,2).map(p_).join('')+'</div><div class="dark call">'+esc(x.pull_quote)+'</div><div class="pad stack dv" style="gap:15px">'+x.devotional.slice(2).map(p_).join('')+'</div>'+
+  '<div class="pad stack" style="padding-top:0">'+x.questions.map(function(t,i){return'<div class="f"><div class="L" aria-hidden="true">'+(i+1)+'</div><div><label for="q'+i+'" style="font-weight:700">'+esc(t)+'</label>'+ta(k,'q'+(i+1),'','q'+i)+'</div></div>'}).join('')+saveNote+'</div>'+
+  '<div class="dark pad"><b class="sm">Say it out loud</b><p class="big" style="font-size:29px;line-height:1.08;margin-top:10px">'+esc(x.confession)+'</p></div><div class="pad"><button class="btn" data-go="day/'+x.days[0]+'">Go to Day '+x.days[0]+'</button></div>'};
+function p_(t){return'<p>'+esc(t)+'</p>'}
+function look(k,title,qs,back){return'<div class="top">'+head(back)+'<h1 tabindex="-1">'+esc(title)+'</h1></div><div class="pad stack" style="padding-top:8px">'+qs.map(function(x,i){return'<div class="fl"><label for="l'+i+'"><b>'+esc(x[1])+'</b></label>'+ta(k,x[0],'','l'+i)+'</div>'}).join('')+saveNote+'</div>'}
+S.month=function(n){n=clamp(n,12);return look(mk(n),'Look back at '+C.months[n-1].month,MQ,'plan')};
+S.year=function(){return look('year','My year with Jesus',YQ,'plan')};
+S.plan=function(){var t=today(),h='<div class="top"><h1 tabindex="-1">365 days</h1><p style="margin-top:10px">'+(custom()?'Your own pace':'Following the calendar')+'. Today is Day '+t+'.</p></div><div class="pad" style="padding-top:0">';
+  C.months.forEach(function(m,mi){h+='<h2 style="font-size:34px;margin:30px 0 0">'+(custom()?'Month '+(mi+1):m.month)+'</h2>';
+    for(var i=0;i<m.days;i++){var d=m.first_day+i,x=C.days[d-1];if((d-1)%7===0&&d<365)h+='<button class="wk" data-go="week/'+x.week+'"><span>Week '+x.week+': '+esc(C.weeks[x.week-1].title)+'</span><span>Open</span></button>';
+      var on=E[dk(d)]&&E[dk(d)].done;h+='<button class="dr'+(on?' on':'')+(d===t?' now':'')+'" data-go="day/'+d+'"'+(d===t?' id="now"':'')+'><i aria-hidden="true"></i><b>'+d+'</b><span>'+esc(x.readings.join(', '))+(on?'<span class="sr"> Finished</span>':'')+'</span></button>'}
+    h+='<button class="item" data-go="month/'+(mi+1)+'"><span><b>Look back at '+m.month+'</b></span>'+ico2()+'</button>'});
+  return h+'<button class="item" data-go="year"><span><b>My year with Jesus</b></span>'+ico2()+'</button></div>'};
+S.notes=function(){return'<div class="top stack" style="gap:14px"><h1 tabindex="-1">My notes</h1><label class="sr" for="nq">Search my notes</label><input class="in" id="nq" type="search" placeholder="Search a word, verse, or day" value="'+esc(q)+'"><div class="chips">'+['All','Daily','Weekly','Favorites'].map(function(f){return'<button data-filt="'+f+'" aria-pressed="'+(filt===f)+'">'+f+'</button>'}).join('')+'</div></div><div class="pad" style="padding-top:0" id="nl">'+notesList()+'</div>'};
+function notesList(){var s=q.trim().toLowerCase(),all=noteKeys().sort(function(a,b){return order(b)-order(a)}),L=all.filter(function(k){var m=meta(k);if(filt==='Favorites'?!E[k].favorite:filt!=='All'&&m.type!==filt)return false;return!s||(m.t+' '+m.s+' '+m.ref+' '+m.v+' '+parts(k).map(function(p){return p[2]}).join(' ')).toLowerCase().indexOf(s)>-1});
+  if(!all.length)return'<p style="padding:20px 0">Nothing here yet. Write your first SOAP and it will show up here.</p><button class="btn" data-go="day/'+today()+'">Start Day '+today()+'</button>';
+  return'<p class="sm mut" role="status">'+L.length+(L.length===1?' note':' notes')+'</p><div style="border-top:2px solid;margin-top:8px">'+(L.map(function(k){var m=meta(k),ps=parts(k).map(function(p){return String(p[2]).trim()}),t=(k[0]==='d'&&ps[1])||ps.find(Boolean)||'';if(t.length>110)t=t.slice(0,108).trim()+'…';
+    return'<button class="note" data-go="note/'+k+'"><span class="row"><span class="t">'+esc(m.t)+'</span><span class="sm mut">'+esc(m.s)+'</span></span><b>'+esc(m.ref)+(E[k].favorite?' · Favorite':'')+'</b><span class="s">'+esc(t)+'</span></button>'}).join('')||'<p style="padding:20px 0">No notes match that. Try another word, or tap All.</p>')+'</div>'}
+S.note=function(k){if(!E[k]||k==='settings')return S.notes();var m=meta(k);
+  return'<div class="dark top" style="padding-bottom:24px"><div class="bar"><button data-go="notes" style="display:flex;align-items:center;font-weight:600;min-height:44px"><span class="ic" aria-hidden="true">'+ico(BACK)+'</span>My notes</button></div><div class="row"><h1 tabindex="-1">'+esc(m.t)+'</h1><b class="sm">'+esc(m.s)+'</b></div>'+(m.v?'<p style="margin-top:14px;font-size:18px">'+esc(m.v)+'</p><b class="sm">'+esc(m.ref)+'</b>':'')+'</div><div class="pad stack">'+
+  parts(k).map(function(p){return'<div class="f"><div class="L" aria-hidden="true">'+p[0]+'</div><div><b class="sm">'+esc(p[1])+'</b><div class="pre'+(String(p[2]).trim()?'':' mut')+'">'+(esc(String(p[2]).trim())||'Nothing written yet')+'</div></div></div>'}).join('')+
+  '<div class="two"><button class="btn" data-go="'+m.go+'">Edit</button><button class="btn w" data-fav="'+k+'" aria-pressed="'+!!E[k].favorite+'">'+(E[k].favorite?'Favorited':'Add to favorites')+'</button></div></div>'};
+S.profile=function(){var fav=Object.keys(E).filter(function(k){return E[k].favorite&&hasText(k)}).length;
+  return'<div class="top"><h1 tabindex="-1">Profile</h1><p class="mut" style="margin-top:8px;overflow-wrap:anywhere">'+esc(user.email||'')+'</p></div><div class="pad stack" style="padding-top:8px"><div class="dark pad stack"><h2 style="margin:0;font-size:28px">My 365 journal</h2><div class="st"><div><div class="big">'+doneCount()+'</div><span class="sm">days finished</span></div><div><div class="big">'+noteKeys().length+'</div><span class="sm">saved notes</span></div><div><div class="big">'+fav+'</div><span class="sm">favorites</span></div></div><button class="btn w" data-go="notes">Review my notes</button></div>'+
+  '<div><h2>My pace</h2><p>'+(custom()?'You started Day 1 on '+esc(dateOf(1))+'.':'You’re following the calendar, so January 1 is Day 1.')+'</p><button class="lnk" data-pace="1" style="padding:0">Change my pace</button></div>'+
+  '<div><h2>Private to you</h2><p>Your notes are saved to your Following Jesus account. Your friends, your church, and your group leaders can’t see them in the app.</p></div>'+
+  '<a class="btn w" href="/app" style="text-decoration:none">Open the Following Jesus app</a><button class="btn w" data-out="1">Sign out</button><p class="sm mut">Scripture quotations are from The Holy Bible, Berean Standard Bible, BSB, which is dedicated to the public domain.</p></div>'};
+S.pace=function(){return'<div class="dark top" style="padding-bottom:34px"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="margin-top:22px">Where do you want to start?</h1></div><div class="pad stack" style="gap:14px"><p style="font-size:18px">If you follow the calendar, January 1 is Day 1. You can change this anytime. Your notes stay with the day you wrote them on.</p><button class="btn" data-mode="custom">Start Day 1 today</button><button class="btn w" data-mode="calendar">Follow the calendar</button></div>'};
+function wall(){nav(null);app.innerHTML='<div class="dark top" style="padding-bottom:40px;min-height:52vh;display:flex;flex-direction:column;justify-content:flex-end"><h1 tabindex="-1" style="font-size:clamp(84px,27vw,170px);line-height:.82">365</h1><p class="big" style="font-size:clamp(38px,12vw,72px)">Days with Jesus</p></div><div class="pad stack" style="gap:14px"><p style="font-size:18px">Read the Bible, write your SOAP, and look back at what God has said. Sign in so everything you write is saved to your profile.</p><button class="btn" data-in="google">Continue with Google</button><button class="btn w" data-in="apple">Continue with Apple</button><p class="sm mut">Use the same account you use in the Following Jesus app. <a href="/privacy">Privacy policy</a></p><p id="inerr" class="sm" role="alert"></p></div>'}
+var clamp=function(n,m){n=parseInt(n,10);return n>=1&&n<=m?n:1};
+
+/* ---------- moving around ---------- */
+var TABS=[['today','Today','M3 11l9-8 9 8M5 10v10h14V10'],['week','This week','M3 5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0V5zM21 5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0V5z'],['plan','Plan','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4'],['notes','My notes','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'],['profile','Profile','M12 3a9 9 0 100 18 9 9 0 000-18zM12 6.500a3 3 0 100 6 3 3 0 000-6zM6 18.500c1.200-2.600 3.400-4 6-4s4.800 1.400 6 4']];
+function nav(a){var n=$('#nav');n.hidden=!a;if(a)n.firstChild.innerHTML=TABS.map(function(t){return'<button data-go="'+(t[0]==='week'?'week/'+C.days[today()-1].week:t[0])+'"'+(t[0]===a?' aria-current="page"':'')+'>'+ico(t[2])+t[1]+'</button>'}).join('')}
+function go(h){if('#/'+h===location.hash)render();else location.hash='/'+h}
+function render(){
+  if(!ready)return;if(!user){wall();return}
+  var r=location.hash.replace(/^#\/?/,'').split('/'),s=S.hasOwnProperty(r[0])?r[0]:'today';
+  if(!(E.settings&&E.settings.fields.mode))s='pace';
+  app.innerHTML=S[s](r[1]);
+  nav(s==='pace'?null:{day:'today',month:'plan',year:'plan',note:'notes'}[s]||s);
+  document.querySelectorAll('textarea').forEach(grow);label();window.scrollTo(0,0);
+  if(s==='plan'&&$('#now'))$('#now').scrollIntoView({block:'center'});
+  document.title=(($('h1')||{}).textContent||'Journal')+' | 365 Days with Jesus';
+  var h=$('h1');if(h&&render.n++)h.focus({preventScroll:true});
+}
+render.n=0;
+function grow(t){t.style.height='auto';t.style.height=Math.max(92,t.scrollHeight+3)+'px'}
+window.addEventListener('hashchange',function(){flush();render()});
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t)}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
+document.addEventListener('change',function(e){var r=e.target.dataset.read;if(r){r=r.split('|');change(dk(+r[0]),{fields:{['read'+(+r[1]+1)]:e.target.checked}})}});
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b)return;var D=b.dataset;
+  if(D.go)go(D.go);
+  else if(D.done){var n=+D.done,k=dk(n),on=!(E[k]&&E[k].done),f={};if(on)C.days[n-1].readings.forEach(function(_,i){f['read'+(i+1)]=true});change(k,{fields:f,done:on});flush();if(on&&hasText(k))go('note/'+k);else if(on)go('today');else render()}
+  else if(D.fav){change(D.fav,{favorite:!E[D.fav].favorite});flush();b.textContent=E[D.fav].favorite?'Favorited':'Add to favorites';b.setAttribute('aria-pressed',E[D.fav].favorite)}
+  else if(D.filt){filt=D.filt;document.querySelectorAll('[data-filt]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.filt===filt)});$('#nl').innerHTML=notesList()}
+  else if(D.open)read(D.open.split('|'));
+  else if(D.close)$('#reader').close();
+  else if(D.pace)go('pace');
+  else if(D.mode){change('settings',{fields:{mode:D.mode,start:D.mode==='custom'?iso():''}});flush();go('today')}
+  else if(D.in){b.disabled=true;try{sessionStorage.setItem('fj_journal_return',location.hash)}catch(x){}
+    var o={redirectTo:location.origin+location.pathname};if(D.in==='google')o.queryParams={prompt:'select_account'};
+    var r=await SB.auth.signInWithOAuth({provider:D.in,options:o});if(r.error){b.disabled=false;$('#inerr').textContent='Sign-in didn’t open. Please try again.'}}
+  else if(D.out){await flush();if(Object.keys(pend).length&&!confirm('Some of your writing hasn’t saved yet. It will stay on this device until you sign back in here. Sign out anyway?'))return;
+    await SB.auth.signOut({scope:'local'});user=null;E={};pend={};failed=false;$('#warn').hidden=true;history.replaceState(null,'',location.pathname);render()}
+});
+
+/* ---------- Bible reading ---------- */
+var cache={},NAMES={GEN:'Genesis',EXO:'Exodus',LEV:'Leviticus',NUM:'Numbers',DEU:'Deuteronomy',JOS:'Joshua',JDG:'Judges',RUT:'Ruth','1SA':'1 Samuel','2SA':'2 Samuel','1KI':'1 Kings','2KI':'2 Kings','1CH':'1 Chronicles','2CH':'2 Chronicles',EZR:'Ezra',NEH:'Nehemiah',EST:'Esther',JOB:'Job',PSA:'Psalm',PRO:'Proverbs',ECC:'Ecclesiastes',SNG:'Song of Songs',ISA:'Isaiah',JER:'Jeremiah',LAM:'Lamentations',EZK:'Ezekiel',DAN:'Daniel',HOS:'Hosea',JOL:'Joel',AMO:'Amos',OBA:'Obadiah',JON:'Jonah',MIC:'Micah',NAM:'Nahum',HAB:'Habakkuk',ZEP:'Zephaniah',HAG:'Haggai',ZEC:'Zechariah',MAL:'Malachi',MAT:'Matthew',MRK:'Mark',LUK:'Luke',JHN:'John',ACT:'Acts',ROM:'Romans','1CO':'1 Corinthians','2CO':'2 Corinthians',GAL:'Galatians',EPH:'Ephesians',PHP:'Philippians',COL:'Colossians','1TH':'1 Thessalonians','2TH':'2 Thessalonians','1TI':'1 Timothy','2TI':'2 Timothy',TIT:'Titus',PHM:'Philemon',HEB:'Hebrews',JAS:'James','1PE':'1 Peter','2PE':'2 Peter','1JN':'1 John','2JN':'2 John','3JN':'3 John',JUD:'Jude',REV:'Revelation'};
+function chapter(b,c){var k=b+c;return cache[k]||(cache[k]=fetch('https://bible.helloao.org/api/BSB/'+b+'/'+c+'.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){delete cache[k];throw e}))}
+function chHtml(j,lo,hi){return j.chapter.content.map(function(x){if(x.type==='heading')return lo?'':'<h2>'+esc(x.content.join(' '))+'</h2>';if(x.type!=='verse'||(lo&&(x.number<lo||x.number>hi)))return'';
+  return'<span><sup>'+x.number+'</sup>'+esc(x.content.map(function(c){return typeof c==='string'?c:c&&c.text?c.text:c&&c.heading?c.heading:''}).filter(Boolean).join(' '))+'</span> '}).join('')}
+async function read(a){
+  var d=+a[0],i=+a[1],g=groups(d)[i],box=$('#reader'),title=C.days[d-1].readings[i];
+  box.innerHTML='<div class="top"><div class="bar"><b>Day '+d+'</b><button class="lnk" data-close="1">Close</button></div><h1 style="font-size:44px">'+esc(title)+'</h1></div><div class="pad rb" id="rt" aria-live="polite">Opening your reading…</div>';
+  if(!box.open)box.showModal();box.scrollTop=0;
+  try{var js=await Promise.all(g.refs.map(function(r){return chapter(r.slice(0,3),r.slice(4).split(':')[0])}));if(!$('#rt'))return;
+    $('#rt').innerHTML=js.map(function(j,n){var r=g.refs[n],p=r.slice(4).split(':'),v=(p[1]||'').split('-').map(Number);return'<section>'+(g.refs.length>1?'<h1 style="font-size:34px;margin:28px 0 12px">'+NAMES[r.slice(0,3)]+' '+p[0]+'</h1>':'')+chHtml(j,p[1]?v[0]:0,v[1]||v[0])+'</section>'}).join('')+'<button class="btn" id="rdone" style="margin-top:28px">Done reading</button>';
+    $('#rdone').onclick=function(){change(dk(d),{fields:{['read'+(i+1)]:true}});box.close();var c=$('[data-read="'+d+'|'+i+'"]');if(c)c.checked=true};
+  }catch(e){if($('#rt'))$('#rt').innerHTML='<p>We couldn’t open this reading. Check your connection and try again, or read it in your own Bible.</p><button class="btn" data-open="'+d+'|'+i+'" style="margin-top:20px">Try again</button>'}
+}
+
+/* ---------- start ---------- */
+async function load(){
+  E={};var r=await SB.from('journal_entries').select('entry_key,fields,favorite,done,updated_at');if(r.error)throw r.error;
+  r.data.forEach(function(x){E[x.entry_key]={fields:x.fields||{},favorite:x.favorite,done:x.done,at:x.updated_at}});
+  try{pend=JSON.parse(localStorage.getItem(pkey())||'{}')||{}}catch(e){pend={}}
+  Object.keys(pend).forEach(function(k){var e=ent(k),p=pend[k];Object.assign(e.fields,p.fields);if('favorite'in p)e.favorite=p.favorite;if('done'in p)e.done=p.done});
+}
+async function boot(){
+  try{
+    var res=await Promise.all([fetch('/journal-content.json').then(function(r){if(!r.ok)throw new Error('content '+r.status);return r.json()}),SB.auth.getSession()]);
+    C=res[0];var s=res[1].data&&res[1].data.session;user=s&&s.user&&!s.user.is_anonymous?s.user:null;
+    var back='';try{back=sessionStorage.getItem('fj_journal_return')||'';sessionStorage.removeItem('fj_journal_return')}catch(e){}
+    if(/access_token|error=/.test(location.hash)||/[?&](code|error)=/.test(location.search))history.replaceState(null,'',location.pathname+(user?back:''));
+    if(user)await load();
+    ready=true;render();if(user)flush();
+  }catch(e){console.error(e);app.innerHTML='<div class="pad stack"><h1 style="font-size:40px">We couldn’t open your journal</h1><p>Check your connection and try again. Nothing you’ve written is lost.</p><button class="btn" onclick="location.reload()">Try again</button></div>'}
+}
+SB.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&user){user=null;E={};pend={};render()}});
+boot();
+})();
+</script>
+</body>
+</html>
