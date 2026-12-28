@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Marriage Check-Up | Marriage Safeguards</title>
+<meta name="description" content="A free short assessment for engaged and married couples. Answer 12 statements in about 3 minutes and see where to start."><meta name="robots" content="noindex">
+<meta property="og:title" content="Free Marriage Check-Up"><meta property="og:description" content="Answer 12 statements in about 3 minutes and see where to start."><meta property="og:image" content="https://followingjesus.com/assets/marriage/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css">
+<style>
+.panel h1{margin-top:4px}.quote{font:400 25px/1.32 var(--serif);margin:0 0 6px}.quote+p{margin:0 0 22px}
+.first{padding-bottom:26px}.first .title .num{font-size:84px}.first h2{font-size:20px;font-family:var(--sans);font-weight:700;margin:0 0 6px}
+.list{list-style:none;padding:0;margin:0}.list li{margin:0}
+@media(max-width:899px){.art{min-height:470px;padding-top:40px}}
+@media(max-width:380px){.step{gap:8px}.sline{gap:8px}}
+</style></head><body>
+<header><a class="brand lockup" href="/marriage"><span>Marriage</span><b>Safeguards</b></a></header>
+<main id="app"></main>
+<footer><button class="link" id="help">Private help</button> · <a href="/marriage">About the course</a> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
+<script>
+// The free short assessment: one statement per safeguard. Answers live only in this page. Nothing is saved or sent.
+// Each row: name, verse, engaged statement, married statement, engaged question, married question, line from the book.
+const S=[
+["Trusting God's Word","Proverbs 3:5-6","We pray together about our relationship and our future.","We pray together regularly.","What is one thing culture says about marriage that we refuse to build on?","What is one area where we've followed our feelings more than God's Word?","In our marriages, emotions make great indicators but poor guides."],
+["Committing to Growth","Proverbs 1:4-5","I can take honest input from my fiancé(e) without getting defensive.","I can take honest input from my spouse without getting defensive.","Where do I most need to grow before our wedding day?","Where have we settled, and what would growth look like this year?","Commit to helping each other grow till your very last breath."],
+["Healthy & Honest Communication","Proverbs 27:6","I feel heard when we disagree.","I feel heard when we disagree.","What subject do we keep avoiding?","What have we stopped talking about?","Connecting and communication doesn't always need a lot of time, but it does need to be intentional."],
+["Serving Each Other","Philippians 2:3-4","I know what makes my fiancé(e) feel most loved, and I do it often.","I know what makes my spouse feel most loved, and I do it often.","What is one thing I do that makes you feel valued, and one thing you wish I did more?","What is one thing I do that makes you feel valued, and one thing you wish I did more?","When we put the needs of others before our own, we'll see a healthier flow in our marriages."],
+["Being in Community","Ecclesiastes 4:9-12","We have a married couple we respect who can ask us the hard questions.","We have a married couple we respect who can ask us the hard questions.","Which couple has the kind of marriage we want, and when will we ask them to walk with us?","Who can we be completely honest with about our marriage?","We need the strength of the community around us to receive the life, encouragement, and coaching our marriages need."],
+["Dealing with the Past","Isaiah 43:18-19","I know which patterns from my family I want to carry into our marriage and which I want to leave behind.","I know which patterns from my family I want to keep in our marriage and which I want to leave behind.","What did I learn about marriage growing up that I want to do differently?","What from our past still shows up in our home?","An undealt with past hurt will become more and more of a hindrance to your marriage health."],
+["Having Fun & Connecting","Proverbs 17:22","We laugh together often.","We laugh together often.","What do we love doing together that we never want to stop doing?","When did we last have real fun together, and what made it great?","Having a fun and full-of-life kind of marriage isn't an accident; it's intentional."],
+["Thinking & Speaking Life","Philippians 4:8","I tell my fiancé(e) what I appreciate about them nearly every day.","I tell my spouse what I appreciate about them nearly every day.","What words from me build you up the most?","What words from me build you up the most?","What we focus on will expand in every area of our marriage or any relationship."],
+["Planning for Purity","1 Thessalonians 4:3-4","We've agreed on boundaries with exes, close friends of the opposite sex, phones, and social media.","We've agreed on boundaries with coworkers, exes, and close friends of the opposite sex.","Which boundary do we need to set or reset this week?","Which boundary would help us both feel more secure?","Keeping your marriage pure will come from simple healthy boundaries and bigger-picture health conversations."],
+["Having Great Sex","Proverbs 5:18-19","I see sex as God's gift, made to be enjoyed in marriage.","We can talk openly about what each of us enjoys and needs in our sex life.","What did I learn about sex growing up, and does it line up with what God says?","What helps you feel close to me, and what gets in the way?","Sex is God's idea and is biblically celebrated and honored."],
+["Forgiving…Again","Ephesians 4:32","When I'm wrong, I say so and ask for forgiveness.","When I'm wrong, I say so and ask for forgiveness.","Is there anything between us that still needs an \"I'm sorry\" or an \"I forgive you\"?","Is there anything between us that still needs an \"I'm sorry\" or an \"I forgive you\"?","Being quick to forgive will keep your marriage light and full of life!"],
+["Growing Your Vision & Finances","Amos 3:3","We share the same picture of where God is leading us, including calling, work, and where we'll live.","We share the same picture of where God is leading our family.","What do we want our family to be known for 10 years from now?","What do we want our family to be known for 10 years from now?","Vision and Purpose are key health factors in marriage and family."]];
+const OPTS=['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'],N=S.length;
+const TAG={engaged:'Start strong. Build a passionate, thriving marriage.',married:'Keep the passion. Protect the promise. Thrive together.'};
+const LV={build:'Work on this',talk:'Talk about it',strong:'Strong'},level=v=>v>3?'strong':v>2?'talk':'build';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,'’').replace(/"([^"]*)"/g,'“$1”');
+const on=(s,f)=>document.querySelectorAll(s).forEach(e=>e.addEventListener('click',()=>f(e)));
+let track=new URLSearchParams(location.search).get('for')==='married'?'married':'engaged',a=[];
+const eng=()=>track==='engaged',mate=()=>eng()?'fiancé or fiancée':'spouse';
+function show(h,cls=''){document.body.className=cls;app.innerHTML=h;scrollTo(0,0)}
+
+// The step is kept in the browser history so the phone's Back button works. The answers are not.
+const go=s=>{history.pushState({s},'');draw(s)};
+function draw(s){
+  if(s==='help')return help();
+  if(s==='end'&&answered()===N)return results();
+  if(typeof s==='number'&&s<=answered())return ask(s);
+  start();
+}
+const answered=()=>{let n=0;while(a[n])n++;return n};
+addEventListener('popstate',e=>draw(e.state?.s));
+
+function start(){
+  show(`<section class="art"><div class="lockup stack"><span>Marriage</span><b>Safeguards</b></div><p class="tagline">${TAG[track]}</p></section>
+  <div class="panel"><div class="tabs" role="group" aria-label="Choose one"><button data-t="engaged" aria-pressed="${eng()}">We're engaged</button><button data-t="married" aria-pressed="${!eng()}">We're married</button></div>
+  <h1>Free marriage check-up</h1><p>Answer 12 short statements, one for each safeguard. You'll see where you feel strong together and one good place to start.</p>
+  <p>It takes about 3 minutes, and you don't need an account. Answer on your own, and be honest.</p><button class="wide" id="go">Start the free check-up</button>
+  <p class="mute small" style="margin:16px 0 0">Your answers stay on this page. We don't save them or send them to anyone.</p><p class="mute small" style="margin:10px 0 0">Based on the book 12 Marriage Safeguards by Samuel and Katie Deuth.</p></div>`,'cover');
+  on('[data-t]',b=>{const y=scrollY;if(b.dataset.t!==track)a=[];track=b.dataset.t;start();scrollTo(0,y);$(`[data-t=${track}]`).focus({preventScroll:true})});
+  on('#go',()=>{a=[];go(0)});
+}
+function ask(i){
+  show(`<p class="count" aria-live="polite"><span class="num">${i+1}</span> <span class="mute">of ${N}</span></p><div class="bar"><i style="width:${i/N*100}%"></i></div><h1 class="q" tabindex="-1">${esc(S[i][eng()?2:3])}</h1>
+  <div class="scale">${OPTS.map((o,k)=>`<button data-v="${k+1}" aria-pressed="${a[i]===k+1}">${o}</button>`).join('')}</div><button class="link" id="back" style="margin-top:18px">Back</button>`);
+  $('.q').focus({preventScroll:true});
+  on('[data-v]',b=>{a[i]=+b.dataset.v;go(i+1<N?i+1:'end')});on('#back',()=>history.back());
+}
+function results(){
+  const n=a.filter(v=>v>3).length,low=Math.min(...a),f=a.indexOf(low),x=S[f];
+  const row=k=>`<li class="step"><span class="sline"><span class="n">${k+1}</span><span>${esc(S[k][0])}</span></span><span class="pill ${level(a[k])}">${LV[level(a[k])]}</span></li>`;
+  const order=[...a.keys()].sort((p,q)=>Math.min(a[p],4)-Math.min(a[q],4)||p-q);
+  show(`<section class="card dark"><h1 tabindex="-1">${n===N?'You feel strong in all 12 safeguards':n?`You feel strong in ${n} of 12 safeguards`:'You have a good place to begin'}</h1><p style="margin:0">This is how it looks from your side today. It isn't a grade, and it doesn't predict how your marriage will go.</p></section>
+  <section class="card first"><p class="gold">${low>3?'One to keep growing in':'One place to start'}</p><div class="title"><span class="num">${f+1}</span><h3>${esc(x[0])}</h3></div>
+  <p class="quote">“${esc(x[6])}”</p><p class="mute small">From the book 12 Marriage Safeguards</p>
+  <h2>Ask each other this week</h2><p>${esc(x[eng()?4:5])}</p><h2>Read together</h2><p style="margin:0"><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(x[1])}&version=NIV" target="_blank" rel="noreferrer">${x[1]}</a></p></section>
+  <section class="card"><h2>Your 12 safeguards</h2><ol class="list">${order.map(row).join('')}</ol></section>
+  <section class="card tip"><h2>This is only your side</h2><p>Your ${mate()} may see it differently. Ask them to take the free check-up too, then compare notes. The link doesn't include your answers.</p><button class="alt" id="share">Send them the check-up</button><p class="small" id="said" role="status" style="margin:10px 0 0" hidden></p></section>
+  <section class="card"><h2>Go deeper together</h2><p>${eng()?'The Pre-Marriage course gives you the full picture before the wedding day:':'The Marriage course gives you the full picture:'}</p><ul style="padding-left:20px;margin:0 0 16px"><li>The full assessment, with 48 statements each</li><li>Shared results once you have both finished</li><li>Guided sessions in order of what will help you most</li></ul><p><strong>$49 per couple.</strong> One price covers you both.</p><a class="btn" id="course" href="/marriage">See the full course</a></section>
+  <p class="small">If you ever feel afraid of your ${eng()?'fiancé(e)':'spouse'}, or controlled by them, please don't start with this list. <button class="link" id="help2">Open private help</button></p>
+  <button class="link" id="again">Start over</button>`);
+  $('h1').focus({preventScroll:true});
+  on('#course',()=>{try{sessionStorage.setItem('mg_track',track)}catch(e){}});
+  on('#help2',()=>go('help'));on('#again',()=>{a=[];go(null)});
+  on('#share',async()=>{
+    const url=location.origin+location.pathname+'?for='+track,said=t=>{$('#said').hidden=false;$('#said').textContent=t};
+    try{if(navigator.share)return await navigator.share({text:'I took this free marriage check-up. Will you take it too?',url})}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(url);said('Link copied. Paste it in a text or email.')}catch(e){said('Copy this link: '+url)}});
+}
+function help(){
+  show(`<div class="row" style="justify-content:flex-end"><button id="exit">Leave this page now</button></div><h1 style="margin-top:14px">You don't have to face this alone</h1><p>Being afraid, hurt, or controlled is not God's design for marriage, and it is not your fault. You can talk to a trained advocate for free, any time.</p>
+  <section class="card"><h2>National Domestic Violence Hotline</h2><p>Call <a href="tel:18007997233">800-799-7233</a><br>Text START to <a href="sms:88788">88788</a><br>Chat at <a href="https://www.thehotline.org/" rel="noreferrer">thehotline.org</a></p><p style="margin:0">If you are in danger right now, call <a href="tel:911">911</a>.</p></section>
+  <p class="mute small">If someone may check your phone or computer, call from a device they can't see. We don't save or send anything about this page.</p><button class="alt" id="next">Back</button>`);
+  on('#exit',()=>location.replace('https://www.google.com/search?q=weather'));on('#next',()=>history.back());
+}
+on('#help',()=>{if(history.state?.s!=='help')go('help')});
+history.replaceState(null,'');start();
+</script></body></html>
