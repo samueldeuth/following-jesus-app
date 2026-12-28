@@ -1,0 +1,86 @@
+/* The overview page that visitors see at /marriage before they sign in. */
+body:not(.over) #over,body:not(.over) #in,.over main{display:none}
+.over{background:#fff}
+#in{padding:8px 20px;min-height:44px}
+#over h1,#over h2{color:var(--ink);text-wrap:balance;overflow-wrap:normal}
+#over h2{font-size:clamp(34px,4.6vw,50px);line-height:1.08;margin:0 0 16px}
+#over h3{font-size:27px}
+#over .w{max-width:1120px;margin:0 auto;padding:0 22px}
+#over .band{padding:clamp(60px,8vw,104px) 0}
+#over .lead{font-size:19px;line-height:1.55;max-width:36em;color:#4f423a}
+#over .go{display:flex;flex-wrap:wrap;gap:12px}
+#over .go .btn{min-width:172px;text-align:center}
+#over :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Opening: words in the sky, the couple on the hillside */
+.hero{background:#dedcd7 url(hero.jpg) 50% 100%/cover no-repeat;padding:44px 0 88vw;text-align:center}
+.hero h1{font-size:clamp(45px,12.4vw,54px);line-height:1.02;letter-spacing:-.015em;margin:0 0 16px}
+.hero p{font-size:18px;color:#3d332d;max-width:29em;margin:0 auto 22px}
+.hero .go{justify-content:center}
+@media(max-width:480px){#over .hero .btn,#over .last .btn{min-width:0;flex:1 1 0;padding-inline:8px;white-space:nowrap}#over .hero .go,#over .last .go{flex-wrap:nowrap}}
+@media(max-width:359px){.over header{padding-inline:14px}.over header .brand{font-size:20px}#in{padding:8px 14px}#over .hero .btn,#over .last .btn{font-size:15px}}
+
+/* Slanted red panel from the back of the book */
+.promise{background:var(--red);color:#fff;clip-path:polygon(0 clamp(24px,5vw,72px),100% 0,100% 100%,0 100%);margin-top:calc(-1*clamp(24px,5vw,72px));padding:clamp(76px,11vw,150px) 0 clamp(52px,7vw,88px)}
+.promise blockquote{font:400 clamp(31px,4.7vw,54px)/1.13 var(--serif);margin:0;max-width:19em;text-wrap:balance}
+.promise p{margin:20px 0 0}
+
+/* Two courses */
+.two{display:grid;gap:44px}
+.two .tag{font:400 clamp(27px,3vw,34px)/1.16 var(--serif);color:var(--redtext);margin:0 0 14px;text-wrap:balance}
+.two h2{font-size:20px!important;font-family:var(--sans)!important;font-weight:700!important;margin:0 0 12px!important}
+.two p{max-width:32em}
+
+/* How it works */
+.how{background:var(--bg)}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{padding:22px 0;border-top:1px solid #cfc8bf;margin:0}.steps li:last-child{padding-bottom:0}
+.steps h3{margin:0 0 6px}.steps p{margin:0;max-width:34em}
+.sample{margin:36px 0 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 24px}
+.sample blockquote{font:400 31px/1.2 var(--serif);margin:0 0 18px}
+.sample ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sample li{border:1px solid var(--edge);border-radius:6px;padding:11px 16px;margin:0}
+.sample li.on{background:#5a4a41;border-color:#5a4a41;color:#fff}
+.sample figcaption{margin-top:16px;color:var(--mute);font-size:15px}
+
+/* The safeguards, each with a question from its session */
+.guards{list-style:none;padding:0;margin:36px 0 0;display:grid;column-gap:64px}
+.guards li{display:grid;grid-template-columns:62px 1fr;gap:4px 14px;padding:20px 0;border-top:1px solid var(--line);margin:0}
+.guards b{font:400 54px/.85 var(--serif);color:var(--red);text-align:center;grid-row:span 2}
+.guards h3{font-size:25px;margin:0}
+.guards p{margin:0;color:var(--mute)}
+
+/* Samuel and Katie */
+.us{background:var(--tint)}
+.us .w{display:grid;gap:34px}
+.us .pic{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:50% 40%;display:block;border-radius:6px}
+.us blockquote{margin:0 0 18px;font:400 23px/1.42 var(--serif);max-width:28em}
+.bk{display:flex;gap:20px;align-items:center;margin-top:28px}.bk img{width:118px;height:auto;flex:none}.bk p{margin:0;max-width:22em}
+
+.pair{display:grid;gap:56px}
+.pair h2{font-size:clamp(31px,3.4vw,38px)!important}
+#over details{border-top:1px solid var(--line);padding:4px 0}
+#over details:last-of-type{border-bottom:1px solid var(--line)}
+#over summary{padding:14px 0 14px 24px;text-indent:-24px;font-size:23px;line-height:1.25}
+#over details p{max-width:36em}
+
+.last{background:#e2e1dc url(hero.jpg) 50% 100%/cover no-repeat;padding:64px 0 84vw;text-align:center}
+.last h2{max-width:15em;margin-inline:auto!important}.last .lead{margin:0 auto 24px}.last .go{justify-content:center}
+.over footer{padding-top:30px}
+
+@media(min-width:800px){
+ .hero{background:#e4e3de url(wide.jpg) 78% 100%/cover no-repeat;min-height:min(780px,calc(100svh - 66px));padding:clamp(48px,7vh,84px) 0 clamp(150px,20vw,230px);text-align:left}
+ .hero h1{font-size:clamp(56px,6.3vw,84px);max-width:9.5em}.hero p{margin:0 0 26px;font-size:20px;max-width:25em}.hero .go{justify-content:flex-start}
+ .two{grid-template-columns:1fr 1fr;gap:72px}
+ .two>div{display:flex;flex-direction:column;align-items:flex-start}.two .btn{margin-top:auto}
+ .how .w{display:grid;grid-template-columns:1.25fr 1fr;gap:72px;align-items:center}.sample{margin:0}
+ .guards{grid-template-columns:1fr 1fr}
+ .us .w{grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}.us .pic{aspect-ratio:1/1}
+ .us blockquote{font-size:26px}
+ .pair{grid-template-columns:1fr 1.25fr;gap:80px}
+ .last{background:#e4e3de url(wide.jpg) 78% 100%/cover no-repeat;text-align:left;padding:96px 0 230px}
+ .last h2,.last .lead{margin-left:0!important}.last h2{max-width:13em}.last .lead{max-width:25em}.last .go{justify-content:flex-start}
+}
+
+/* Sign-in page opened from the overview: on a phone, go straight to the form */
+@media(max-width:899px){.direct .art{display:none}.direct header{display:flex}}
