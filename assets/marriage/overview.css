@@ -75,6 +75,7 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
  .two>div{display:flex;flex-direction:column;align-items:flex-start}.two .btn{margin-top:auto}
  .how .w{display:grid;grid-template-columns:1.25fr 1fr;gap:72px;align-items:center}.sample{margin:0}
  .guards{grid-template-columns:1fr 1fr}
+ .church .w{grid-template-columns:1fr 1.25fr;gap:80px;align-items:start}
  .us .w{grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}.us .pic{aspect-ratio:1/1}
  .us blockquote{font-size:26px}
  .pair{grid-template-columns:1fr 1.25fr;gap:80px}
