@@ -14,12 +14,12 @@ function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='ms
 // Runs a button's work once, and shows any error on the page.
 const on=(s,f,ev='click')=>document.querySelectorAll(s).forEach(el=>el.addEventListener(ev,async e=>{e.preventDefault();const b=ev==='submit'?el.querySelector('[type=submit]'):el;if(b.disabled)return;b.disabled=true;try{await f(el)}catch(x){fail(x)}finally{b.disabled=false}}));
 const day=d=>d?new Date(d.length>10?d:d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
-let d,guide,T='engaged';
+let d,guide,pays,T='engaged';
 const TN={engaged:'Pre-Marriage',married:'Marriage'};
 async function load(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session)return show('<h1>Admin</h1><p>Sign in on the <a href="marriage.html">course page</a> with your admin account, then come back here.</p>');
-  try{[d,guide]=await Promise.all([rpc('mg_admin'),rpc('mg_guide')])}catch(e){show('<h1>Admin</h1>');return fail(e)}
+  try{[d,guide,pays]=await Promise.all([rpc('mg_admin'),rpc('mg_guide'),rpc('mg_admin_payments')])}catch(e){show('<h1>Admin</h1>');return fail(e)}
   draw();
 }
 function draw(){
@@ -28,6 +28,7 @@ function draw(){
   show(`<h1>Admin</h1><div class="tabs" role="group" aria-label="Choose a course">${['engaged','married'].map(t=>`<button data-t="${t}" aria-pressed="${T===t}">${TN[t]}</button>`).join('')}</div>
   <section class="card"><h2>${TN[T]} couples</h2><p>${cs.length} ${cs.length===1?'couple':'couples'} right now. Their answers are never shown here.</p>
   ${cs.map(c=>`<div class="step"><span><strong>${(c.partners||[]).map(p=>esc(p.name)).join(' &amp; ')}</strong><br><span class="small mute">${c.sessions_done} ${c.sessions_done===1?'session':'sessions'} done${c.pastors?', with '+esc(c.pastors):''}</span></span><span class="small">${(c.partners||[]).map(p=>`${esc(p.name)}: ${p.finished?'finished':p.answered+' answered'}`).join('<br>')}</span></div>`).join('')}</section>
+  ${pays.length?`<section class="card"><h2>Payments</h2>${pays.map(p=>`<div class="step"><span><strong>${p.names?esc(p.names):'Not matched to a couple'}</strong><br><span class="small mute">${day(p.paid_at)}${p.extra?'. Paid twice, so refund this one in Stripe':''}</span></span><strong>${p.refunded?'Refunded':'$'+(p.amount_cents/100).toFixed(2)}</strong></div>`).join('')}</section>`:''}
   <section class="card"><h2>Feedback from both courses</h2>${d.feedback.map(f=>`<div class="step"><span>${esc(f.comment)||'<span class="mute">No comment</span>'}</span><strong>${f.rating} of 5</strong></div>`).join('')||'<p class="mute">None yet. Couples can leave it on their results page.</p>'}</section>
   <details class="card"><summary>Leader guide (used in both courses)</summary><form id="gf" style="margin-top:18px">${area('Start a heading with # and a list item with -','body',guide,20,'required')}<button type="submit">Save guide</button> <span role="status"></span></form></details>
   <h2 style="margin-top:30px">Sessions and questions</h2><p class="mute">Changes go live as soon as you save. People who already answered keep the wording they saw. Where a question says "my ${T==='engaged'?'fiancé(e)':'spouse'}", the page shows the partner's name.</p>

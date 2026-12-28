@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css"><link rel="stylesheet" href="/assets/marriage/overview.css"></head><body class="over">
 <script>
 // Visitors see the overview. People who are signed in, opening an invite, or coming back from an email link go straight to the course.
-try{if(/[?&](invite|code)=/.test(location.search)||/^#(start|error|access_token)|type=recovery/.test(location.hash)||sessionStorage.getItem('mg_invite')||localStorage.getItem('sb-onflrmiifjjjboeimnva-auth-token'))document.body.className=''}catch(e){}
+try{if(/[?&](invite|code|paid)=/.test(location.search)||/^#(start|error|access_token)|type=recovery/.test(location.hash)||sessionStorage.getItem('mg_invite')||localStorage.getItem('sb-onflrmiifjjjboeimnva-auth-token'))document.body.className=''}catch(e){}
 </script>
 <header><a class="brand lockup" href="marriage.html"><span>Marriage</span><b>Safeguards</b></a><button class="link" id="out" hidden>Sign out</button><a class="btn alt" id="in" href="#start" data-go="">Sign in</a></header>
 <div id="over">
@@ -72,18 +72,26 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function rpc(f,a){const{data,error}=await sb.rpc(f,a);if(error)throw new Error(error.message||'Something went wrong. Please try again.');return data}
 // The welcome page passes 'cover' for its full-page photo layout.
 function show(h,cls=''){document.body.className=cls;app.innerHTML=h;scrollTo(0,0)}
-function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='msg';b.setAttribute('role','alert');($('.panel')||app).prepend(b)}b.className='err';b.textContent=e.message||e;b.scrollIntoView({block:'center'})}
+function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='msg';b.setAttribute('role','alert');const top=$('.couple');top?top.after(b):($('.panel')||app).prepend(b)}b.className='err';b.textContent=e.message||e;b.scrollIntoView({block:'center'})}
 // Runs a button's work once, and shows any error on the page.
 const on=(s,f,ev='click')=>document.querySelectorAll(s).forEach(el=>el.addEventListener(ev,async e=>{e.preventDefault();const b=ev==='submit'?el.querySelector('[type=submit]'):el;if(b.disabled)return;b.disabled=true;try{await f(el)}catch(x){fail(x)}finally{b.disabled=false}}));
 const day=d=>d?new Date(d.length>10?d:d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
 const LV={build:'Build This First',talk:'Talk About This',strong:'Strong Together'},OPTS=['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'];
-let me,user,course,extra,track=/pre-?marriage/.test(location.pathname)?'engaged':'married',code=new URLSearchParams(location.search).get('invite');
+let me,user,course,extra,access,track=/pre-?marriage/.test(location.pathname)?'engaged':'married',code=new URLSearchParams(location.search).get('invite');
 try{if(code)sessionStorage.setItem('mg_invite',code);else code=sessionStorage.getItem('mg_invite')}catch(e){}
 const TAG={engaged:'Start strong. Build a passionate, thriving marriage.',married:'Keep the passion. Protect the promise. Thrive together.'};
 const TN={engaged:'Pre-Marriage',married:'Marriage'};
 try{const t=sessionStorage.getItem('mg_track');if(t&&!/pre-?marriage/.test(location.pathname))track=t}catch(e){}
 const setTrack=t=>{track=t;try{sessionStorage.setItem('mg_track',t)}catch(e){}};
 const pick=()=>`<div class="tabs" role="group" aria-label="Choose your course"><button type="button" data-t="engaged" aria-pressed="${track==='engaged'}">We're engaged</button><button type="button" data-t="married" aria-pressed="${track==='married'}">We're married</button></div>`;
+const price=()=>'$'+(access.price_cents/100).toFixed(access.price_cents%100?2:0);
+// Refreshes what this couple has paid for. The database decides what opens; this only picks what to show.
+const checkAccess=async()=>access=await rpc('mg_access');
+const payButton=()=>`<button data-pay>Get the course for ${price()}</button>`;
+function bindPay(){on('[data-pay]',async()=>{
+  // Their partner may have paid since this page opened.
+  await checkAccess();if(access.open)return home();
+  location.href=access.pay_url})}
 const isEng=()=>me.couple.track==='engaged';
 const named=s=>{const n=me?.couple?.partner_name;return n?esc(s).replace(/\b(my|your) (fiancé\(e\)|spouse)/gi,()=>esc(n)):esc(s)};
 const verse=v=>v?`<a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(v)}&version=NIV" target="_blank" rel="noreferrer">${esc(v)}</a>`:'';
@@ -124,6 +132,7 @@ function joinForm(inv){
   show(`<h1>${inv?(p?'Join as their pastor or leader':`Join ${esc(inv.names)}`):track==='engaged'?'Start the Pre-Marriage course':'Start the Marriage course'}</h1>${inv?'':pick()}
   <form id="f" class="card"><label>${p?'Your name, as they know you':'Your first name'}<input name="name" maxlength="60" required value="${esc(p?nm:nm.split(' ')[0])}"></label>
   ${inv?'':`<label>${track==='engaged'?"Your fiancé or fiancée's":"Your husband or wife's"} first name<input name="partner" maxlength="60" required></label><label>${track==='engaged'?'Wedding date, if you have one':'The day you were married (optional)'}<input name="date" type="date"></label>`}
+  ${!inv&&access.charging?`<p>The course is ${price()} for the two of you, and one of you pays once. That is the next step.</p>`:''}
   ${inv?'':`<label class="check"><input type="checkbox" name="bl"><span>One or both of us has children from a previous relationship.</span></label>`}${p?'':consent}<button type="submit" class="wide">${p?'Join this couple':'Continue'}</button></form>${inv?'<button class="link" id="skip">This invite isn\'t for me</button>':''}`);
   on('[data-t]',b=>{setTrack(b.dataset.t);joinForm()});
   on('#skip',async()=>{clearCode();await boot()});
@@ -141,18 +150,19 @@ function bindShare(id,url,text){
 }
 
 async function home(){
-  me=await rpc('mg_me');const c=me.couple;let h='';[course,extra]=c?await Promise.all([rpc('mg_course'),rpc('mg_extras')]):[null,null];
+  [me]=await Promise.all([rpc('mg_me'),checkAccess()]);const c=me.couple;let h='';[course,extra]=c?await Promise.all([rpc('mg_course'),rpc('mg_extras')]):[null,null];
   if(c){
-    const pn=esc(c.partner_name),both=c.finished&&c.partner_finished,L=ordered(course),next=L.find(s=>!s.done&&!s.locked),doneN=L.filter(s=>s.done).length;
+    const pn=esc(c.partner_name),both=access.open&&c.finished&&c.partner_finished,L=ordered(course),next=L.find(s=>!s.done&&!s.locked),doneN=L.filter(s=>s.done).length;
     h+=`<div class="couple"><h1>${esc(c.name)} &amp; ${pn}</h1><p>${TN[c.track]} course${c.wedding_date?`, ${isEng()?'wedding day':'married'} ${day(c.wedding_date)}`:''}</p></div>
-    <section class="card dark"><p class="gold">Your next step</p>${both&&!L.some(s=>s.done&&s.id)?`<h2>Your results are ready</h2><p class="mute">Open them together, then start your first session.</p><button id="results">See our results</button>`
+    <section class="card dark"><p class="gold">Your next step</p>${!access.open?`<h2>Get the course together</h2><p class="mute">It is ${price()} for you and ${pn}, and one of you pays once. Then you each take the assessment, see your results together and open every session.</p>${payButton()}`
+      :both&&!L.some(s=>s.done&&s.id)?`<h2>Your results are ready</h2><p class="mute">Open them together, then start your first session.</p><button id="results">See our results</button>`
       :both&&next?`<h2>${esc(next.title)}</h2><p class="mute">${doneN} of ${L.length} sessions complete.</p><div class="row"><button data-s="${next.id}">Open session</button><button class="link" id="results">See our results</button></div>`
       :both?`<h2>You finished the course</h2><p class="mute">Take the assessment again to see how you've grown.</p><button id="results">See our results</button>`
       :!c.finished?`<h2>${c.answered?'Keep going':'Take the assessment'}</h2><p class="mute">${c.answered?`${c.answered} of ${c.active} answered.`:'Answer on your own, not together. About 10 minutes.'}</p><button id="take">${c.answered?'Continue':'Begin'}</button>`
       :`<h2>Waiting on ${pn}</h2><p class="mute">You're done. Your results open when ${pn} finishes.</p><button id="again">Check again</button>`}</section>
     <section class="card"><h2>Your assessment</h2><div class="step"><span>${esc(c.name)}</span><strong>${c.finished?'Finished':`${c.answered} of ${c.active}`}</strong></div><div class="step"><span>${pn}</span><strong>${c.partner_finished?'Finished':c.partner_joined?'Joined':'Not joined yet'}</strong></div>
     ${c.partner_joined?'':`<p class="small mute" style="margin-top:10px">Send ${pn} this private link to join you.</p>${share('partner',`Invite ${pn}`)}`}</section>
-    <section class="card"><h2>Your sessions</h2><p class="mute small">${L.some(s=>s.locked)?'The rest of your sessions open when you have both finished the assessment.':'Your sessions are in order of what will help you most.'}</p>${sessionList(L)}<button class="link small" id="bl">${extra.blended?'Remove the blended family session':'Bringing children into this marriage? Add the blended family session'}</button></section>
+    <section class="card"><h2>Your sessions</h2><p class="mute small">${!access.open?'Your sessions open once you have the course and have both finished the assessment.':L.some(s=>s.locked)?'The rest of your sessions open when you have both finished the assessment.':'Your sessions are in order of what will help you most.'}</p>${sessionList(L)}<button class="link small" id="bl">${extra.blended?'Remove the blended family session':'Bringing children into this marriage? Add the blended family session'}</button></section>
     ${both&&doneN===L.length?`<section class="card"><h2>Your certificate</h2><p>You finished every session. Well done!</p><button id="cert">Get your certificate</button></section>`:''}
     <section class="card"><h2>Your pastor or leader</h2>${c.pastors.map(p=>`<div class="step"><span><strong>${esc(p.name)}</strong><br><span class="small mute">${esc(p.email)}</span><br><span class="small">${p.approved?'Approved by both of you':p.i_approved?`Waiting for ${pn} to approve`:'Needs your approval to see both your answers'}</span></span><span class="row">${p.i_approved?'':`<button data-ok="${p.user_id}">Approve</button>`}<button class="link" data-no="${p.user_id}">Remove</button></span></div>`).join('')}
     ${c.pastors.length<2?`<p class="mute small">${c.pastors.length?'You can add one more, such as their spouse.':(isEng()?'Invite the person preparing you for marriage.':'Invite a pastor, mentor, or couple to walk with you.')+' They see your answers only after you both approve them here.'}</p>${share('pastor','Invite a pastor')}`:''}</section>
@@ -164,14 +174,14 @@ async function home(){
   if(me.is_admin)h+='<p><a href="marriage-admin.html">Edit questions and sessions</a></p>';
   show(h);
   if(c){bindShare('partner',link(c.partner_code),'Take this engaged couples assessment with me:');bindShare('pastor',link(c.pastor_code),'Would you walk with us as we prepare for marriage?')}
-  bindSessions();
+  bindSessions();bindPay();
   on('[data-r]',async b=>{const k=b.dataset.r;if(k&&!b.dataset.sure&&!b.dataset.agree){b.dataset.sure=1;b.textContent='Tap again to ask '+c.partner_name;return}await rpc('mg_restart',{p_kind:k||null});await home()});
   on('#bl',async()=>{await rpc('mg_set_blended',{p_on:!extra.blended});await home()});on('#cert',certificate);on('#guide',guide);
   on('[data-lead]',b=>leadList(b.dataset.lead));
   on('#take',take);on('#results',results);on('#again',home);on('#own',()=>joinForm());
   on('[data-ok]',async b=>{await rpc('mg_decide_pastor',{p_pastor:b.dataset.ok,p_ok:true});await home()});
   on('[data-no]',async b=>{if(b.dataset.sure){await rpc('mg_decide_pastor',{p_pastor:b.dataset.no,p_ok:false});await home()}else{b.dataset.sure=1;b.textContent='Tap again to remove'}});
-  on('#leave',async b=>{if(b.dataset.sure){await rpc('mg_leave');await boot()}else{b.dataset.sure=1;b.textContent='This cannot be undone. Tap again to delete my answers and leave.'}});
+  on('#leave',async b=>{if(b.dataset.sure){await rpc('mg_leave');await boot()}else{b.dataset.sure=1;b.textContent=`This cannot be undone.${access.paid?' Your payment stays with this course and does not move to a new one.':''} Tap again to delete my answers and leave.`}});
   on('[data-view]',b=>pastorView(b.dataset.view));
 }
 
@@ -223,6 +233,14 @@ function video(u){if(!u)return'';const y=u.match(/(?:youtu\.be\/|[?&]v=|embed\/|
 const practice=(s,nm)=>{const[t,...r]=(s.practice||'').split('\n').filter(x=>x.trim());return t?`<section class="card"><p class="gold">Practice</p><h2>${nm(t)}</h2><ol>${r.map(x=>`<li>${nm(x)}</li>`).join('')}</ol></section>`:''};
 const lesson=(s,nm=named)=>`<div class="title">${numeral(s)?`<span class="num">${s.id}</span>`:''}<h1>${esc(s.title)}</h1></div><p class="gold">${s.verse?'Read '+verse(s.verse)+' together':''}</p>${video(s.video_url)}<div class="lesson">${s.teach.split(/\n\s*\n/).map(p=>`<p>${nm(p)}</p>`).join('')}</div>
   ${s.ask?`<section class="card"><h2>Talk together</h2><ol>${s.ask.split('\n').filter(x=>x.trim()).map(q=>`<li>${nm(q)}</li>`).join('')}</ol></section>`:''}${practice(s,nm)}${s.id===13&&nm===named?'<section class="card" id="wired"></section>':''}${s.step?`<section class="card dark"><p class="gold">This week</p><p style="margin:0">${nm(s.step)}</p></section>`:''}${s.prayer?`<section class="card"><h2>Pray together</h2><p style="margin:0">${esc(s.prayer)}</p></section>`:''}`;
+// Stripe sends people back here with ?paid=1. Its message to us can arrive a few seconds after they do.
+async function paidReturn(){
+  history.replaceState(null,'',location.pathname);
+  show('<h1>Thank you!</h1><p class="mute" role="status">Opening your course</p>');
+  for(let i=0;i<10&&!access.open;i++){await new Promise(r=>setTimeout(r,1500));await checkAccess()}
+  await home();
+  note(access.open?`Your payment went through. The course is open for you and ${me.couple.partner_name}.`:'Your payment is still being confirmed. Please check back in a few minutes. You do not need to pay again.');
+}
 function session(id){
   const L=ordered(course),s=L.find(x=>x.id===id),n=L.find(x=>x.id!==id&&!x.done&&!x.locked);
   if(!s||s.locked)return fail('This session opens when you have both finished the assessment.');
@@ -263,7 +281,7 @@ async function guide(){
 }
 async function leadList(id){
   const L=ordered(await rpc('mg_course',{p_couple:id})),p=me.pastoring.find(x=>x.couple_id===id);
-  const list=()=>{show(`<button class="link" id="home">Back</button><h1>${p.partners.map(x=>esc(x.name)).join(' &amp; ')}</h1><p>Use these to lead each meeting. The couple marks a session done when they finish it.</p><section class="card">${sessionList(L)}</section>`);
+  const list=()=>{show(`<button class="link" id="home">Back</button><h1>${p.partners.map(x=>esc(x.name)).join(' &amp; ')}</h1><p>Use these to lead each meeting. The couple marks a session done when they finish it.</p>${L.some(s=>s.locked)?'<p class="mute">These open when this couple has paid for the course.</p>':''}<section class="card">${sessionList(L)}</section>`);
     on('#home',home);on('[data-s]',b=>{const s=L.find(x=>x.id===+b.dataset.s);show(`<button class="link" id="list">Back to sessions</button>${s.leader?`<section class="card tip"><h2>For you, the leader</h2><p style="margin:0">${esc(s.leader)}</p></section>`:''}${lesson(s,esc)}<button class="alt" id="print">Print</button>`);on('#list',list);on('#print',()=>print())})};list();
 }
 async function pastorView(id){
@@ -285,7 +303,8 @@ async function boot(){
     if(recovering&&user)return newPassword();
     let inv=null;if(code){inv=await rpc('mg_invite',{p_code:code});if(!inv)clearCode()}
     if(!user){inv?landing(inv):welcome();return}
-    me=await rpc('mg_me');
+    [me]=await Promise.all([rpc('mg_me'),checkAccess()]);
+    if(me.couple&&/[?&]paid=/.test(location.search))return await paidReturn();
     if(inv){const mine=me.couple&&[me.couple.partner_code,me.couple.pastor_code].includes(code);if(!mine)return joinForm(inv);clearCode();await home();if(inv.kind==='pastor')note('That link is for your pastor. Send it to them instead of opening it yourself.');return}
     if(!me.couple&&!me.pastoring.length)return joinForm();
     await home();
