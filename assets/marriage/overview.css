@@ -30,6 +30,7 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
 .two .tag{font:400 clamp(27px,3vw,34px)/1.16 var(--serif);color:var(--redtext);margin:0 0 14px;text-wrap:balance}
 .two h2{font-size:20px!important;font-family:var(--sans)!important;font-weight:700!important;margin:0 0 12px!important}
 .two p{max-width:32em}
+.price{margin:44px 0 0;border-top:1px solid var(--line);padding-top:22px}.price b{font:400 44px/1 var(--serif);color:var(--red);margin-right:6px}
 
 /* How it works */
 .how{background:var(--bg)}
