@@ -24,8 +24,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 footer{text-align:center;padding:0 18px 40px;color:var(--mute);font-size:15px}footer a,footer button{color:var(--mute)!important}
 h1,h2,h3{overflow-wrap:anywhere}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e4e4e2;border-radius:12px;padding:4px;margin:0 0 24px}.tabs button{background:none;color:var(--ink);border:0;border-radius:9px}.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0003}
 .sess{padding:0;min-height:0;text-align:left;font-weight:600}.gold a{color:inherit}.lesson{font-size:18.5px;line-height:1.62;margin:18px 0 26px}.lesson p{margin:0 0 17px}ol{margin:0;padding-left:22px}li{margin:0 0 11px}.video{aspect-ratio:16/9;margin:0 0 20px;background:#000;border-radius:12px;overflow:hidden}.video iframe{width:100%;height:100%;border:0}
-@media print{header,footer,button{display:none!important}body{background:#fff}.card{break-inside:avoid}}
 summary{cursor:pointer;font:600 20px var(--serif)}.sub{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+.tip{background:#fbf6e8;border-color:#e2cf98}.tipline{margin:7px 0 0;color:#674b05}.lesson h2{margin:30px 0 8px}#done{align-items:flex-end}
+.cert{background:#fff;border:2px solid var(--ink);outline:1px solid #b8933c;outline-offset:-10px;padding:44px 30px;text-align:center}.cert h2{font-size:31px}.names{font:600 25px/1.4 var(--serif);margin:18px 0}.sign{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:58px 0 24px;font-size:14px;text-align:left}.sign span{border-top:1px solid var(--ink);padding-top:5px}
+@media print{header,footer,button,.noprint,#msg{display:none!important}body{background:#fff}main{padding:0}.card,.cert{break-inside:avoid}}
 </style></head><body>
 <header><a class="brand" href="marriage.html">Marriage Safeguards</a></header>
 <main id="app"><p class="mute">Loading</p></main>
@@ -40,12 +42,12 @@ function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='ms
 // Runs a button's work once, and shows any error on the page.
 const on=(s,f,ev='click')=>document.querySelectorAll(s).forEach(el=>el.addEventListener(ev,async e=>{e.preventDefault();const b=ev==='submit'?el.querySelector('[type=submit]'):el;if(b.disabled)return;b.disabled=true;try{await f(el)}catch(x){fail(x)}finally{b.disabled=false}}));
 const day=d=>d?new Date(d.length>10?d:d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
-let d,T='engaged';
+let d,guide,T='engaged';
 const TN={engaged:'Pre-Marriage',married:'Marriage'};
 async function load(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session)return show('<h1>Admin</h1><p>Sign in on the <a href="marriage.html">course page</a> with your admin account, then come back here.</p>');
-  try{d=await rpc('mg_admin')}catch(e){show('<h1>Admin</h1>');return fail(e)}
+  try{[d,guide]=await Promise.all([rpc('mg_admin'),rpc('mg_guide')])}catch(e){show('<h1>Admin</h1>');return fail(e)}
   draw();
 }
 function draw(){
@@ -53,18 +55,20 @@ function draw(){
   const area=(l,n,v,r,q='')=>`<label>${l}<textarea name="${n}" rows="${r}" ${q}>${esc(v)}</textarea></label>`;
   show(`<h1>Admin</h1><div class="tabs" role="group" aria-label="Choose a course">${['engaged','married'].map(t=>`<button data-t="${t}" aria-pressed="${T===t}">${TN[t]}</button>`).join('')}</div>
   <section class="card"><h2>${TN[T]} couples</h2><p>${cs.length} ${cs.length===1?'couple':'couples'} right now. Their answers are never shown here.</p>
-  ${cs.map(c=>`<div class="step"><span><strong>${(c.partners||[]).map(p=>esc(p.name)).join(' &amp; ')}</strong><br><span class="small mute">${c.sessions_done} of 13 sessions${c.pastors?', with '+esc(c.pastors):''}</span></span><span class="small">${(c.partners||[]).map(p=>`${esc(p.name)}: ${p.finished?'finished':p.answered+' answered'}`).join('<br>')}</span></div>`).join('')}</section>
+  ${cs.map(c=>`<div class="step"><span><strong>${(c.partners||[]).map(p=>esc(p.name)).join(' &amp; ')}</strong><br><span class="small mute">${c.sessions_done} ${c.sessions_done===1?'session':'sessions'} done${c.pastors?', with '+esc(c.pastors):''}</span></span><span class="small">${(c.partners||[]).map(p=>`${esc(p.name)}: ${p.finished?'finished':p.answered+' answered'}`).join('<br>')}</span></div>`).join('')}</section>
   <section class="card"><h2>Feedback from both courses</h2>${d.feedback.map(f=>`<div class="step"><span>${esc(f.comment)||'<span class="mute">No comment</span>'}</span><strong>${f.rating} of 5</strong></div>`).join('')||'<p class="mute">None yet. Couples can leave it on their results page.</p>'}</section>
+  <details class="card"><summary>Leader guide (used in both courses)</summary><form id="gf" style="margin-top:18px">${area('Start a heading with # and a list item with -','body',guide,20,'required')}<button type="submit">Save guide</button> <span role="status"></span></form></details>
   <h2 style="margin-top:30px">Sessions and questions</h2><p class="mute">Changes go live as soon as you save. People who already answered keep the wording they saw. Where a question says "my ${T==='engaged'?'fiancé(e)':'spouse'}", the page shows the partner's name.</p>
-  ${d.sessions.filter(s=>s.track===T).map(s=>{const g=d.safeguards.find(g=>g.id===s.id);return `<details class="card"><summary>${s.id?s.id+'. ':'Intro: '}${esc(s.title)}</summary>
-   <form data-l="${s.id}" style="margin-top:18px"><h3>Session</h3><label>Title<input name="ti" required value="${esc(s.title)}"></label><label>Video link (YouTube or Vimeo)<input name="vid" type="url" placeholder="https://" value="${esc(s.video_url)}"></label><label>Verse<input name="verse" value="${esc(s.verse)}"></label>${area('Lesson (leave a blank line between paragraphs)','teach',s.teach,14,'required')}${area('Talk together (one question per line)','ask',s.ask,6)}${area('This week','step',s.step,3)}${area('Prayer','pr',s.prayer,3)}<button type="submit">Save session</button> <span role="status"></span></form>
+  ${d.sessions.filter(s=>s.track===T).map(s=>{const g=d.safeguards.find(g=>g.id===s.id);return `<details class="card"><summary>${s.id>12?'Extra: ':s.id?s.id+'. ':'Intro: '}${esc(s.title)}</summary>
+   <form data-l="${s.id}" style="margin-top:18px"><h3>Session</h3><label>Title<input name="ti" required value="${esc(s.title)}"></label><label>Video link (YouTube or Vimeo)<input name="vid" type="url" placeholder="https://" value="${esc(s.video_url)}"></label><label>Verse<input name="verse" value="${esc(s.verse)}"></label>${area('Lesson (leave a blank line between paragraphs)','teach',s.teach,14,'required')}${area('Talk together (one question per line)','ask',s.ask,6)}${area('Practice (first line is the title, then one step per line)','practice',s.practice,7)}${area('This week','step',s.step,3)}${area('Prayer','pr',s.prayer,3)}${area('Leader tip (only pastors and leaders see this)','lt',s.leader,4)}<button type="submit">Save session</button> <span role="status"></span></form>
    ${g?`<form data-g="${g.id}" class="sub"><h3>On the results page</h3><label>Safeguard name (used in both courses)<input name="nm" required value="${esc(g.name)}"></label><label>Verse (used in both courses)<input name="verse" value="${esc(g.verse)}"></label>${area('Talk about it','talk',T==='married'?g.talk_married:g.talk,2)}<button type="submit">Save</button> <span role="status"></span></form>`:''}
    ${d.questions.filter(q=>q.track===T&&q.safeguard_id===s.id).map((q,i)=>`<form data-q="${q.id}" class="sub">${area('Question '+(i+1),'body',q.body,3,'required')}<label>Strong answer<select name="ag"><option value="1">Agree</option><option value="" ${q.agree_is_strong?'':'selected'}>Disagree</option></select></label><label class="check"><input type="checkbox" name="act" ${q.active?'checked':''}><span>Use this question</span></label><button type="submit">Save question</button> <span role="status"></span></form>`).join('')}</details>`}).join('')}`);
   const saved=f=>{const s=f.querySelector('[role=status]');s.textContent='Saved';setTimeout(()=>s.textContent='',3000)},t=T;
   on('[data-t]',b=>{T=b.dataset.t;return load()});
+  on('#gf',async f=>{await rpc('mg_admin_guide',{p_body:f.body.value});guide=f.body.value;saved(f)},'submit');
   on('[data-q]',async f=>{await rpc('mg_admin_question',{p_id:f.dataset.q,p_body:f.body.value,p_agree:!!f.ag.value,p_active:f.act.checked});saved(f)},'submit');
   on('[data-g]',async f=>{await rpc('mg_admin_safeguard',{p_id:+f.dataset.g,p_track:t,p_name:f.nm.value,p_verse:f.verse.value,p_talk:f.talk.value});saved(f)},'submit');
-  on('[data-l]',async f=>{await rpc('mg_admin_session',{p_track:t,p_id:+f.dataset.l,p_title:f.ti.value,p_verse:f.verse.value,p_teach:f.teach.value,p_ask:f.ask.value,p_step:f.step.value,p_prayer:f.pr.value,p_video:f.vid.value});saved(f)},'submit');
+  on('[data-l]',async f=>{await rpc('mg_admin_save_session',{p:{track:t,id:+f.dataset.l,title:f.ti.value,verse:f.verse.value,teach:f.teach.value,ask:f.ask.value,practice:f.practice.value,step:f.step.value,prayer:f.pr.value,leader:f.lt.value,video:f.vid.value}});saved(f)},'submit');
 }
 load();
 </script></body></html>
