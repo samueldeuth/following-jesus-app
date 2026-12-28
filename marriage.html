@@ -153,7 +153,8 @@ async function home(){
   [me]=await Promise.all([rpc('mg_me'),checkAccess()]);const c=me.couple;let h='';[course,extra]=c?await Promise.all([rpc('mg_course'),rpc('mg_extras')]):[null,null];
   if(c){
     const pn=esc(c.partner_name),both=access.open&&c.finished&&c.partner_finished,L=ordered(course),next=L.find(s=>!s.done&&!s.locked),doneN=L.filter(s=>s.done).length;
-    h+=`<div class="couple"><h1>${esc(c.name)} &amp; ${pn}</h1><p>${TN[c.track]} course${c.wedding_date?`, ${isEng()?'wedding day':'married'} ${day(c.wedding_date)}`:''}</p></div>
+    // Both lines stay on one row each, so they never cover the couple in the photo.
+    h+=`<div class="couple"><h1 style="font-size:clamp(22px,${(160/(c.name+c.partner_name).length).toFixed(1)}vw,42px)">${esc(c.name)} &amp; ${pn}</h1><p>${c.wedding_date?`${isEng()?'Wedding day':'Married'} ${day(c.wedding_date)}`:`${TN[c.track]} course`}</p></div>
     <section class="card dark"><p class="gold">Your next step</p>${!access.open?`<h2>Get the course together</h2><p class="mute">It is ${price()} for you and ${pn}, and one of you pays once. Then you each take the assessment, see your results together and open every session.</p>${payButton()}`
       :both&&!L.some(s=>s.done&&s.id)?`<h2>Your results are ready</h2><p class="mute">Open them together, then start your first session.</p><button id="results">See our results</button>`
       :both&&next?`<h2>${esc(next.title)}</h2><p class="mute">${doneN} of ${L.length} sessions complete.</p><div class="row"><button data-s="${next.id}">Open session</button><button class="link" id="results">See our results</button></div>`
