@@ -14,6 +14,7 @@ const REMIND={
   assessment:()=>['Your assessment is waiting','It takes about 10 minutes. If you already started, you pick up where you left off.'],
   invite:()=>['Invite your partner to join you','Send them your private link, so you go through this together. You can find it in your course.'],
   session:()=>['Ready for your next session?','Choose a time this week, and pick up where you left off together.'],
+  meeting:a=>['Is your next meeting planned?',`Look over your homework, then message ${list(a.leads||[])||'your facilitator'} and agree on a time.`],
   list:a=>['Is your next session planned?',`If you have already met, mark that session done. If not, message ${list(a.leads||[])||'your facilitator'} and agree on a time.`]};
 // a is one row from mg_church_mails_due.
 function write(a){
@@ -42,7 +43,7 @@ function write(a){
     steps=[`${L} will walk with you through ${course}.`,`Open your course and approve ${leads.length>1?'them':L}. You both need to do this.`,'Say hello in your group chat, and agree on your first meeting.'];
     if(!a.plan)after.push(`${leads.length>1?'They':L} can see your answers only after you both approve.`);
   }else{
-    const r=(REMIND[a.step]||REMIND.session)(a);subject=r[0];after.push(r[1]);
+    const r=(REMIND[a.step==='session'&&a.unit==='meeting'?'meeting':a.step]||REMIND.session)(a);subject=r[0];after.push(r[1]);
   }
   subject=subject.replace(/[\r\n]+/g,' ');
   const why=a.leader?`You get this because you're on the marriage team at ${a.church}.`:`You get this because you connected your course with ${where}.`,stop=a.kind==='reminder'?`${SITE}/marriage-reminders?id=${encodeURIComponent(a.id)}`:null,p='margin:0 0 16px';
