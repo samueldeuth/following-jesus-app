@@ -1,0 +1,27 @@
+/* The church dashboard at /marriagedashboard. Loads after marriage.css. */
+.dash main{max-width:1040px}
+.dash #app>h1{font-size:clamp(36px,5vw,48px);margin:0 0 4px}
+.nav{display:flex;gap:26px;border-bottom:1px solid var(--edge);margin:22px 0 26px;overflow-x:auto}
+.nav a{padding:10px 0 12px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.nav a[aria-current]{color:var(--ink);border-color:var(--red)}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap;margin:0 0 22px}.bar2 p{margin:0;max-width:34em}
+.group{margin:30px 0 10px;font-size:26px}
+.list{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0;margin:0;list-style:none}
+.list>li{margin:0;padding:18px 20px;border-top:1px solid var(--line);display:grid;gap:8px 24px;align-items:center;position:relative}.list>li:first-child{border:0}
+.list h3{margin:0;font-size:25px}.list h3 button{font:inherit;padding:0;min-height:0;text-align:left;text-decoration:none;color:var(--ink)!important}
+.list h3 button::after{content:"";position:absolute;inset:0;border-radius:6px}.list li:has(h3 button):hover{background:#faf8f6}.list h3 button:hover{text-decoration:underline}
+.list h3 button:focus-visible{outline:0}.list h3 button:focus-visible::after{outline:3px solid var(--ink);outline-offset:-3px}
+.list p{margin:0}.need{color:var(--redtext);font-weight:700}
+.meter{height:6px;background:#d3ccc4;border-radius:9px;overflow:hidden;margin-top:7px;max-width:260px}.meter i{display:block;height:100%;background:var(--taupe)}.meter.full i{background:#6d8060}
+.empty{background:#fff;border:1px solid var(--line);border-radius:6px;padding:34px 24px;text-align:center}.empty p{max-width:32em;margin-inline:auto}
+.cols{display:grid;gap:16px;align-items:start}.cols .card{margin:0}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0;margin:0 0 10px}
+label.check small{display:block;color:var(--mute);font-size:15px}label.check input[type=radio]{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--red)}
+.linkbox{background:var(--tint);border-radius:4px;padding:12px 14px;margin:0 0 14px;overflow-wrap:anywhere;font-size:15px}
+.steps2{list-style:none;padding:0;margin:0}.steps2 li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}.steps2 li:first-child{border:0}.steps2 span:last-child{text-align:right}
+.quiet{color:var(--mute);font-size:15px}
+@media(min-width:760px){
+ .list>li.c{grid-template-columns:1.25fr 1.35fr 1fr}.list>li.p{grid-template-columns:1.3fr 1.5fr auto}
+ .cols{grid-template-columns:1.2fr 1fr}
+}
+.btn.alt:hover{background:#fff;color:var(--ink);border-color:var(--ink)}
