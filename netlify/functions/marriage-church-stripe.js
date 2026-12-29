@@ -12,28 +12,38 @@
 //   pay      a partner gets a payment page for their church's price
 //
 // Environment variables:
-//   MARRIAGE_CONNECT_KEY  Stripe key with write access to only: Connected accounts,
-//                         Account links, Application fees, Checkout Sessions
+//   MARRIAGE_CONNECT_KEY  restricted Stripe key with write access to only: Accounts v2 Merchant
+//                         Configuration (creates accounts), Connected accounts, Account links,
+//                         Application fees, and Checkout Sessions on connected accounts
 //   MARRIAGE_PAYMENT_FUNCTION_SECRET  see marriage-stripe-webhook.js
 const crypto = require('crypto');
 const { rpc, stripe, checkReady } = require('./lib/marriage-server');
 
 const SITE = process.env.MARRIAGE_SITE_URL || 'https://followingjesus.com';
+const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const reply = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 
 async function connect(token, secret) {
   let { id, name, account } = await rpc('mg_church_stripe', {}, token);
   if (!account) {
+    // The database has just checked this token, so its email can be trusted.
+    const { email } = JSON.parse(Buffer.from(token.split('.')[1] || '', 'base64url').toString() || '{}');
+    // Stripe collects its card fees from the church and carries any losses. We never do.
+    const body = {
+      ...(email && { contact_email: email }),
+      display_name: name,
+      dashboard: 'full',
+      identity: { country: 'US' },
+      configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+      defaults: {
+        responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
+        profile: { doing_business_as: name, product_description: 'A marriage and pre-marriage course for couples in our church.' }
+      },
+      metadata: { church: id }
+    };
     // Two quick taps get the same account, because Stripe answers a repeated key with its first answer.
-    account = (await stripe('accounts', {
-      once: `mg-church-${id}`,
-      body: {
-        country: 'US',
-        controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, requirement_collection: 'stripe', stripe_dashboard: { type: 'full' } },
-        business_profile: { name, product_description: 'A marriage and pre-marriage course for couples in our church.' },
-        metadata: { church: id }
-      }
-    })).id;
+    const once = `mg-church-${id}-${hash(JSON.stringify(body))}`;
+    account = (await stripe('v2/core/accounts', { once, body })).id;
     await rpc('mg_church_stripe_save', { p_secret: secret, p_church: id, p_account: account });
   }
   const link = await stripe('account_links', {
@@ -58,7 +68,7 @@ async function pay(token, secret) {
     cancel_url: `${SITE}/marriage#start`
   };
   // Both partners get the same page for the rest of the hour, so they can't easily pay twice.
-  const once = `mg-pay-${Math.floor(Date.now() / 36e5)}-${crypto.createHash('sha256').update(p.account + JSON.stringify(body)).digest('hex')}`;
+  const once = `mg-pay-${Math.floor(Date.now() / 36e5)}-${hash(p.account + JSON.stringify(body))}`;
   const page = await stripe('checkout/sessions', { account: p.account, once, body });
   await rpc('mg_church_checkout_save', { p_secret: secret, p_id: page.id, p_couple: p.couple, p_account: p.account, p_price: p.price_cents, p_fee: p.fee_cents });
   return { url: page.url };
