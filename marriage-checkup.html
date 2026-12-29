@@ -121,8 +121,10 @@ function teaser(){
   $('h1').focus({preventScroll:true});bindShared();bindAccount(true);
 }
 function signIn(){show(`<section class="card gate" style="margin-top:10px"><h1>Sign in to see your results</h1>${account(false)}</section><button class="link" id="back">Back</button>`);on('#back',()=>history.back());bindAccount(false)}
+// The email box starts ticked only where the clock is set to a US time zone. The EU, UK and Canada don't accept a pre-ticked box as consent.
+const TICKED=/^(US\/|Pacific\/Honolulu$|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indianapolis|Louisville|Indiana\/|Kentucky\/|North_Dakota\/))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');
 const account=create=>`${create?'<p>Create your free account. If you use the Following Jesus app, continue the same way you sign in there.</p>':''}
-  <label class="check small" id="mailbox" ${create?'':'hidden'}><input type="checkbox" id="mails"><span>Send me occasional emails from Samuel and Katie at Following Jesus, with marriage help, teaching and resources. I can stop them any time.</span></label>
+  <label class="check small" id="mailbox" ${create?'':'hidden'}><input type="checkbox" id="mails" ${TICKED?'checked':''}><span>Email me marriage help, teaching and resources from Samuel and Katie at Following Jesus. I can unsubscribe anytime.</span></label>
   <div class="ways"><button class="alt wide" data-with="google">Continue with Google</button><button class="alt wide" data-with="apple">Continue with Apple</button></div><p class="mute small or">or use your email</p>
   <form id="f"><label id="nm" ${create?'':'hidden'}>First name<input name="first" maxlength="60" autocomplete="given-name" ${create?'required':''}></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="pw" type="password" autocomplete="${create?'new':'current'}-password" minlength="6" required></label><button type="submit" class="wide">${create?'Create my free account':'Sign in'}</button></form>
   <div class="row" style="justify-content:space-between"><button class="link" id="swap">${create?'I already have an account':'Create an account'}</button><button class="link" id="forgot" ${create?'hidden':''}>Forgot password</button></div>`;
