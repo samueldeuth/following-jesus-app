@@ -22,7 +22,7 @@ try{if(/[?&](invite|church|code|paid)=/.test(location.search)||/^#(start|error|a
 </div><div class="w"><p class="price"><b>$49</b> per couple, for either course. One of you pays, and it opens for both.</p><p>Want to try something first? <a href="/marriage-checkup">Take the free check-up</a>. You don't need an account.</p></div></section>
 
 <section class="band how"><div class="w"><div><h2>How it works</h2><ul class="steps ic">
-<li><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#answer"/></svg><h3>Answer on your own</h3><p>You each take a short assessment on your own phone or computer. It takes about 10 minutes.</p></li>
+<li><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#answer"/></svg><h3>Answer on your own</h3><p>You each answer on your own phone or computer. Engaged couples take a pre-marriage assessment, and married couples take a full marriage check-up. It takes about 15 minutes.</p></li>
 <li><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#together"/></svg><h3>See your results together</h3><p>When you have both finished, you see where you are strong and what to talk about first.</p></li>
 <li><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#session"/></svg><h3>Take one session at a time</h3><p>Read a short lesson, talk it over, try one step that week and pray together. Your sessions are in order of what will help you most.</p></li>
 <li><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#bring"/></svg><h3>Bring someone with you</h3><p>Invite a pastor, a mentor or a couple you look up to. They see your answers only if you both say yes.</p></li></ul></div>
@@ -51,8 +51,8 @@ try{if(/[?&](invite|church|code|paid)=/.test(location.search)||/^#(start|error|a
 <section class="band"><div class="w pair"><div><h2>For pastors and mentors</h2><p>Couples can invite you to walk with them. They send you a private link, and once they both approve you, you can see their answers and sessions, with a leader guide to help you plan your time together.</p><p>To begin, send your couple to <strong>followingjesus.com/marriage</strong>.</p></div>
 <div><h2>Good to know</h2>
 <details><summary>What does it cost?</summary><p>The course is $49 per couple. One of you pays once online, and the course opens for both of you.</p></details>
-<details><summary>Will my partner see my answers?</summary><p>Your results show how you are doing together in each area. They don't list what each of you answered, so you can both be honest.</p></details>
-<details><summary>Who else can see them?</summary><p>A pastor or leader you invite, and only after you have both approved them.</p></details>
+<details><summary>Will my partner see my answers?</summary><p>Your results show how you are doing together in each area. They don't list what each of you answered, so you can both be honest. At the end you each name what matters most to you right now, and you do see that.</p></details>
+<details><summary>Who else can see them?</summary><p>A pastor or leader you invite, and only after you have both approved them. The quick quizzes inside the sessions stay between the two of you, unless you choose to share your answers.</p></details>
 <details><summary>Do we need a pastor to take the course?</summary><p>No. You can take it as a couple. We do encourage you to ask someone you trust to walk with you.</p></details>
 <details><summary>Do we have to finish it all at once?</summary><p>No. Save the assessment and come back to it, and take the sessions at your own pace. When you finish them all, you can print a certificate.</p></details>
 <details><summary>What if I don't feel safe with my partner?</summary><p>You can get help today, and you don't have to take a course first. <button class="link" id="help2">Open private help</button></p></details>
@@ -64,7 +64,7 @@ try{if(/[?&](invite|church|code|paid)=/.test(location.search)||/^#(start|error|a
 <div class="go"><a class="btn" href="#start" data-go="engaged"><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#engaged-btn"/></svg>We're engaged</a><a class="btn" href="#start" data-go="married"><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#married-btn"/></svg>We're married</a></div></div></section>
 </div>
 <main id="app"><p class="mute">Loading</p></main><footer><button class="link" id="help">Private help</button> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/assets/marriage/chat.js"></script><script src="/assets/marriage/weeks.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/assets/marriage/chat.js"></script><script src="/assets/marriage/weeks.js"></script><script src="/assets/marriage/quizzes.js"></script>
 <script>
 const sb=supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C');
 const $=s=>document.querySelector(s),app=$('#app');
@@ -114,14 +114,14 @@ const welcome=()=>churchInv||/^#(start|error)/.test(location.hash)?landing():ove
 const consent=`<label class="check"><input type="checkbox" name="ok" required><span>I understand that my partner and I will see shared results. If we both approve a pastor or leader, that person can see each of our answers.</span></label>`;
 
 function landing(inv){
-  const h=inv?(inv.kind==='partner'?[`${esc(inv.names)} invited you`,'You each answer 48 statements on your own. When you have both finished, you see your results together.']:[`${esc(inv.names)} invited you to walk with them`,'Sign in to join as their pastor or leader. You can see their answers once they both approve you and finish.'])
+  const h=inv?(inv.kind==='partner'?[`${esc(inv.names)} invited you`,'You each answer about 60 short statements on your own. When you have both finished, you see your results together.']:[`${esc(inv.names)} invited you to walk with them`,'Sign in to join as their pastor or leader. You can see their answers once they both approve you and finish.'])
    :planFor(churchInv,track)?[`Welcome from ${esc(chName(churchInv))}`,`Your church uses ${by(planFor(churchInv,track))}. Keep track of your sessions here, message the people walking with you, and finish together.`]
    :churchInv?[churchInv.open?`Take the course with ${esc(churchInv.church)}`:`${esc(chName(churchInv))} invited you`,'You each take the assessment on your own, see where you are strong together, then work through guided sessions side by side.']
    :track==='engaged'?['Build your marriage before the wedding day','Take the assessment on your own. Your fiancé or fiancée does the same. See where you are strong together, then work through guided sessions before you say "I do."']
    :['Build a marriage that stays strong','Take the assessment on your own. Your spouse does the same. See where you are strong together, then grow through guided sessions side by side.'];
   const t=inv?inv.track:track;
   show(`<section class="art"><div class="lockup stack"><span>Marriage</span><b>Safeguards</b></div><p class="tagline">${TAG[t]||TAG.married}</p><p class="from">From the book 12 Marriage Safeguards by Samuel and Katie Deuth</p><a class="btn" href="#start" id="begin">Get started</a></section>
-  <div class="panel" id="start">${inv?'':'<button class="link" id="about">About the course</button>'+pick()}<h1>${h[0]}</h1><p>${h[1]}</p>${inv||planFor(churchInv,track)?'':'<p class="mute">The assessment takes about 10 minutes each.</p>'}
+  <div class="panel" id="start">${inv?'':'<button class="link" id="about">About the course</button>'+pick()}<h1>${h[0]}</h1><p>${h[1]}</p>${inv||planFor(churchInv,track)?'':'<p class="mute">The assessment takes about 15 minutes each.</p>'}
   <div class="card"><h2>Sign in or create your account</h2><p class="mute small">Use your Following Jesus account if you have one.</p>
   <button class="alt wide" id="google">Continue with Google</button><p class="mute small" style="text-align:center;margin:12px 0">or use your email</p>
   <form id="f"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="pw" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -197,9 +197,9 @@ async function home(){
       :both&&next&&inWeeks()?weekNext()
       :both&&next?`<h2>${esc(next.title)}</h2><p class="mute">${doneN} of ${L.length} sessions complete.</p><div class="row"><button data-s="${next.id}">Open session</button><button class="link" id="results">See our results</button></div>`
       :both?`<h2>You finished the course</h2><p class="mute">Take the assessment again to see how you've grown.</p><button id="results">See our results</button>`
-      :!c.finished?`<h2>${c.answered?'Keep going':'Take the assessment'}</h2><p class="mute">${c.answered?`${c.answered} of ${c.active} answered.`:'Answer on your own, not together. About 10 minutes.'}</p><button id="take">${c.answered?'Continue':'Begin'}</button>`
+      :!c.finished?`<h2>${c.answered?'Keep going':isEng()?'Take your pre-marriage assessment':'Take your marriage check-up'}</h2><p class="mute">${c.answered?`${c.answered} of ${c.active} answered.`:'Answer on your own, not together. About 15 minutes.'}</p><button id="take">${c.answered?'Continue':'Begin'}</button>`
       :`<h2>Waiting on ${pn}</h2><p class="mute">You're done. Your results open when ${pn} finishes.</p><button id="again">Check again</button>`;
-    const msCards=`<section class="card"><h2>Your assessment</h2><div class="step"><span>${esc(c.name)}</span><strong>${c.finished?'Finished':`${c.answered} of ${c.active}`}</strong></div><div class="step"><span>${pn}</span><strong>${c.partner_finished?'Finished':c.partner_joined?'Joined':'Not joined yet'}</strong></div>
+    const msCards=`<section class="card"><h2>${isEng()?'Your pre-marriage assessment':'Your marriage check-up'}</h2><div class="step"><span>${esc(c.name)}</span><strong>${c.finished?'Finished':`${c.answered} of ${c.active}`}</strong></div><div class="step"><span>${pn}</span><strong>${c.partner_finished?'Finished':c.partner_joined?'Joined':'Not joined yet'}</strong></div>
     ${c.partner_joined?'':partnerLink}</section>
     ${inWeeks()?weekCard():`<section class="card"><h2>Your sessions</h2><p class="mute small">${!access.open?'Your sessions open once you have the course and have both finished the assessment.':L.some(s=>s.locked)?'The rest of your sessions open when you have both finished the assessment.':'Your sessions are in order of what will help you most.'}</p>${sessionList(L)}<button class="link small" id="bl">${extra.blended?'Remove the blended family session':'Bringing children into this marriage? Add the blended family session'}</button></section>`}
     ${both&&doneN===L.length?`<section class="card"><h2>Your certificate</h2><p>You finished every session. Well done!</p><button id="cert">Get your certificate</button></section>`:''}`;
@@ -218,7 +218,7 @@ async function home(){
     ${P?`<h2 style="margin-top:34px">Want to go further together?</h2>${access.open?`<section class="card"><p class="gold">Marriage Safeguards</p>${msNext}</section>${msCards}`:`<section class="card"><h2>Add Marriage Safeguards</h2><p>You each take a short assessment, see where you are strong together, and work through 12 guided sessions online. It's optional, and ${price()} covers you both.</p>${payButton()}</section>`}`:''}
     <p><button class="link small" id="leave">Delete my answers and leave</button></p>`;
   }
-  if(me.pastoring.length)h+=`<h${c?2:1}>Couples you are walking with</h${c?2:1}><p><button class="alt" id="guide">Read the leader guide</button></p>`+me.pastoring.map((p,i)=>{const ps=p.partners||[],done=ps.length===2&&ps.every(x=>x.finished);return `<section class="card"><h2>${ps.map(x=>esc(x.name)).join(' &amp; ')}</h2><p class="mute small">${TN[p.track]} course${p.wedding_date?`, ${p.track==='engaged'?'wedding day':'married'} ${day(p.wedding_date)}`:''}. ${FM.leading?.[p.couple_id]?`${FM.leading[p.couple_id].done} of ${FM.leading[p.couple_id].total} ${FM.leading[p.couple_id].unit}s complete.`:''}</p>${ps.map(x=>`<div class="step"><span>${esc(x.name)}</span><strong>${x.finished?'Finished':`${x.answered} of ${p.active}`}</strong></div>`).join('')}${p.approved&&done?`<button data-view="${p.couple_id}">See their answers</button>`:''} ${p.approved?`<button class="alt" data-lead="${p.couple_id}">${FM.leading?.[p.couple_id]?.weeks?'Lead their four meetings':'See their sessions'}</button>`:''}${p.approved&&done?'':`<p class="small mute">${p.approved?'Their answers open when they have both finished.':'Waiting for both of them to approve you.'}</p>`}</section>`}).join('');
+  if(me.pastoring.length)h+=`<h${c?2:1}>Couples you are walking with</h${c?2:1}><p><button class="alt" id="guide">Read the leader guide</button></p>`+me.pastoring.map((p,i)=>{const ps=p.partners||[],done=ps.length===2&&ps.every(x=>x.finished);return `<section class="card"><h2>${ps.map(x=>esc(x.name)).join(' &amp; ')}</h2><p class="mute small">${TN[p.track]} course${p.wedding_date?`, ${p.track==='engaged'?'wedding day':'married'} ${day(p.wedding_date)}`:''}. ${FM.leading?.[p.couple_id]?`${FM.leading[p.couple_id].done} of ${FM.leading[p.couple_id].total} ${FM.leading[p.couple_id].unit}s complete.`:''}</p>${ps.map(x=>`<div class="step"><span>${esc(x.name)}</span><strong>${x.finished?'Finished':`${x.answered} of ${x.active??p.active}`}</strong></div>`).join('')}${p.approved&&done?`<button data-view="${p.couple_id}">See their answers</button>`:''} ${p.approved?`<button class="alt" data-lead="${p.couple_id}">${FM.leading?.[p.couple_id]?.weeks?'Lead their four meetings':'See their sessions'}</button>`:''}${p.approved&&done?'':`<p class="small mute">${p.approved?'Their answers open when they have both finished.':'Waiting for both of them to approve you.'}</p>`}</section>`}).join('');
   if(!c&&me.pastoring.length)h+='<button class="link" id="own">Start my own assessment</button>';
   if(me.is_admin)h+='<p><a href="marriage-admin.html">Edit questions and sessions</a></p>';
   show(h);
@@ -238,15 +238,16 @@ async function home(){
 }
 
 async function take(){
+  if(!me.couple.about?.facts)return aboutYou(take);
   const qs=await rpc('mg_my_questions');let i=qs.findIndex(q=>!q.value);if(i<0)i=qs.length;
   const draw=()=>{
-    if(i>=qs.length)return safety(()=>{i=qs.length-1;draw()});
-    const q=qs[i];show(`<p class="count" aria-live="polite"><span class="num">${i+1}</span> <span class="mute">of ${qs.length}</span></p><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><h1 class="q" tabindex="-1">${named(q.body)}</h1>
-    <div class="scale">${OPTS.map((o,k)=>`<button data-v="${k+1}" aria-pressed="${q.value===k+1}">${o}</button>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:18px"><button class="link" id="back">${i?'Back':'Home'}</button><button class="link" id="later">Save and finish later</button></div>`);
+    if(i>=qs.length){const back=()=>{i=qs.length-1;draw()},last=()=>lastWords(back,()=>safety(last));return last()}
+    const q=qs[i];show(`<p class="count" aria-live="polite"><span class="num">${i+1}</span> <span class="mute">of ${qs.length}</span></p><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><h1 class="q" tabindex="-1">${named(q.body)}</h1>${q.private?`<p class="priv"><strong>Private.</strong> This stays out of the results you and ${esc(me.couple.partner_name)} see. Only you, and a pastor or leader you both approve, can see it.</p>`:''}
+    <div class="scale">${OPTS.map((o,k)=>`<button data-v="${k+1}" aria-pressed="${q.value===k+1}">${o}</button>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:18px"><button class="link" id="back">Back</button><button class="link" id="later">Save and finish later</button></div>`);
     $('.q').focus({preventScroll:true});
     let busy=false;
     on('[data-v]',async b=>{if(busy)return;busy=true;try{const v=+b.dataset.v;await rpc('mg_save',{p_question:q.id,p_value:v});q.value=v;i++;draw()}finally{busy=false}});
-    on('#back',()=>i?(i--,draw()):home());on('#later',home);
+    on('#back',()=>i?(i--,draw()):aboutYou(take));on('#later',home);
   };draw();
 }
 
@@ -268,10 +269,10 @@ function turnIn(){
 }
 const levelCards=L=>['build','talk','strong'].map(k=>{const x=L.filter(l=>l.level===k);return x.length?`<h2 style="margin-top:28px">${LV[k]}</h2>`+x.map(l=>`<section class="card"><div class="title">${icon(l)}<h3>${esc(l.name)}</h3></div><div class="row" style="margin-bottom:12px"><span class="pill ${k}">${LV[k]}</span><span class="gold" style="margin:0">${verse(l.verse)}</span></div>${l.before&&l.before!==l.level?`<p class="small">Last time: ${LV[l.before]}</p>`:''}<p><strong>Talk about it:</strong> ${esc(l.talk)}</p><button class="alt" data-s="${l.id}">Open session</button></section>`).join(''):''}).join('');
 async function results(){
-  const L=await rpc('mg_results'),c=me.couple,RK={build:0,talk:1,strong:2},up=L.filter(l=>l.before&&RK[l.level]>RK[l.before]).length,n=k=>L.filter(l=>l.level===k).length;
-  show(`<button class="link" id="home">Back</button><section class="card dark"><h1>Your results together</h1><p style="margin:0">You are strong together in ${n('strong')} of ${L.length} safeguards. Start at the top and take one session at a time.</p></section>${L.some(l=>l.before)?`<p><strong>You grew in ${up} ${up===1?'safeguard':'safeguards'} since last time.</strong></p>`:''}<p class="mute small">These results guide your conversations. They don't predict how your marriage will go.</p>${levelCards(L)}
+  const[L,X]=await Promise.all([rpc('mg_results'),rpc('mg_more')]),M=moreResults(X),c=me.couple,RK={build:0,talk:1,strong:2},up=L.filter(l=>l.before&&RK[l.level]>RK[l.before]).length,n=k=>L.filter(l=>l.level===k).length;
+  show(`<button class="link" id="home">Back</button><section class="card dark"><h1>Your results together</h1><p style="margin:0">You are strong together in ${n('strong')} of ${L.length} safeguards. Start at the top and take one session at a time.</p></section>${L.some(l=>l.before)?`<p><strong>You grew in ${up} ${up===1?'safeguard':'safeguards'} since last time.</strong></p>`:''}<p class="mute small">These results guide your conversations. They don't predict how your marriage will go.</p>${M.top}${levelCards(L)}${M.end}
   <section class="card"><h2>${c.feedback_given?'Thank you for your feedback':'Help us make this better'}</h2>${c.feedback_given?'':`<form id="f"><label>How clear were the questions?<select name="r" required><option value="">Choose one</option><option value="5">Very clear</option><option value="4">Mostly clear</option><option value="3">Some were confusing</option><option value="2">Many were confusing</option><option value="1">Very confusing</option></select></label><label>What would you change?<textarea name="t" rows="4" maxlength="2000"></textarea></label><button type="submit">Send feedback</button></form>`}</section><button class="alt" id="print">Print</button>`);
-  bindSessions();on('#home',home);on('#print',()=>print());on('#f',async f=>{await rpc('mg_send_feedback',{p_rating:+f.r.value,p_comment:f.t.value});c.feedback_given=true;f.outerHTML='<p>Thank you. We got it.</p>'},'submit');
+  bindSessions();on('[data-help]',()=>help());on('#home',home);on('#print',()=>print());on('#f',async f=>{await rpc('mg_send_feedback',{p_rating:+f.r.value,p_comment:f.t.value});c.feedback_given=true;f.outerHTML='<p>Thank you. We got it.</p>'},'submit');
 }
 const ordered=L=>{const k={build:1,talk:2,strong:3};return[...L].sort((a,b)=>(a.id&&!a.first?k[a.level]||4:0)-(b.id&&!b.first?k[b.level]||4:0)||a.id-b.id)};
 // Only the 12 safeguards carry a number. The intro and extra sessions do not.
@@ -284,7 +285,7 @@ function video(u){if(!u)return'';const y=u.match(/(?:youtu\.be\/|[?&]v=|embed\/|
 // Practice: the first line is the title and each line after it is a step.
 const practice=(s,nm)=>{const[t,...r]=(s.practice||'').split('\n').filter(x=>x.trim());return t?`<section class="card"><p class="gold">Practice</p><h2>${nm(t)}</h2><ol>${r.map(x=>`<li>${nm(x)}</li>`).join('')}</ol></section>`:''};
 const lessonPart=(s,nm)=>`<p class="gold">${s.verse?'Read '+verse(s.verse)+' together':''}</p>${video(s.video_url)}<div class="lesson">${s.teach.split(/\n\s*\n/).map(p=>`<p>${nm(p)}</p>`).join('')}</div>
-  ${s.ask?`<section class="card"><h2>Talk together</h2><ol>${s.ask.split('\n').filter(x=>x.trim()).map(q=>`<li>${nm(q)}</li>`).join('')}</ol></section>`:''}${practice(s,nm)}${s.id===13&&nm===named?'<section class="card" id="wired"></section>':''}${s.step?`<section class="card dark"><p class="gold">This week</p><p style="margin:0">${nm(s.step)}</p></section>`:''}`;
+  ${s.ask?`<section class="card"><h2>Talk together</h2><ol>${s.ask.split('\n').filter(x=>x.trim()).map(q=>`<li>${nm(q)}</li>`).join('')}</ol></section>`:''}${practice(s,nm)}${nm===named?quizSlot(s.id):''}${s.step?`<section class="card dark"><p class="gold">This week</p><p style="margin:0">${nm(s.step)}</p></section>`:''}`;
 // A session can have two parts, when it includes one that isn't a safeguard of its own. See foldCourse.
 const lesson=(s,nm=named)=>{const P=partsOf(s),open=P.filter(p=>!p.locked),pray=open.filter(p=>p.prayer);
   return `<div class="title">${icon(s)}<h1>${esc(s.title)}</h1></div>${P.length===1?lessonPart(s,nm):`<p>This session has ${P.length===2?'two':P.length} parts. You can do them on different days.</p>${P.map((p,i)=>`<h2 class="part">Part ${i+1}: ${esc(p.title)}</h2>${p.locked?'<p class="mute">This part opens when you have both finished the assessment.</p>':lessonPart(p,nm)}`).join('')}`}${pray.length?`<section class="card"><h2>Pray together</h2>${pray.map((p,i)=>`<p style="margin:${i?'12px':0} 0 0">${esc(p.prayer)}</p>`).join('')}</section>`:''}`};
@@ -303,24 +304,9 @@ function session(id){
   const wk=inWeeks()&&id!==15,some=partsOf(s).some(p=>p.locked);
   show(`<button class="link" id="home">${wk&&week?`Back to week ${week}`:'Back'}</button>${lesson(s)}<div class="row">${wk||some?'':s.done?`<button class="alt" id="undo">Mark as not done</button>`:`<form id="done" class="row"><label style="margin:0">About how long did you spend?<select name="m" required><option value="">Choose one</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1 hour 30 minutes</option><option value="120">2 hours or more</option></select></label><button type="submit">We finished this session</button></form>`}${s.done&&n&&!wk?`<button data-s="${n.id}">Next: ${esc(n.title)}</button>`:''}</div>`);
   on('#home',()=>wk&&week?weekPage(week):home());bindSessions();
-  if($('#wired'))wired();
+  bindQuizzes();
   on('#done',async f=>{await finish(partsOf(s),+f.m.value);const nx=course.find(x=>x.id!==id&&!x.done&&!x.locked);nx&&!inWeeks()?session(id):await home()},'submit');
   on('#undo',async()=>{await unfinish(partsOf(s));session(id)});
-}
-const WIRE=[['When I need energy','I want to be around people','I want time alone','Plan some time together with others and some quiet time each week.'],
-['When we have a decision','I decide quickly','I need time to think','Agree on a day to decide, so one of you has time and the other has an answer.'],
-['When something bothers me','I want to talk right away','I need space first','Take a break if you need one, and name the time you will come back to it.'],
-['With plans','I like a schedule','I like to stay flexible','Plan the things that matter most and leave some days open.'],
-['With money','I would rather save it','I would rather enjoy it','Give saving and fun each a place in the budget.'],
-['When I want something','I say it directly','I hint and hope you notice','Ask plainly, and ask each other what the hint meant.'],
-['At home','I want things tidy','I am fine with some mess','Choose the rooms that need to stay neat and relax about the rest.'],
-['When I am stressed','I want help fixing it','I want someone to listen','Ask, "Do you want help or do you want me to listen?"']];
-async function wired(edit){
-  const el=$('#wired');extra=await rpc('mg_extras');const pn=esc(me.couple.partner_name),m=extra.mine,t=extra.theirs,ans=(w,v)=>v===3?'A bit of both':w[v];
-  if(!m||edit){el.innerHTML=`<p class="gold">Practice</p><h2>How you're wired</h2><p>Choose what fits you best. There are no wrong answers. You and ${pn} see each other's when you have both finished.</p><form id="wf">${WIRE.map((w,i)=>`<label>${w[0]}<select name="w${i}" required><option value="">Choose one</option>${[1,2,3].map(v=>`<option value="${v}" ${m&&m[i]===v?'selected':''}>${ans(w,v)}</option>`).join('')}</select></label>`).join('')}<button type="submit">Save my answers</button></form>`;
-    return on('#wf',async f=>{await rpc('mg_save_style',{p_picks:WIRE.map((_,i)=>+f['w'+i].value)});await wired()},'submit')}
-  el.innerHTML=`<p class="gold">Practice</p><h2>How you're wired</h2>${t?`<p>${WIRE.filter((_,i)=>m[i]!==t[i]).length?'Talk about where you differ. Your differences can help you.':'You matched on every one. Ask each other why you chose what you did.'}</p>${WIRE.map((w,i)=>`<div class="step" style="display:block"><strong>${w[0]}</strong><br><span>You: ${ans(w,m[i])}</span><br><span>${pn}: ${ans(w,t[i])}</span>${m[i]!==t[i]?`<p class="tipline">Try this: ${w[3]}</p>`:''}</div>`).join('')}`:`<p>Your answers are saved. When ${pn} finishes, you will see them side by side here.</p>`}<div class="row"><button class="alt" id="we">Change my answers</button>${t?'':'<button class="alt" id="wc">Check again</button>'}</div>`;
-  on('#we',()=>wired(true));on('#wc',()=>wired());
 }
 function certificate(){
   const c=me.couple,min=course.reduce((a,s)=>a+(s.minutes||0),0),h=Math.floor(min/30)/2,last=course.map(s=>s.done_at).sort().pop();
@@ -352,11 +338,14 @@ async function leadList(id){
 }
 async function pastorView(id){
   const d=await rpc('mg_pastor_view',{p_couple:id}),[a,b]=d.partners,by={};
-  d.answers.forEach(x=>{const q=(by[x.sg]??={})[x.id]??={bodies:[],v:[]};if(!q.bodies.includes(x.body))q.bodies.push(x.body);q.v.push({n:x.consent_at,val:x.value,s:x.agree_is_strong?x.value:6-x.value})});
+  d.answers.forEach(x=>{const q=(by[x.part==='more'?0:x.sg]??={})[x.id]??={bodies:[],v:[],private:x.private,topic:x.topic};if(!q.bodies.includes(x.body))q.bodies.push(x.body);q.v.push({n:x.consent_at,val:x.value,s:x.agree_is_strong?x.value:6-x.value})});
   const order=[...new Set(d.answers.map(x=>x.consent_at))].sort();
+  // i says which partner gave each answer, in the order of the two names.
+  Object.values(by).forEach(g=>Object.values(g).forEach(q=>q.v.forEach(v=>v.i=order.indexOf(v.n))));
   const cell=(q,i)=>{const v=q.v.find(x=>x.n===order[i]);return v?`<td class="n ${v.s<=2?'flag':''}">${v.val}</td>`:'<td class="n">-</td>'};
-  show(`<button class="link" id="home">Back</button><h1>${esc(a)} &amp; ${esc(b)}</h1><p>1 is strongly disagree and 5 is strongly agree. Shaded answers are ones to ask about.</p><p class="mute small">They trusted you with this. Please keep it private, except when someone's safety is at risk.</p>
-  ${d.levels.map(l=>`<section class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2>${esc(l.name)}</h2><span class="pill ${l.level}">${LV[l.level]}</span></div><table><thead><tr><th>Statement</th><th class="n">${esc(a)}</th><th class="n">${esc(b)}</th></tr></thead><tbody>${Object.values(by[l.id]||{}).map(q=>`<tr><td>${q.bodies.map(esc).join('<br>')}</td>${cell(q,0)}${cell(q,1)}</tr>`).join('')}</tbody></table><p style="margin:12px 0 0"><strong>Ask them:</strong> ${esc(l.talk)}</p></section>`).join('')}<button class="alt" id="print">Print</button>`);
+  const rowOf=q=>`<tr><td>${q.topic?`<strong>${esc(q.topic)}</strong><br>`:''}${q.bodies.map(esc).join('<br>')}${q.private?'<br><span class="alone">One-to-one only</span>':''}</td>${cell(q,0)}${cell(q,1)}</tr>`;
+  show(`<button class="link" id="home">Back</button><h1>${esc(a)} &amp; ${esc(b)}</h1><p>1 is strongly disagree and 5 is strongly agree. Shaded answers are ones to ask about, but never bring up one marked "One-to-one only" with both in the room.</p><p class="mute small">They trusted you with this. Please keep it private, except when someone's safety is at risk.</p>${leaderSummary(d,by)}<h2 style="margin-top:28px">All their answers</h2>
+  ${d.levels.map(l=>`<section class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2>${esc(l.name)}</h2><span class="pill ${l.level}">${LV[l.level]}</span></div><table><thead><tr><th>Statement</th><th class="n">${esc(a)}</th><th class="n">${esc(b)}</th></tr></thead><tbody>${Object.values(by[l.id]||{}).map(q=>`${rowOf(q)}`).join('')}</tbody></table><p style="margin:12px 0 0"><strong>Ask them:</strong> ${esc(l.talk)}</p></section>`).join('')}${by[0]?`<section class="card"><h2>Getting to know them</h2><p class="mute small">These don't count toward the 12 safeguards.</p><table><thead><tr><th>Statement</th><th class="n">${esc(a)}</th><th class="n">${esc(b)}</th></tr></thead><tbody>${Object.values(by[0]).map(rowOf).join('')}</tbody></table></section>`:''}${leaderQuizzes(d)}<button class="alt" id="print">Print</button>`);
   on('#home',home);on('#print',()=>print());
 }
 function newPassword(){show(`<h1>Set a new password</h1><form id="f" class="card"><label>New password<input name="pw" type="password" minlength="6" autocomplete="new-password" required></label><button type="submit">Save password</button></form>`);

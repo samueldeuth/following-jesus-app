@@ -11,7 +11,7 @@ const WORDS={
 const NAMES={welcome:'Welcome',matched:'Meet your facilitators',reminder:'Reminder'};
 const REMIND={
   pay:()=>['Your course is ready when you are','One of you pays once, and the whole course opens for you both.'],
-  assessment:()=>['Your assessment is waiting','It takes about 10 minutes. If you already started, you pick up where you left off.'],
+  assessment:()=>['Your assessment is waiting','It takes about 15 minutes. If you already started, you pick up where you left off.'],
   invite:()=>['Invite your partner to join you','Send them your private link, so you go through this together. You can find it in your course.'],
   session:()=>['Ready for your next session?','Choose a time this week, and pick up where you left off together.'],
   meeting:a=>['Is your next meeting planned?',`Look over your homework, then message ${list(a.leads||[])||'your facilitator'} and agree on a time.`],
@@ -31,7 +31,7 @@ function write(a){
     if(!a.plan){
       if(a.step==='pay')steps.push('One of you pays once, and the whole course opens for you both.');
       if(a.step===null&&a.who_pays==='church')steps.push(`${a.church} is paying for your course. It opens as soon as they have paid.`);
-      if(a.step!=='session')steps.push('You each take the assessment on your own. It takes about 10 minutes.');
+      if(a.step!=='session')steps.push('You each take the assessment on your own. It takes about 15 minutes.');
     }
     steps.push(L?`${L} will walk with you. Open your course to approve them and say hello.`:`${a.church} will choose someone to walk with you. We'll email you when they do.`);
     if(a.books==='buy')steps.push({say:`Buy ${a.plan?'your books':'the book, 12 Marriage Safeguards,'} and have ${a.plan?'them':'it'} with you before your first session.`,link:a.book_url,name:'Where to buy'});

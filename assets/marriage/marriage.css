@@ -83,3 +83,6 @@ summary{cursor:pointer;font:400 23px var(--serif)}.sub{border-top:1px solid var(
 .cert{background:#fff;border:2px solid var(--red);outline:1px solid var(--taupe);outline-offset:-10px;padding:48px 30px 40px;text-align:center}.cert .lockup{font-size:min(34px,7.2vw);margin-bottom:22px}.cert h2{font-size:36px}.names{font:400 31px/1.3 var(--serif);margin:18px 0}
 .sign{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:58px 0 24px;font-size:14px;text-align:left}.sign span{border-top:1px solid var(--ink);padding-top:5px}
 @media print{header,footer,button,.noprint,#msg{display:none!important}body{background:#fff}main{padding:0}.card,.cert{break-inside:avoid}.dark{background:#fff;color:var(--ink);clip-path:none;border:1px solid var(--line);padding:22px}.dark .gold{color:var(--redtext)}.dark .mute{color:var(--mute)}.build{border:1px solid;color:var(--redtext);background:#fff}}
+
+.priv{background:var(--tint);border-left:4px solid var(--taupe);padding:10px 14px;margin:0 0 18px;font-size:16px}.alone{font-size:13px;font-weight:700;color:var(--redtext)}
+.qshare{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.qshare .link{padding-left:0}
