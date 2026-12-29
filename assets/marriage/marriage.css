@@ -45,7 +45,9 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(-
 
 .step{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.step:first-of-type{border:0}
 .sess{padding:4px 0;min-height:0;text-align:left;font-weight:700}
-.sline{display:flex;align-items:center;gap:14px}.sline .n{font-family:var(--serif);font-size:32px;line-height:1;color:var(--red);width:34px;flex:none;text-align:center}
+/* Icons, all in icons.svg. The page sets the size. */
+.mi{display:block;flex:none;width:46px;height:46px}
+.sline{display:flex;align-items:center;gap:14px}.sline .n{width:34px;flex:none}.sline .mi{width:34px;height:34px}
 .pill{font-size:14px;font-weight:700;border-radius:99px;padding:4px 12px;white-space:nowrap;height:max-content}.strong{background:#d7dfcd;color:#34452b}.talk{background:#f0dfc0;color:#6a4414}.build{background:var(--red);color:#fff}.done{color:#44573a}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}th{border:0}td.n,th.n{text-align:center;width:76px;overflow-wrap:anywhere}.flag{background:#f0dfc0;font-weight:700}
 footer{text-align:center;padding:0 18px 40px;color:var(--mute);font-size:15px}footer a,footer button{color:var(--mute)!important}
@@ -55,7 +57,7 @@ footer{text-align:center;padding:0 18px 40px;color:var(--mute);font-size:15px}fo
 
 /* Sessions */
 .lesson{font-size:18.5px;line-height:1.62;margin:18px 0 26px}.lesson p{margin:0 0 17px}.lesson h2{margin:30px 0 8px}
-.title{display:flex;gap:18px;align-items:center;margin:8px 0 12px}.title h1,.title h3{margin:0}.title h3{font-size:27px}.title .num{font-size:96px;line-height:.75;flex:none}
+.title{display:flex;gap:18px;align-items:center;margin:8px 0 12px}.title h1,.title h3{margin:0}.title h3{font-size:27px}.title .mi{width:76px;height:76px}
 ol{margin:0;padding-left:22px}li{margin:0 0 11px}ol li::marker{color:var(--redtext);font-weight:700}
 .video{aspect-ratio:16/9;margin:0 0 20px;background:#000;border-radius:6px;overflow:hidden}.video iframe{width:100%;height:100%;border:0}
 summary{cursor:pointer;font:400 23px var(--serif)}.sub{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}

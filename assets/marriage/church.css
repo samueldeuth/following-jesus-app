@@ -37,5 +37,6 @@ label.check small{display:block;color:var(--mute);font-size:15px}label.check inp
 .track li{margin:0;border-top:5px solid #d3ccc4}.track li.done{border-color:#6d8060}.track li.now{border-color:var(--red)}
 .track button{background:none!important;border:0;border-radius:0;color:var(--mute)!important;font-size:14px;font-weight:400;padding:8px 0;min-height:44px;width:100%;text-align:left}.track .now button{color:var(--ink)!important;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.track .mi{width:30px;height:30px;margin:2px 0 6px}
 @media(max-width:599px){.track{margin-bottom:8px}.track button{font-size:0;min-height:32px}.track .sr{position:static}}
 .step button{white-space:nowrap}

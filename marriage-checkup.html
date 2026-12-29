@@ -5,10 +5,10 @@
 <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css">
 <style>
 .panel h1{margin-top:4px}.quote{font:400 25px/1.32 var(--serif);margin:0 0 6px}.quote+p{margin:0 0 22px}
-.first{padding-bottom:26px}.first .title .num{font-size:84px}.first h2{font-size:20px;font-family:var(--sans);font-weight:700;margin:0 0 6px}
+.first{padding-bottom:26px}.first h2{font-size:20px;font-family:var(--sans);font-weight:700;margin:0 0 6px}
 .list{list-style:none;padding:0;margin:0}.list li{margin:0}
 @media(max-width:899px){.art{min-height:470px;padding-top:40px}}
-@media(max-width:380px){.step,.sline{gap:8px}.sline .n{width:30px;font-size:28px}.pill{font-size:13px;padding:4px 9px}.card{padding:20px 16px}}
+@media(max-width:380px){.step,.sline{gap:8px}.sline .n{width:30px}.sline .mi{width:30px;height:30px}.pill{font-size:13px;padding:4px 9px}.card{padding:20px 16px}}
 </style></head><body>
 <header><a class="brand lockup" href="/marriage"><span>Marriage</span><b>Safeguards</b></a></header>
 <main id="app"></main>
@@ -29,6 +29,7 @@ const S=[
 ["Having Great Sex","Proverbs 5:18-19","I see sex as God's gift, made to be enjoyed in marriage.","We can talk openly about what each of us enjoys and needs in our sex life.","What did I learn about sex growing up, and does it line up with what God says?","What helps you feel close to me, and what gets in the way?","Sex is God's idea and is biblically celebrated and honored."],
 ["Forgiving…Again","Ephesians 4:32","When I'm wrong, I say so and ask for forgiveness.","When I'm wrong, I say so and ask for forgiveness.","Is there anything between us that still needs an \"I'm sorry\" or an \"I forgive you\"?","Is there anything between us that still needs an \"I'm sorry\" or an \"I forgive you\"?","Being quick to forgive will keep your marriage light and full of life!"],
 ["Growing Your Vision & Finances","Amos 3:3","We share the same picture of where God is leading us, including calling, work, and where we'll live.","We share the same picture of where God is leading our family.","What do we want our family to be known for 10 years from now?","What do we want our family to be known for 10 years from now?","Vision and Purpose are key health factors in marriage and family."]];
+const ICONS='word growth talk serve community past fun speak purity sex forgive vision'.split(' '),icon=k=>`<svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#${ICONS[k]}"/></svg>`;
 const OPTS=['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'],N=S.length;
 const TAG={engaged:'Start strong. Build a passionate, thriving marriage.',married:'Keep the passion. Protect the promise. Thrive together.'};
 const LV={build:'Work on this',talk:'Talk about it',strong:'Strong'},level=v=>v>3?'strong':v>2?'talk':'build';
@@ -67,10 +68,10 @@ function ask(i){
 }
 function results(){
   const n=a.filter(v=>v>3).length,low=Math.min(...a),f=a.indexOf(low),x=S[f];
-  const row=k=>`<li class="step"><span class="sline"><span class="n">${k+1}</span><span>${esc(S[k][0])}</span></span><span class="pill ${level(a[k])}">${LV[level(a[k])]}</span></li>`;
+  const row=k=>`<li class="step"><span class="sline"><span class="n">${icon(k)}</span><span>${esc(S[k][0])}</span></span><span class="pill ${level(a[k])}">${LV[level(a[k])]}</span></li>`;
   const order=[...a.keys()].sort((p,q)=>Math.min(a[p],4)-Math.min(a[q],4)||p-q);
   show(`<section class="card dark"><h1 tabindex="-1">${n===N?'You feel strong in all 12 safeguards':n?`You feel strong in ${n} of 12 safeguards`:'You have a good place to begin'}</h1><p style="margin:0">This is how it looks from your side today. It isn't a grade, and it doesn't predict how your marriage will go.</p></section>
-  <section class="card first"><p class="gold">${low>3?'One to keep growing in':'One place to start'}</p><div class="title"><span class="num">${f+1}</span><h3>${esc(x[0])}</h3></div>
+  <section class="card first"><p class="gold">${low>3?'One to keep growing in':'One place to start'}</p><div class="title">${icon(f)}<h3>${esc(x[0])}</h3></div>
   <p class="quote">“${esc(x[6])}”</p><p class="mute small">From the book 12 Marriage Safeguards</p>
   <h2>Ask each other this week</h2><p>${esc(x[eng()?4:5])}</p><h2>Read together</h2><p style="margin:0"><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(x[1])}&version=NIV" target="_blank" rel="noreferrer">${x[1]}</a></p></section>
   <section class="card"><h2>Your 12 safeguards</h2><ol class="list">${order.map(row).join('')}</ol></section>

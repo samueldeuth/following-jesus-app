@@ -30,13 +30,14 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
 .two{display:grid;gap:44px}
 .two .tag{font:400 clamp(27px,3vw,34px)/1.16 var(--serif);color:var(--redtext);margin:0 0 14px;text-wrap:balance}
 .two h2{font-size:20px!important;font-family:var(--sans)!important;font-weight:700!important;margin:0 0 12px!important}
-.two p{max-width:32em}
+.two p{max-width:32em}.two .mi{width:56px;height:56px;margin:0 0 14px}
 .price{margin:44px 0 0;border-top:1px solid var(--line);padding-top:22px}.price b{font:400 44px/1 var(--serif);color:var(--red);margin-right:6px}
 
 /* How it works */
 .how{background:var(--bg)}
 .steps{list-style:none;padding:0;margin:0}
 .steps li{padding:22px 0;border-top:1px solid #cfc8bf;margin:0}.steps li:last-child{padding-bottom:0}
+.ic li{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto 1fr;column-gap:20px}.ic .mi{grid-row:span 2;margin-top:2px}
 .steps h3{margin:0 0 6px}.steps p{margin:0;max-width:34em}
 .sample{margin:36px 0 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 24px}
 .sample blockquote{font:400 31px/1.2 var(--serif);margin:0 0 18px}
@@ -47,8 +48,8 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
 
 /* The safeguards, each with a question from its session */
 .guards{list-style:none;padding:0;margin:36px 0 0;display:grid;column-gap:64px}
-.guards li{display:grid;grid-template-columns:62px 1fr;gap:4px 14px;padding:20px 0;border-top:1px solid var(--line);margin:0}
-.guards b{font:400 54px/.85 var(--serif);color:var(--red);text-align:center;grid-row:span 2}
+.guards li{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto 1fr;gap:4px 20px;padding:20px 0;border-top:1px solid var(--line);margin:0}
+.guards .mi{grid-row:span 2;margin-top:2px}
 .guards h3{font-size:25px;margin:0}
 .guards p{margin:0;color:var(--mute)}
 

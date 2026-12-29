@@ -289,14 +289,14 @@ function curriculum(guided){
     d=await rpc('mg_church_portal');location.hash==='#settings'?settings():location.hash='#settings';note('Saved. Couples who connect from now on get this.')},'submit');
 }
 // Guided setup for a church account. Every step can be skipped, and Settings opens it again.
-const STEPS=[['campuses','Campuses'],['curriculum','Curriculum'],['payment','Payment'],['team','Your team'],['officiants','Officiants'],['share','Invite couples']];
+const STEPS=[['campuses','Campuses','campus'],['curriculum','Curriculum','curriculum'],['payment','Payment','payment'],['team','Your team','team'],['officiants','Officiants','officiant'],['share','Invite couples','share']];
 const SKIP='<div class="row"><button class="link" id="skip">Skip for now</button><button class="link" id="later">Finish later</button></div>';
 const setupLeft=()=>STEPS.filter(([k])=>!d.church.setup?.includes(k));
 let stepAt=null;
 const keepStep=on=>{try{on?sessionStorage.setItem('mg_setup','1'):sessionStorage.removeItem('mg_setup')}catch(e){}};
 function openSetup(k){stepAt=k||null;location.hash==='#setup'?load().catch(fail):location.hash='#setup'}
 const backTo=f=>()=>location.hash==='#setup'?setup():f();
-const stepHead=(k,t,p='')=>{const i=STEPS.findIndex(s=>s[0]===k);return `<p class="mute small" style="margin:0">Step ${i+1} of ${STEPS.length}</p><ol class="track" aria-label="Setup steps">${STEPS.map(([s,l])=>`<li class="${s===k?'now':d.church.setup.includes(s)?'done':''}"><button data-step="${s}" ${s===k?'aria-current="step"':''}>${l}${d.church.setup.includes(s)?'<span class="sr"> (done)</span>':''}</button></li>`).join('')}</ol><h1>${t||'Choose your curriculum'}</h1>${p?`<p>${p}</p>`:''}`};
+const stepHead=(k,t,p='')=>{const i=STEPS.findIndex(s=>s[0]===k);return `<p class="mute small" style="margin:0">Step ${i+1} of ${STEPS.length}</p><ol class="track" aria-label="Setup steps">${STEPS.map(([s,l,i])=>`<li class="${s===k?'now':d.church.setup.includes(s)?'done':''}"><button data-step="${s}" ${s===k?'aria-current="step"':''}><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#${i}"/></svg>${l}${d.church.setup.includes(s)?'<span class="sr"> (done)</span>':''}</button></li>`).join('')}</ol><h1>${t||'Choose your curriculum'}</h1>${p?`<p>${p}</p>`:''}`};
 async function stepDone(k){await rpc('mg_church_setup',{p_step:k});stepNext(k,await rpc('mg_church_portal'))}
 function stepNext(k,fresh){if(fresh)d=fresh;const n=STEPS[STEPS.findIndex(s=>s[0]===k)+1];stepAt=n?n[0]:'end';setup()}
 function bindStep(k){
