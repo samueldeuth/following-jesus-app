@@ -308,8 +308,9 @@ function setup(){
   const next=(has,t='Continue')=>has?`<p style="margin-top:20px"><button id="go">${t}</button></p><div class="row"><button class="link" id="later">Finish later</button></div>`:`<div style="margin-top:12px">${SKIP}</div>`;
   if(k==='curriculum')return curriculum(true);
   if(k==='campuses'){
-    show(`${stepHead(k,'Do you have more than one campus?','Add them here, and each one can have its own admin, facilitators and couples. If you have one location, skip this step.')}
-    ${multi()?`<ul class="list">${d.campuses.map(c=>`<li><h3>${esc(c.name)}</h3></li>`).join('')}</ul>`:''}<form id="f" class="card" style="max-width:640px;margin-top:16px"><label>${multi()?'Add more campuses':'Your campuses'}, one on each line<textarea name="list" rows="4" ${multi()?'':'required'}></textarea></label><button type="submit" class="wide">Save and continue</button></form>${SKIP}`);
+    show(`${stepHead(k,'Do you have more than one campus?','If you do, each one can have its own admin, facilitators and couples.')}
+    ${multi()?`<ul class="list">${d.campuses.map(c=>`<li><h3>${esc(c.name)}</h3></li>`).join('')}</ul>`:''}${d.campuses.length<2?'<p><button class="alt" id="one">We have one campus</button></p>':''}<form id="f" class="card" style="max-width:640px;margin-top:16px"><label>${multi()?'Add more campuses':'Or list your campuses'}, one on each line<textarea name="list" rows="4" ${multi()?'':'required'}></textarea></label><button type="submit" class="wide">Save and continue</button></form>${SKIP}`);
+    on('#one',()=>stepDone(k));
     on('#f',async f=>{const have=new Set(d.campuses.map(c=>c.name.toLowerCase()));
       for(const n of lines(f.list.value)){if(have.has(n.toLowerCase()))continue;await rpc('mg_church_save_campus',{p_id:null,p_name:n});have.add(n.toLowerCase())}await stepDone(k)},'submit');
   }else if(k==='payment'){
