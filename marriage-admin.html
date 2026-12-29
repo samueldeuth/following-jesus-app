@@ -14,18 +14,29 @@ function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='ms
 // Runs a button's work once, and shows any error on the page.
 const on=(s,f,ev='click')=>document.querySelectorAll(s).forEach(el=>el.addEventListener(ev,async e=>{e.preventDefault();const b=ev==='submit'?el.querySelector('[type=submit]'):el;if(b.disabled)return;b.disabled=true;try{await f(el)}catch(x){fail(x)}finally{b.disabled=false}}));
 const day=d=>d?new Date(d.length>10?d:d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
-let d,guide,pays,T='engaged';
+let d,guide,pays,churches,T='engaged';
 const TN={engaged:'Pre-Marriage',married:'Marriage'};
 async function load(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session)return show('<h1>Admin</h1><p>Sign in on the <a href="marriage.html">course page</a> with your admin account, then come back here.</p>');
-  try{[d,guide,pays]=await Promise.all([rpc('mg_admin'),rpc('mg_guide'),rpc('mg_admin_payments')])}catch(e){show('<h1>Admin</h1>');return fail(e)}
+  try{[d,guide,pays,churches]=await Promise.all([rpc('mg_admin'),rpc('mg_guide'),rpc('mg_admin_payments'),rpc('mg_admin_churches')])}catch(e){show('<h1>Admin</h1>');return fail(e)}
   draw();
+}
+const some=(n,w,ws)=>`${n} ${n===1?w:ws||w+'s'}`,usd=c=>'$'+(c/100).toFixed(c%100?2:0);
+// Counts and setup only. The database doesn't send anything about a church's couples.
+function churchCard(h){
+  const pays=h.who_pays==='church'?'The church pays for its couples':h.who_pays==='price'?`Couples pay the church ${h.price_cents?usd(h.price_cents):''}`:'Couples pay for themselves';
+  const stripe=h.stripe==='ready'?'Stripe is ready':h.stripe==='started'?'Stripe setup started, not finished':h.who_pays==='price'?'Stripe not connected':'';
+  const row=(l,v)=>`<div class="step"><span>${l}</span><span class="small" style="text-align:right">${v}</span></div>`;
+  return `<details class="card"><summary>${esc(h.name)}<br><span class="small mute" style="font-weight:400">${[h.city&&esc(h.city),some(h.couples,'couple'),h.campuses.length&&some(h.campuses.length,'campus','campuses')].filter(Boolean).join('. ')}</span></summary><div style="margin-top:14px">
+  ${row('Joined',day(h.created_at))}${row('Curriculum',h.plan?esc(h.plan):'Marriage Safeguards')}${row('Payment',pays+(stripe?'<br>'+stripe:''))}${row('Couples',h.couples?`${some(h.couples,'couple')}<br>${h.open} with Marriage Safeguards open<br>${h.finished} finished, ${h.confirmed} confirmed by the church`:'None yet')}${row('Team',`${some(h.admins,'admin')}, ${some(h.facilitators,'facilitator')}<br>${some(h.officiants,'officiant')} listed`)}
+  ${h.campuses.length?`<h3 style="margin:18px 0 0">Campuses</h3>${h.campuses.map(k=>row(esc(k.name),some(k.couples,'couple'))).join('')}${h.no_campus?row('No campus yet',some(h.no_campus,'couple')):''}`:''}</div></details>`;
 }
 function draw(){
   const cs=d.couples.filter(c=>c.track===T);
   const area=(l,n,v,r,q='')=>`<label>${l}<textarea name="${n}" rows="${r}" ${q}>${esc(v)}</textarea></label>`;
-  show(`<h1>Admin</h1><div class="tabs" role="group" aria-label="Choose a course">${['engaged','married'].map(t=>`<button data-t="${t}" aria-pressed="${T===t}">${TN[t]}</button>`).join('')}</div>
+  show(`<h1>Admin</h1><h2>Churches</h2><p class="mute">${churches.length?`${some(churches.length,'church','churches')} with an account. Tap one to see its setup.`:'No church has an account yet.'}</p>${churches.map(churchCard).join('')}
+  <h2 style="margin-top:34px">Courses</h2><div class="tabs" role="group" aria-label="Choose a course">${['engaged','married'].map(t=>`<button data-t="${t}" aria-pressed="${T===t}">${TN[t]}</button>`).join('')}</div>
   <section class="card"><h2>${TN[T]} couples</h2><p>${cs.length} ${cs.length===1?'couple':'couples'} right now. Their answers are never shown here.</p>
   ${cs.map(c=>`<div class="step"><span><strong>${(c.partners||[]).map(p=>esc(p.name)).join(' &amp; ')}</strong><br><span class="small mute">${c.sessions_done} ${c.sessions_done===1?'session':'sessions'} done${c.pastors?', with '+esc(c.pastors):''}</span></span><span class="small">${(c.partners||[]).map(p=>`${esc(p.name)}: ${p.finished?'finished':p.answered+' answered'}`).join('<br>')}</span></div>`).join('')}</section>
   ${pays.length?`<section class="card"><h2>Payments</h2>${pays.map(p=>`<div class="step"><span><strong>${p.names?esc(p.names):'Not matched to a couple'}</strong><br><span class="small mute">${day(p.paid_at)}${p.extra?'. Paid twice, so refund this one in Stripe':''}</span></span><strong>${p.refunded?'Refunded':'$'+(p.amount_cents/100).toFixed(2)}</strong></div>`).join('')}</section>`:''}
