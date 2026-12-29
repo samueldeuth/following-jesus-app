@@ -5,22 +5,31 @@
 // account's setup changed. Payments straight to us go to marriage-stripe-webhook.js.
 //
 // Environment variables:
-//   MARRIAGE_CONNECT_WEBHOOK_SECRET  Stripe's signing secret for this endpoint (whsec_...)
 //   MARRIAGE_CONNECT_KEY, MARRIAGE_PAYMENT_FUNCTION_SECRET  see marriage-church-stripe.js
+// Stripe's signing secret for this endpoint is in the database (mg_pay_settings.connect_signing),
+// because this site's functions have little room left for environment variables.
 //
 // Stripe endpoint: events from connected accounts. Events to send: checkout.session.completed,
 // checkout.session.async_payment_succeeded, charge.refunded, account.updated
 const { rpc, stripe, signedByStripe, checkReady } = require('./lib/marriage-server');
 
+let signing; // remembered while this copy of the function stays running
 const reply = (statusCode, result) => ({ statusCode, body: JSON.stringify({ result }) });
 
 exports.handler = async event => {
   if (event.httpMethod !== 'POST') return reply(405, 'Method not allowed');
-  const { MARRIAGE_CONNECT_WEBHOOK_SECRET: signing, MARRIAGE_PAYMENT_FUNCTION_SECRET: secret, MARRIAGE_CONNECT_KEY: key } = process.env;
-  if (!signing || !secret || !key) {
+  const { MARRIAGE_PAYMENT_FUNCTION_SECRET: secret, MARRIAGE_CONNECT_KEY: key } = process.env;
+  if (!secret || !key) {
     console.error('marriage-church-stripe-webhook: environment variables are missing');
     return reply(500, 'Not set up');
   }
+  try {
+    signing ||= await rpc('mg_church_signing', { p_secret: secret });
+  } catch (e) {
+    console.error('marriage-church-stripe-webhook:', e.message);
+    return reply(502, 'Could not check');
+  }
+  if (!signing) return reply(500, 'Not set up');
   const body = Buffer.from(event.body || '', event.isBase64Encoded ? 'base64' : 'utf8');
   if (!signedByStripe(body, event.headers['stripe-signature'], signing)) return reply(401, 'Bad signature');
 

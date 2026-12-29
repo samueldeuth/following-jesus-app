@@ -11,7 +11,6 @@
 // Environment variables:
 //   MARRIAGE_STRIPE_WEBHOOK_SECRET  Stripe's signing secret for this endpoint (whsec_...)
 //   MARRIAGE_PAYMENT_LINK_ID        the course's payment link (plink_...). Other sales on the account are ignored.
-//   MARRIAGE_CHURCH_LINK_ID         a second link, for churches that pay for a couple. It returns to the church dashboard.
 //   MARRIAGE_PAYMENT_FUNCTION_SECRET  a long random value. The database keeps only its sha256 (mg_pay_settings.webhook_hash).
 //
 // Stripe events to send: checkout.session.completed,
@@ -20,6 +19,9 @@ const crypto = require('crypto');
 
 const SUPABASE_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C';
+// A second link, for churches that pay for a couple. It returns to the church dashboard. Not a secret, and kept
+// here because this site's functions have little room left for environment variables (4 KB for all of them).
+const CHURCH_LINK_ID = 'plink_1Us4oyJhrFrR7VDFlfyz3hrb';
 const reply = (statusCode, result) => ({ statusCode, body: JSON.stringify({ result }) });
 
 // Stripe signs "timestamp.body". Old timestamps are refused so a copied request can't be sent again later.
@@ -60,7 +62,7 @@ exports.handler = async (event) => {
   try {
     if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
       // Bank payments complete first and are paid days later, in the second event.
-      const church = !!o.payment_link && o.payment_link === process.env.MARRIAGE_CHURCH_LINK_ID;
+      const church = !!o.payment_link && o.payment_link === CHURCH_LINK_ID;
       if ((o.payment_link !== link && !church) || o.payment_status === 'unpaid') return reply(200, 'ignored');
       const result = await rpc('mg_record_payment', {
         p_secret: secret, p_id: o.id, p_couple: o.client_reference_id, p_amount: o.amount_total, p_intent: o.payment_intent,
