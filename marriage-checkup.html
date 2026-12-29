@@ -10,6 +10,7 @@
 .list summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font:inherit;list-style:none}.list summary::-webkit-details-marker{display:none}.list details p{margin:0 0 14px;padding-left:48px}
 .list .sline>span:last-child{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
 [hidden]{display:none!important}
+.gift{display:flex;gap:16px;align-items:center;margin:0 0 18px}.gift img{width:76px;height:auto;flex:none;border:1px solid var(--line)}.gift p{margin:0}
 .ways{display:grid;gap:10px}.or{text-align:center;margin:14px 0}.gate ul{padding-left:20px;margin:0 0 18px}
 @media(max-width:899px){.art{min-height:470px;padding-top:40px}}
 @media(max-width:380px){.step,.sline{gap:8px}.sline .n{width:30px}.sline .mi{width:30px;height:30px}.pill{font-size:13px;padding:4px 9px}.card{padding:20px 16px}}
@@ -92,6 +93,7 @@ function pickTop(){
 // The one place to start: the lowest answer, or the one they said matters most when several are tied.
 const place=()=>{const low=Math.min(...a);return{low,f:a[most]===low?most:a.indexOf(low)}},strongN=()=>a.filter(v=>v>3).length;
 const headline=()=>{const n=strongN();return n===N?'You feel strong in all 12 safeguards':n?`You feel strong in ${n} of 12 safeguards`:'You have a good place to begin'};
+const gift=x=>`<div class="gift"><img src="/assets/marriage/meeting-agenda-cover.jpg" alt="" width="640" height="828"><div>${x}</div></div>`;
 const verse=v=>`<a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(v)}&version=NIV" target="_blank" rel="noreferrer">${v}</a>`;
 function startCard(){
   const{low,f}=place(),x=S[f];
@@ -117,7 +119,7 @@ async function finish(){
 async function keep(emails){await rpc('mg_checkup_save',{p_track:track,p_answers:a,p_focus:most==null?null:most+1,p_emails:emails});saved=true;drop()}
 // Before an account: the one next step, and what the full results hold.
 function teaser(){
-  show(`${intro()}<section class="card gate" id="full"><h2>See your full results</h2><ul><li>Where you feel strong, and what to talk about, in all 12 safeguards</li><li>A question to ask each other for every one</li><li>Saved for you, so you can come back to them</li></ul>${account(true)}</section>${shareCard()}${safe()}<button class="link" id="again">Start over</button>`);
+  show(`${intro()}<section class="card gate" id="full"><h2>See your full results</h2><ul><li>Where you feel strong, and what to talk about, in all 12 safeguards</li><li>A question to ask each other for every one</li><li>Saved for you, so you can come back to them</li></ul>${gift('<p><strong>Your free gift:</strong> the Marriage Meeting Agenda, a simple plan for talking things through together. Download it with your full results.</p>')}${account(true)}</section>${shareCard()}${safe()}<button class="link" id="again">Start over</button>`);
   $('h1').focus({preventScroll:true});bindShared();bindAccount(true);
 }
 function signIn(){show(`<section class="card gate" style="margin-top:10px"><h1>Sign in to see your results</h1>${account(false)}</section><button class="link" id="back">Back</button>`);on('#back',()=>history.back());bindAccount(false)}
@@ -156,6 +158,7 @@ function results(){
   show(`${intro()}
   ${also?`<section class="card"><h2>You said this matters most right now</h2><div class="title">${icon(most)}<h3>${esc(also[0])}</h3></div><p style="margin:0">${esc(also[eng()?4:5])}</p></section>`:''}
   <section class="card"><h2>Your full results</h2><p class="mute small">Tap one for a question to ask each other.</p><ol class="list">${order.map(row).join('')}</ol></section>
+  <section class="card"><h2>Your free Marriage Meeting Agenda</h2>${gift('<p>Use it to talk through your next step together.</p>')}<a class="btn alt" id="gift" href="/assets/marriage/marriage-meeting-agenda.pdf" download="Marriage Meeting Agenda.pdf">Download the agenda (PDF)</a></section>
   ${shareCard()}
   <section class="card">${inCourse?'<h2>Keep going in your course</h2><p>Your sessions are waiting for the two of you.</p><a class="btn" id="course" href="/marriage#start">Open your course</a>':`<h2>Go deeper together</h2><p>These 12 answers are a quick look from one side. ${eng()?'The Pre-Marriage course gives you the full picture before the wedding day:':'The Marriage course gives you both the full picture:'}</p><ul style="padding-left:20px;margin:0 0 16px"><li>The full assessment, about 60 statements each, with more on trust, in-laws, health and children</li><li>Shared results once you have both finished</li><li>Guided sessions in order of what will help you most</li></ul><p><strong>$49 per couple.</strong> One price covers you both.</p><a class="btn" id="course" href="/marriage#start">Start the course</a>`}</section>
   ${safe()}<div class="row"><button class="link" id="again">Take it again</button><button class="link" id="wipe">Delete my answers</button><button class="link" id="out">Sign out</button></div>`);
