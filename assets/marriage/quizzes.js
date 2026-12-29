@@ -45,7 +45,7 @@ fun:{at:7,title:'What fun looks like',intro:'Having fun is intentional. Find out
 ['The best vacation is',['A beach and a book','A city to explore','Camping or the mountains','Visiting people we love'],'Trade off years, or plan a trip with a day of each.','note'],
 ['Phones during our time together',['Put away','Fine for a quick look','I have not thought about it'],'Try one phone-free hour a day this week and see what changes.']]},
 sorry:{at:11,title:'How we make things right',intro:'Everyone gives and hears an apology a little differently. Choose what is true for you.',q:[
-['An apology means the most to me when you',['Say what you did wrong','Say how it hurt me','Make it right','Change what you do next','Ask me to forgive you'],'Write down each other\'s answer. The next time you say sorry, start there.','note'],
+['An apology means the most to me when you',['Come to me soon','Listen before you explain','Mean it, even if the words are simple','Do something to make it better','Pray with me about it'],'Write down each other\'s answer. The next time you say sorry, start there.','note'],
 ['After an argument, I am ready to be close again',['Right away','In an hour or two','The next day','It takes me a while'],'Being slower isn\'t the same as holding a grudge. Say, "I\'m coming back to you."','note'],
 ['The hardest part for me is',['Saying sorry first','Believing the apology','Letting go of what happened','Trusting it won\'t happen again'],'Ask how you can make that part easier, and pray for each other about it.','note'],
 ['When something is forgiven, I',['Leave it there','Sometimes think about it again','Sometimes bring it up again'],'Agree on what you will say when an old hurt comes back to mind.'],
