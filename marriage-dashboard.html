@@ -11,6 +11,10 @@ const COURSE='/marriage';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(f,a){const{data,error}=await sb.rpc(f,a);if(error)throw new Error(error.message||'Something went wrong. Please try again.');return data}
+// Our own server's part: a church's Stripe account. The database still decides who may do this.
+async function stripeStep(action){
+  const{data:{session}}=await sb.auth.getSession(),r=await fetch('/.netlify/functions/marriage-church-stripe',{method:'POST',headers:{Authorization:'Bearer '+session?.access_token},body:JSON.stringify({action})}),j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.message||'Something went wrong. Please try again.');return j}
 function show(h,cls=''){document.body.className=cls;app.innerHTML=h;scrollTo(0,0)}
 function fail(e){let b=$('#msg');if(!b){b=document.createElement('div');b.id='msg';b.setAttribute('role','alert');const top=$('.couple');top?top.after(b):app.prepend(b)}b.className='err';b.textContent=e.message||e;b.scrollIntoView({block:'center'})}
 function note(t){fail(t);$('#msg').className='err ok'}
@@ -19,7 +23,7 @@ const on=(s,f,ev='click')=>document.querySelectorAll(s).forEach(el=>el.addEventL
 // The first tap asks, the second tap does it.
 const sure=(s,ask,f)=>on(s,async b=>{if(b.dataset.sure)return f(b);b.dataset.sure=1;b.textContent=ask});
 const day=d=>d?new Date(d.length>10?d:d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
-const TN={engaged:'Pre-Marriage',married:'Marriage'},price=()=>'$'+(d.price_cents/100).toFixed(d.price_cents%100?2:0);
+const TN={engaged:'Pre-Marriage',married:'Marriage'},usd=c=>'$'+(c/100).toFixed(c%100?2:0),price=()=>usd(d.price_cents);
 const TEAM='mg_team_code';
 let d,user,code=new URLSearchParams(location.search).get('invite');
 try{if(code)sessionStorage.setItem(TEAM,code);else code=sessionStorage.getItem(TEAM)}catch(e){}
@@ -121,7 +125,7 @@ function inviteCouple(){
   const A=d.me.is_admin;
   show(`<button class="link" id="back">Back</button><h1>Invite couples</h1>${A?`<section class="card"><h2>Your sign-up link</h2><p>Any couple can use it, so you can put it on your website or in an email. ${!multi()?'':d.me.campus_id?`It starts on ${esc(campus(d.me.campus_id))}, and they can change it.`:'They choose their campus when they sign up.'} We email ${multi()?'you and their campus admin':'your church admins'} when a couple connects.</p><p class="linkbox" id="open">${esc(signupLink())}</p><div class="row"><button id="copyopen">Copy link</button>${d.me.central?'<button class="link" id="newlink">Make a new link</button>':''}</div></section>`:''}<form id="f" class="card">${A?'<h2>A private link for one couple</h2><p>You can choose their facilitators ahead of time.</p>':''}<label>Their names<input name="label" maxlength="120" placeholder="Hannah and Daniel" required></label>
   ${campusPick(pickC)}${A?pair('','',d.me.campus_id||pickC):''}
-  <p class="mute small">${d.church.who_pays==='church'?`Your church pays ${price()} for each couple. You pay after they connect, so an unused invite costs nothing.`:`The couple pays ${price()} when they start.`}</p><button type="submit" class="wide">Make their link</button></form>`);
+  <p class="mute small">${d.church.who_pays==='church'?`Your church pays ${price()} for each couple. You pay after they connect, so an unused invite costs nothing.`:d.church.who_pays==='price'?`The couple pays your church ${usd(d.church.price_cents)} when they start.`:`The couple pays ${price()} when they start.`}</p><button type="submit" class="wide">Make their link</button></form>`);
   on('#back',couples);on('[name=campus]',e=>{$('[name=lead]').innerHTML=leaders('','Choose later',e.value);$('[name=lead2]').innerHTML=leaders('','No one',e.value)},'change');
   on('#copyopen',()=>copy(signupLink()));
   sure('#newlink','The old link stops working everywhere you shared it. Tap again to replace it.',async()=>{await rpc('mg_church_new_link');d=await rpc('mg_church_portal');inviteCouple();note('This is your new sign-up link.')});
@@ -214,15 +218,25 @@ function addPerson(){
   on('#back',team);
   on('#f',async f=>{const x={kind:'team',label:f.label.value.trim()};x.code=await rpc('mg_church_add',{p_kind:'team',p_label:x.label,p_admin:f.admin.checked,p_leader:f.lead.checked,p_campus:cv(f)});d=await rpc('mg_church_portal');sendLink(x,team)},'submit');
 }
+// About what a church keeps: its price, less our $49 and Stripe's usual US card fee of 2.9% + 30 cents.
+const keeps=c=>Math.round(c-d.price_cents-c*.029-30);
+function ownPrice(h){
+  const b=(t,k='alt')=>`<button type="button" class="${k}" id="stripe">${t}</button>`;
+  if(h.stripe!=='ready')return `<div class="own"><p>${h.stripe?'<strong>Stripe needs a little more from you.</strong> Finish the setup there, then come back and set your price.':'First, connect a Stripe account for your church. Stripe is the service that takes the card payments and sends the money to your church\'s bank. Have your church\'s tax ID and bank details ready.'}</p>${b(h.stripe?'Finish setup with Stripe':'Set up with Stripe','')}</div>`;
+  return `<div class="own"><label>Your price for each couple, in dollars<input name="price" type="number" inputmode="numeric" min="55" max="1000" step="1" value="${h.price_cents?h.price_cents/100:99}"></label><p id="keeps" class="small"></p><p class="mute small">Couples pay your church, and your church's name is on their receipt. Refunds are yours to give, from your Stripe account. If you refund a couple in full, their course closes and we send our ${price()} back to you.</p>${b('Check or update your Stripe setup','link small')}</div>`;
+}
 function settings(){
   const h=d.church,r=(v,l,s)=>`<label class="check"><input type="radio" name="pays" value="${v}" ${h.who_pays===v?'checked':''}><span>${l}<small>${s}</small></span></label>`;
   frame('settings',`<form id="f" class="card" style="max-width:640px"><label>Church name<input name="church" maxlength="120" required value="${esc(h.name)}"></label><label>City and state<input name="city" maxlength="120" value="${esc(h.city)}"></label>
-  <fieldset><legend>Who pays for the course?</legend>${r('couple','Our couples pay',`Each couple pays ${price()} when they start.`)}${r('church','Our church pays',`You pay ${price()} for each couple after they connect. They aren't asked to pay, though they can if they choose.`)}</fieldset><button type="submit">Save</button></form>
+  <fieldset><legend>Who pays for the course?</legend>${r('couple','Our couples pay',`Each couple pays ${price()} when they start.`)}${r('church','Our church pays',`You pay ${price()} for each couple after they connect. They aren't asked to pay, though they can if they choose.`)}${h.pricing||h.who_pays==='price'?r('price','Our couples pay us, and we set the price',`${price()} of each payment comes to Marriage Safeguards. Your church keeps the rest, less Stripe's card fee.`)+`<div id="own" hidden>${ownPrice(h)}</div>`:''}</fieldset><button type="submit">Save</button></form>
   <p class="quiet" style="max-width:640px">Your church account is free. A change here only affects couples whose course isn't open yet.</p>
   <h2 class="group">Campuses</h2><p style="max-width:640px">${multi()?'Each campus admin sees and manages only their own campus. You see them all.':'If your church has more than one campus, add them here. Each one can have its own admin, facilitators and couples. If you have one location, you can skip this.'}</p>
   ${multi()?`<ul class="list">${d.campuses.map(k=>{const n=d.couples.filter(c=>c.campus_id===k.id).length,a=d.team.filter(m=>m.is_admin&&m.campus_id===k.id);return `<li class="p"><h3>${esc(k.name)}</h3><p>${n} ${n===1?'couple':'couples'}<br><span class="small mute">${a.length?'Run by '+both(a.map(m=>m.name)):'No campus admin yet'}</span></p><div><button class="link" data-k="${k.id}">Change</button></div></li>`}).join('')}</ul>`:''}<p style="margin-top:16px"><button class="alt" id="addk">Add a campus</button></p>`);
+  // The price only counts when it is the choice, so it can't block saving the others.
+  const own=()=>{const y=$('#f').pays.value==='price',i=$('[name=price]');if(!$('#own'))return;$('#own').hidden=!y;if(!i)return;i.disabled=!y;i.required=y;const c=i.value*100;$('#keeps').textContent=c>=5500?`Your church keeps about $${(keeps(c)/100).toFixed(2)} of each ${usd(c)}.`:'Choose $55 or more, so your church has something left after the card fee.'};
+  own();$('#f').addEventListener('input',own);on('#stripe',async()=>{location.href=(await stripeStep('connect')).url});
   on('#addk',()=>campusForm());on('[data-k]',b=>campusForm(d.campuses.find(k=>k.id===b.dataset.k)));
-  on('#f',async f=>{await rpc('mg_church_save',{p_name:f.church.value,p_city:f.city.value,p_who_pays:f.pays.value});await load();note('Saved.')},'submit');
+  on('#f',async f=>{await rpc('mg_church_save',{p_name:f.church.value,p_city:f.city.value,p_who_pays:f.pays.value,p_price_cents:f.pays.value==='price'&&f.price?Math.round(f.price.value*100):null});await load();note('Saved.')},'submit');
 }
 function campusForm(k){
   show(`<button class="link" id="back">Back to settings</button><h1>${k?esc(k.name):'Add a campus'}</h1><form id="f" class="card"><label>Campus name<input name="nm" maxlength="80" required value="${esc(k?.name)}"></label><button type="submit" class="wide">Save</button></form>${k?'<p><button class="link small" id="rm">Remove this campus</button></p>':'<p class="quiet">Next, invite the person who runs this campus from the Team page.</p>'}`);
@@ -232,6 +246,14 @@ function campusForm(k){
 }
 const route=()=>!d.me.is_admin?couples():({'#team':team,'#officiants':officiants,...(d.me.central?{'#settings':settings}:{})}[location.hash]||couples)();
 async function load(){d=await rpc('mg_church_portal');if(!d)return createChurch();route()}
+// Stripe sends the admin back here. 'again' means its link had expired, so go straight to a new one.
+async function backFromStripe(){
+  const k=new URLSearchParams(location.search).get('stripe');if(!k||!d?.me.central)return;
+  history.replaceState(null,'',location.pathname+'#settings');
+  if(k==='again'){location.href=(await stripeStep('connect')).url;return}
+  const{ready}=await stripeStep('status');await load();const p=$('[name=pays][value=price]');if(p){p.checked=true;p.dispatchEvent(new Event('input',{bubbles:true}))}
+  note(ready?'Your Stripe account is ready. Now set your price and save.':'Stripe is still checking your details, or needs a little more from you. We will update this page when it is ready.');
+}
 function newPassword(){show(`<h1>Set a new password</h1><form id="f" class="card"><label>New password<input name="pw" type="password" minlength="6" autocomplete="new-password" required></label><button type="submit">Save password</button></form>`);
   on('#f',async f=>{const{error}=await sb.auth.updateUser({password:f.pw.value});if(error)throw error;recovering=false;await boot()},'submit')}
 let recovering=/type=recovery/.test(location.hash);
@@ -243,7 +265,7 @@ async function boot(){
     if(inv?.kind==='couple')return location.replace(COURSE+'?church='+encodeURIComponent(code));
     const bad=code&&(!inv||inv.used);if(bad){inv=null;clearCode()}
     if(!user)signIn(inv);
-    else{d=await rpc('mg_church_portal');if(d){clearCode();route();if(inv)note(`You are already on the ${d.church.name} team.`)}else inv?joinTeam(inv):createChurch()}
+    else{d=await rpc('mg_church_portal');if(d){clearCode();route();await backFromStripe();if(inv)note(`You are already on the ${d.church.name} team.`)}else inv?joinTeam(inv):createChurch()}
     if(bad&&!d)fail('That invite link was already used or is too old. Ask your church for a new one.');
   }catch(e){show('<h1>We couldn\'t load this page</h1><button id="retry">Try again</button>');fail(e);on('#retry',boot)}
 }

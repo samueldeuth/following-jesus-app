@@ -94,11 +94,14 @@ const pick=()=>`<div class="tabs" role="group" aria-label="Choose your course"><
 const price=()=>'$'+(access.price_cents/100).toFixed(access.price_cents%100?2:0);
 // Refreshes what this couple has paid for. The database decides what opens; this only picks what to show.
 const checkAccess=async()=>access=await rpc('mg_access');
-const payButton=()=>`<button data-pay>Get the course for ${price()}</button>`;
+const payButton=()=>`<button data-pay>${access.pay_church?`Pay ${esc(access.pay_church)} ${price()}`:`Get the course for ${price()}`}</button>`;
 function bindPay(){on('[data-pay]',async()=>{
   // Their partner may have paid since this page opened.
   await checkAccess();if(access.open)return home();
-  location.href=access.pay_url})}
+  if(!access.pay_church){location.href=access.pay_url;return}
+  // Their church set the price, so the payment page belongs to the church. Our server makes one for this couple.
+  const{data:{session}}=await sb.auth.getSession(),r=await fetch('/.netlify/functions/marriage-church-stripe',{method:'POST',headers:{Authorization:'Bearer '+session?.access_token},body:JSON.stringify({action:'pay'})}),j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.message||'We couldn\'t open the payment page. Please try again.');location.href=j.url})}
 const isEng=()=>me.couple.track==='engaged';
 const named=s=>{const n=me?.couple?.partner_name;return n?esc(s).replace(/\b(my|your) (fiancé\(e\)|spouse)/gi,()=>esc(n)):esc(s)};
 const verse=v=>v?`<a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(v)}&version=NIV" target="_blank" rel="noreferrer">${esc(v)}</a>`:'';
@@ -140,7 +143,7 @@ function joinForm(inv){
   show(`<h1>${inv?(p?'Join as their pastor or leader':`Join ${esc(inv.names)}`):track==='engaged'?'Start the Pre-Marriage course':'Start the Marriage course'}</h1>${inv?'':pick()}
   ${!inv&&churchInv?.open?'<p>Has your partner already started? Ask them for their private link instead, so you join the same course.</p>':''}<form id="f" class="card"><label>${p?'Your name, as they know you':'Your first name'}<input name="name" maxlength="60" required value="${esc(p?nm:nm.split(' ')[0])}"></label>
   ${inv?'':campusSelect()}${inv?'':`<label>${track==='engaged'?"Your fiancé or fiancée's":"Your husband or wife's"} first name<input name="partner" maxlength="60" required></label><label>${track==='engaged'?'Wedding date, if you have one':'The day you were married (optional)'}<input name="date" type="date"></label>`}
-  ${!inv&&access.charging&&churchInv?.who_pays!=='church'?`<p>The course is ${price()} for the two of you, and one of you pays once. That is the next step.</p>`:''}
+  ${!inv&&access.charging&&churchInv?.who_pays!=='church'?`<p>The course is ${churchInv?.price_cents?'$'+(churchInv.price_cents/100).toFixed(churchInv.price_cents%100?2:0):price()} for the two of you${churchInv?.price_cents?`, paid to ${esc(churchInv.church)}`:''}, and one of you pays once.${churchInv?'':' That is the next step.'}</p>`:''}
   ${inv?'':`<label class="check"><input type="checkbox" name="bl"><span>One or both of us has children from a previous relationship.</span></label>`}${p?'':consent}<button type="submit" class="wide">${p?'Join this couple':'Continue'}</button></form>${inv?'<button class="link" id="skip">This invite isn\'t for me</button>':''}`);
   on('[data-t]',b=>{setTrack(b.dataset.t);joinForm()});
   on('#skip',async()=>{clearCode();await boot()});
@@ -180,7 +183,7 @@ async function home(){
     // Both lines stay on one row each, so they never cover the couple in the photo.
     h+=`<div class="couple"><h1 style="font-size:clamp(22px,${(160/(c.name+c.partner_name).length).toFixed(1)}vw,42px)">${esc(c.name)} &amp; ${pn}</h1><p>${c.wedding_date?`${isEng()?'Wedding day':'Married'} ${day(c.wedding_date)}`:`${TN[c.track]} course`}</p></div>
     <section class="card dark"><p class="gold">Your next step</p>${churchAsk()?churchAsk():!access.open&&church?.who_pays==='church'?`<h2>${esc(church.church)} is paying for your course</h2><p class="mute">It opens as soon as they have paid. Then you each take the assessment.</p><div class="row"><button id="again">Check again</button><button class="link" data-pay>Pay ${price()} ourselves</button></div>`
-      :!access.open?`<h2>Get the course together</h2><p class="mute">It is ${price()} for you and ${pn}, and one of you pays once. Then you each take the assessment, see your results together and open every session.</p>${payButton()}`
+      :!access.open?`<h2>Get the course together</h2><p class="mute">It is ${price()} for you and ${pn}${access.pay_church?`, paid to ${esc(access.pay_church)}`:''}, and one of you pays once. Then you each take the assessment, see your results together and open every session.</p>${payButton()}`
       :both&&!L.some(s=>s.done&&s.id)?`<h2>Your results are ready</h2><p class="mute">Open them together, then start your first session.</p><button id="results">See our results</button>`
       :both&&next?`<h2>${esc(next.title)}</h2><p class="mute">${doneN} of ${L.length} sessions complete.</p><div class="row"><button data-s="${next.id}">Open session</button><button class="link" id="results">See our results</button></div>`
       :both?`<h2>You finished the course</h2><p class="mute">Take the assessment again to see how you've grown.</p><button id="results">See our results</button>`
