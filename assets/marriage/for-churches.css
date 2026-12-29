@@ -27,7 +27,7 @@
 @media(min-width:800px){
  #over .hero h1{margin-inline:0;max-width:10.5em}
  .gchat{margin:0}
- .kit{grid-template-columns:1fr 1fr}
+ .kit{grid-template-columns:1fr 1fr}.kit li:last-child:nth-child(odd){grid-column:1/-1}
  .ways{grid-template-columns:repeat(3,1fr);gap:44px}
 }
 .over .pay .other{margin:40px 0 0;max-width:40em}
