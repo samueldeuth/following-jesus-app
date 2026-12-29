@@ -32,3 +32,4 @@
 /marriage-checkup  /marriage-checkup.html  200
 /journal  /journal.html  200
 /marriage-for-churches  /marriage-for-churches.html  200
+/marriage-reminders  /.netlify/functions/marriage-reminders  200

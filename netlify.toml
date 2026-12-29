@@ -78,3 +78,8 @@
 # their church in the Marriage Safeguards course. Does nothing when no one is waiting.
 [functions."marriage-church-alert"]
   schedule = "*/5 * * * *"
+
+# Every 5 minutes -- follow-up emails for couples connected with a church (welcome,
+# facilitator introduction, reminder). Sends nothing until it is switched on in the database.
+[functions."marriage-church-mails"]
+  schedule = "*/5 * * * *"
