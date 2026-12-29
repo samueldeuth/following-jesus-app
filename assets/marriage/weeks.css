@@ -1,0 +1,8 @@
+/* The four meetings for church couples, used by marriage.html. */
+.wn{font-family:var(--serif);font-size:38px;line-height:1;color:var(--red);width:34px;flex:none;text-align:center}
+.sess br+*{display:inline}
+.wl{margin:0 0 16px;padding-left:20px}.wl li::marker{color:var(--redtext)}
+.wlinks{display:flex;flex-direction:column;align-items:flex-start}.wlinks>*{padding:6px 0;min-height:0;text-align:left;font-weight:700}.wlinks .mute{font-weight:400}
+.wp{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--line);break-inside:avoid}.wp:first-of-type{border:0}.wp h3{margin:0 0 4px;font-size:22px}.wp p{margin:0}.wm{width:62px;flex:none}
+.part{border-top:1px solid var(--line);padding-top:24px;margin:34px 0 14px}.part:first-of-type{margin-top:18px}
+summary{margin:4px 0}
