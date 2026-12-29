@@ -26,8 +26,9 @@ async function connect(token, secret) {
   if (!account) {
     // Stripe's newer Accounts v2 is not open to our account, so this uses v1.
     // Two quick taps get the same account, because Stripe answers a repeated key with its first answer.
+    // That can include a refusal, for a whole day, so the key changes every minute.
     account = (await stripe('accounts', {
-      once: `mg-church-${id}`,
+      once: `mg-church-${id}-${Math.floor(Date.now() / 6e4)}`,
       body: {
         country: 'US',
         controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, requirement_collection: 'stripe', stripe_dashboard: { type: 'full' } },
