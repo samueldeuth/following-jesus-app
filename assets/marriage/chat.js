@@ -2,7 +2,7 @@
 function groupChat({title,couple,back,backText,cls=''}){
   const args=couple?{p_couple:couple}:{};let last='';
   const time=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  show(`<button class="link" id="cback">${backText}</button><h1>${title}</h1><p>The three of you share this chat. Use it to say hello and agree on a time to meet. Church admins can't read it.</p>
+  show(`<button class="link" id="cback">${backText}</button><h1>${title}</h1><p>Everyone named above shares this chat. Use it to say hello and agree on a time to meet. Church admins can't read it.</p>
   <ul class="chat" id="chat" tabindex="0" role="log" aria-label="Messages"><li class="none">Loading</li></ul>
   <form class="chatbox" id="say"><label>Your message<textarea name="body" rows="2" maxlength="2000" required></textarea></label><button type="submit">Send</button></form>
   <p class="mute small">Both partners see everything here. ${couple?"If you think one of them isn't safe, talk with that person alone, away from this chat.":'If something isn\'t safe to say in front of your partner, <a href="https://www.thehotline.org/" rel="noreferrer">get private help</a> or call 800-799-7233.'}</p>`,cls);
@@ -20,4 +20,5 @@ function groupChat({title,couple,back,backText,cls=''}){
   on('#cback',back);
   on('#say',async f=>{await rpc('mg_church_say',{p_body:f.body.value,...args});f.body.value='';box.scrollTop=box.scrollHeight;await draw()},'submit');
 }
+const names=a=>a.length<2?esc(a[0]||''):a.slice(0,-1).map(esc).join(', ')+' and '+esc(a[a.length-1]);
 const unreadPill=n=>n>0?`<span class="new">${n} new</span>`:'';

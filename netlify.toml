@@ -73,3 +73,8 @@
 # reporting lag corrects itself automatically without any extra logic.
 [functions."scheduled-fetch-android-downloads"]
   schedule = "0 13 * * *"
+
+# Every 5 minutes -- emails a church's admins when a new couple connects with
+# their church in the Marriage Safeguards course. Does nothing when no one is waiting.
+[functions."marriage-church-alert"]
+  schedule = "*/5 * * * *"
