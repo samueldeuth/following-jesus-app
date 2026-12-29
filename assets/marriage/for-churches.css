@@ -15,6 +15,9 @@
 .kit li{margin:0;padding:22px 0;border-top:1px solid var(--line)}
 .kit h3{margin:0 0 6px}.kit p{margin:0;max-width:34em}
 #over .pair{row-gap:26px}
+/* Steps in order get the book's red numerals */
+.steps.numbered{counter-reset:n}.steps.numbered li{counter-increment:n;display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto 1fr;column-gap:20px}
+.steps.numbered li::before{content:counter(n);grid-row:span 2;font:400 54px/.85 var(--serif);color:var(--red);text-align:center}
 .pay{background:var(--tint)}
 .ways{display:grid;gap:34px;margin:34px 0 0;padding:0;list-style:none}
 .ways li{margin:0;border-top:3px solid var(--red);padding-top:18px}

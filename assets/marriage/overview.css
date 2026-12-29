@@ -10,6 +10,10 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
 #over .lead{font-size:19px;line-height:1.55;max-width:36em;color:#4f423a}
 #over .go{display:flex;flex-wrap:wrap;gap:12px}
 #over .go .btn{min-width:172px;text-align:center}
+.go .btn .mi{display:inline-block;width:25px;height:25px;margin:-3px 9px -3px 0;vertical-align:middle}
+@media(max-width:480px){.go .btn .mi{width:21px;height:21px;margin-right:6px}}
+@media(max-width:389px){#over .go .btn[data-go]{font-size:15px}.go .btn[data-go] .mi{width:18px;height:18px;margin-right:4px}}
+@media(max-width:349px){.go .btn[data-go] .mi{display:none}}
 #over :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 /* Opening: words in the sky, the couple on the hillside */
