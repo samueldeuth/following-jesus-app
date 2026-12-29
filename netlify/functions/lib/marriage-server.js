@@ -26,19 +26,17 @@ function form(value, key, out = new URLSearchParams()) {
   else if (value !== undefined && value !== null) out.append(key, value);
   return out;
 }
-// Stripe's newer v2 addresses take JSON and need a newer version.
 async function stripe(path, { body, account, once } = {}) {
-  const v2 = path.startsWith('v2/');
-  const res = await fetch(`${process.env.MARRIAGE_STRIPE_URL || 'https://api.stripe.com'}/${v2 ? '' : 'v1/'}${path}`, {
+  const res = await fetch(`${process.env.MARRIAGE_STRIPE_URL || 'https://api.stripe.com'}/v1/${path}`, {
     method: body ? 'POST' : 'GET',
     headers: {
       Authorization: `Bearer ${process.env.MARRIAGE_CONNECT_KEY}`,
-      'Stripe-Version': v2 ? '2026-12-16.endive' : '2026-01-28.clover',
+      'Stripe-Version': '2026-01-28.clover',
       ...(account && { 'Stripe-Account': account }),
       ...(once && { 'Idempotency-Key': once }),
-      ...(body && { 'Content-Type': v2 ? 'application/json' : 'application/x-www-form-urlencoded' })
+      ...(body && { 'Content-Type': 'application/x-www-form-urlencoded' })
     },
-    ...(body && { body: v2 ? JSON.stringify(body) : form(body) })
+    ...(body && { body: form(body) })
   });
   const data = await res.json();
   if (!res.ok) throw new Error(`Stripe ${path}: ${data.error?.message || res.status}`);
