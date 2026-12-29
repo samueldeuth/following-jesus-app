@@ -37,7 +37,7 @@ const both=a=>a.map(esc).join(' &amp; ');
 const signupLink=()=>location.origin+COURSE+'?church='+d.church.join_code+(d.me.campus_id?'&campus='+d.me.campus_id:'');
 
 function signIn(inv){
-  show(`<div class="couple" aria-hidden="true"></div><h1>${inv?`Join ${esc(cname(inv))}`:'For your church'}</h1><p>${inv?'Sign in to join the marriage team.':'Walk with every couple you marry and care for.'}</p>
+  show(`<div class="couple" aria-hidden="true"></div><h1>${inv?`Join ${esc(cname(inv))}`:'For your church'}</h1><p>${inv?'Sign in to join the marriage team.':'Walk with every couple you marry and care for. <a href="/marriage-for-churches">See what it does</a>'}</p>
   ${inv?'':`<section class="card"><h2>One place for your couples</h2><ol><li>Open a free church account. Add your campuses if you have more than one, and your facilitators.</li><li>Share your church's sign-up link, or send a couple their own. We email you when they connect, and you assign their facilitators.</li><li>See how far along each couple is, and confirm when they finish.</li></ol><p style="margin:14px 0 0"><strong>Couples' answers stay private.</strong> A church admin never sees them. A facilitator sees them only after both partners approve.</p></section>`}
   <section class="card"><h2>Sign in or create your account</h2><p class="mute small">Use your Following Jesus account if you have one.</p>
   <button class="alt wide" id="google">Continue with Google</button><p class="mute small" style="text-align:center;margin:12px 0">or use your email</p>
@@ -60,14 +60,20 @@ function joinTeam(inv){
   on('#f',async f=>{await rpc('mg_church_join_team',{p_code:code,p_name:f.elements.name.value});clearCode();await boot()},'submit');
 }
 function createChurch(){
-  show(`<h1>Open your church's account</h1><p>It is free. You will be the church admin, and you can add others next.</p>
+  show(`<h1>Open your church's account</h1><p>It is free. You will be the church admin. Next, we walk you through setting it up.</p>
   <form id="f" class="card"><label>Church name<input name="church" maxlength="120" autocomplete="organization" required></label><label>City and state<input name="city" maxlength="120"></label><label>Your name, as couples know you<input name="name" maxlength="60" autocomplete="name" required value="${myName()}"></label>
   <label class="check"><input type="checkbox" name="lead"><span>I will also walk with couples myself.<small>You see a couple's answers only after both partners approve you.</small></span></label><button type="submit" class="wide">Open the account</button></form>
   <p class="quiet">Joining a church that already has an account? Ask its admin to send you an invite link.</p>`);
-  on('#f',async f=>{await rpc('mg_church_create',{p_name:f.church.value,p_city:f.city.value,p_my_name:f.elements.name.value,p_leads:f.lead.checked});await load()},'submit');
+  on('#f',async f=>{await rpc('mg_church_create',{p_name:f.church.value,p_city:f.city.value,p_my_name:f.elements.name.value,p_leads:f.lead.checked});d=await rpc('mg_church_portal');openSetup()},'submit');
 }
 
-const signed=c=>c.signoff?.track===c.track,weeks=c=>c.wedding_date?Math.ceil((new Date(c.wedding_date+'T12:00')-Date.now())/6048e5):null;
+// Curriculums many churches use. Only the title, author and where to buy the book: the lessons belong to their publishers.
+const KNOWN=[['Saving Your Marriage Before It Starts','Les and Leslie Parrott','https://store.lesandleslie.com/products/saving-your-marriage-before-it-starts'],['Preparing for Marriage','Dennis Rainey, general editor','https://bakerpublishinggroup.com/books/preparing-for-marriage-revised-and-updated-edition/361562'],['The Pre-Marriage Course','Nicky and Sila Lee','https://www.barnesandnoble.com/w/the-pre-marriage-course-study-journal-nicky-lee/1134978521'],['Prepare/Enrich','','https://www.prepare-enrich.com/workbook-for-couples']];
+const OURBOOK='https://www.barnesandnoble.com/w/12-marriage-safeguards-samuel-deuth/1143213698';
+const by=p=>esc(p.title)+(p.author?' by '+esc(p.author):'');
+// What a couple would follow if they connected today. Null is Marriage Safeguards.
+const nowUses=c=>d.church.plan&&(c.track==='engaged'||d.church.plan.married)?d.church.plan:null;
+const signed=c=>c.signoff?.track===c.track&&!!c.signoff.plan===!!c.plan,weeks=c=>c.wedding_date?Math.ceil((new Date(c.wedding_date+'T12:00')-Date.now())/6048e5):null;
 // Where a couple is, in one line, and anything they are waiting on the church for.
 function status(c){
   const [a,b]=c.partners,A=d.me.is_admin,need=[];
@@ -76,11 +82,12 @@ function status(c){
   if(A&&c.leaders.some(l=>l.state==='declined'))need.push('Choose another facilitator');
   if(A&&c.officiant_ask)need.push('Answer their officiant request');
   if(c.unread>0)need.push(`${c.unread} new ${c.unread===1?'message':'messages'}`);
-  if(c.pay_url)need.push(`Pay ${price()} to open their course`);
+  if(c.pay_url&&!c.plan)need.push(`Pay ${price()} to open their course`);
   if(c.finished&&!signed(c))need.push('Confirm they finished');
   if(A&&c.track==='engaged'&&!c.officiant&&!c.officiant_ask&&d.officiants.length&&weeks(c)>0&&weeks(c)<=12)need.push('Choose an officiant');
   let t,pct=null;
   if(!c.both_ok)t=`${esc(a.name)} is connected. Waiting for their partner.`;
+  else if(c.plan){pct=Math.min(100,c.sessions_done/c.sessions_total*100);t=signed(c)?`Confirmed complete ${day(c.signoff.confirmed_at)}`:pct===100?'Finished every session':`${c.sessions_done} of ${c.sessions_total} sessions`}
   else if(!c.open)t=d.church.who_pays==='church'?'Waiting for the church to pay':'Waiting for the couple to pay';
   else if(!a.finished||!b.finished)t=[a,b].every(p=>!p.finished&&!p.started)?'Both still need to start the assessment':[a,b].filter(p=>!p.finished).map(p=>`${esc(p.name)} ${p.started?'is still taking the assessment':'hasn\'t started the assessment'}`).join('. ');
   else{pct=Math.min(100,c.sessions_done/c.sessions_total*100);t=signed(c)?`Confirmed complete ${day(c.signoff.confirmed_at)}`:pct===100?'Finished the course':`${c.sessions_done} of ${c.sessions_total} sessions`}
@@ -102,11 +109,13 @@ function couples(){
   const A=d.me.is_admin,M=d.me.central&&multi(),at=x=>!M||!pickC||x.campus_id===(pickC==='none'?null:pickC),C=d.couples.filter(at),I=d.invites.filter(i=>i.kind==='couple'&&at(i)),n=C.filter(c=>status(c).need.length).length;
   const row=c=>{const s=status(c);return `<li class="c"><div><h3><button class="link" data-c="${c.id}">${both(c.partners.map(p=>p.name))}</button></h3><p class="small mute">${when(c)}${M&&!pickC&&c.campus_id?`<br>${esc(campus(c.campus_id))}`:''}</p></div><div><p>${s.t}</p>${meter(s)}</div><div>${s.need.map(x=>`<p class="need">${x}</p>`).join('')}${who(c,A||c.leaders.length>1)}</div></li>`};
   const group=(t,h)=>{const x=C.filter(c=>c.track===t);return x.length?`<h2 class="group">${h}</h2><ul class="list">${x.map(row).join('')}</ul>`:''};
-  frame('',`<div class="bar2"><p>${C.length?`${C.length} ${C.length===1?'couple':'couples'}${n?`. ${n} ${n===1?'needs':'need'} something from you.`:A?'. Nobody is waiting on you.':' walking with you.'}`:''}</p><button id="add">Invite couples</button></div>
+  const S=setupLeft();
+  frame('',`${d.me.central&&S.length&&!d.church.setup.includes('hide')?`<section class="card"><h2>Finish setting up</h2><p>${STEPS.length-S.length} of ${STEPS.length} steps done. Next: ${S[0][1].toLowerCase()}.</p><div class="row"><button id="gosetup">Continue setup</button><button class="link" id="hidesetup">Hide this</button></div></section>`:''}<div class="bar2"><p>${C.length?`${C.length} ${C.length===1?'couple':'couples'}${n?`. ${n} ${n===1?'needs':'need'} something from you.`:A?'. Nobody is waiting on you.':' walking with you.'}`:''}</p><button id="add">Invite couples</button></div>
   ${M?`<label class="pickc">Campus<select id="pc"><option value="">All campuses (${d.couples.length})</option>${d.campuses.map(k=>`<option value="${k.id}" ${pickC===k.id?'selected':''}>${esc(k.name)} (${d.couples.filter(c=>c.campus_id===k.id).length})</option>`).join('')}${d.couples.some(c=>!c.campus_id)?`<option value="none" ${pickC==='none'?'selected':''}>No campus yet (${d.couples.filter(c=>!c.campus_id).length})</option>`:''}</select></label>`:''}
   ${!C.length&&!I.length?pickC?'<section class="empty"><h2>No couples here yet</h2><p>Couples show up here once they connect with this campus.</p></section>':`<section class="empty"><h2>${A?'Invite your first couple':'No couples yet'}</h2><p>${A?'Share your sign-up link, or make a private link for one couple. They show up here once they connect with your church.':'Invite a couple yourself, or wait for your church to give you one.'}</p>${A&&d.team.length===1?'<p>You can also <a href="#team">add your facilitators</a> first.</p>':''}</section>`:''}
   ${group('engaged','Preparing for marriage')}${group('married','Married couples')}
   ${I.length?`<h2 class="group">Invited, not connected yet</h2><ul class="list">${I.map(i=>`<li class="p"><div><h3>${esc(i.label)}</h3></div><p class="small mute">Invited ${day(i.created_at)}${M&&i.campus_id?`<br>${esc(campus(i.campus_id))}`:''}${i.leader&&A?`<br>${esc(i.leader)} will walk with them`:''}</p><div class="row"><button class="alt" data-copy="${i.code}">Copy link</button><button class="link" data-cancel="${i.code}">Cancel</button></div></li>`).join('')}</ul>`:''}`);
+  on('#gosetup',()=>openSetup());on('#hidesetup',async()=>{await rpc('mg_church_setup',{p_step:'hide'});await load();note('Hidden. You can open the guided setup from Settings any time.')});
   on('#pc',()=>{pickC=$('#pc').value;couples()},'change');on('#add',inviteCouple);on('[data-c]',b=>couple(b.dataset.c));bindInvites();
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);note('Link copied. Paste it in a text or email.')}catch(e){prompt('Copy this link:',t)}}
@@ -125,22 +134,22 @@ function inviteCouple(){
   const A=d.me.is_admin;
   show(`<button class="link" id="back">Back</button><h1>Invite couples</h1>${A?`<section class="card"><h2>Your sign-up link</h2><p>Any couple can use it, so you can put it on your website or in an email. ${!multi()?'':d.me.campus_id?`It starts on ${esc(campus(d.me.campus_id))}, and they can change it.`:'They choose their campus when they sign up.'} We email ${multi()?'you and their campus admin':'your church admins'} when a couple connects.</p><p class="linkbox" id="open">${esc(signupLink())}</p><div class="row"><button id="copyopen">Copy link</button>${d.me.central?'<button class="link" id="newlink">Make a new link</button>':''}</div></section>`:''}<form id="f" class="card">${A?'<h2>A private link for one couple</h2><p>You can choose their facilitators ahead of time.</p>':''}<label>Their names<input name="label" maxlength="120" placeholder="Hannah and Daniel" required></label>
   ${campusPick(pickC)}${A?pair('','',d.me.campus_id||pickC):''}
-  <p class="mute small">${d.church.who_pays==='church'?`Your church pays ${price()} for each couple. You pay after they connect, so an unused invite costs nothing.`:d.church.who_pays==='price'?`The couple pays your church ${usd(d.church.price_cents)} when they start.`:`The couple pays ${price()} when they start.`}</p><button type="submit" class="wide">Make their link</button></form>`);
+  ${d.church.plan?`<p class="mute small">${d.church.plan.married?'Couples':'Engaged couples'} follow ${esc(d.church.plan.title)}, which is free here.${d.church.plan.married?'':' Married couples take Marriage Safeguards.'}</p>`:''}${d.church.plan?.married?'':`<p class="mute small">${d.church.who_pays==='church'?`Your church pays ${price()} for each couple. You pay after they connect, so an unused invite costs nothing.`:d.church.who_pays==='price'?`The couple pays your church ${usd(d.church.price_cents)} when they start.`:`The couple pays ${price()} when they start.`}</p>`}<button type="submit" class="wide">Make their link</button></form>`);
   on('#back',couples);on('[name=campus]',e=>{$('[name=lead]').innerHTML=leaders('','Choose later',e.value);$('[name=lead2]').innerHTML=leaders('','No one',e.value)},'change');
   on('#copyopen',()=>copy(signupLink()));
   sure('#newlink','The old link stops working everywhere you shared it. Tap again to replace it.',async()=>{await rpc('mg_church_new_link');d=await rpc('mg_church_portal');inviteCouple();note('This is your new sign-up link.')});
   on('#f',async f=>{const label=f.label.value.trim(),c=await rpc('mg_church_add',{p_kind:'couple',p_label:label,p_lead:f.lead?.value||null,p_lead2:f.lead2?.value||null,p_campus:cv(f)});d=await rpc('mg_church_portal');sendLink({kind:'couple',code:c,label},couples)},'submit');
 }
 function sendLink(i,back){
-  const url=inviteLink(i),cp=i.kind==='couple',text=cp?`${d.church.name} would like to walk with you through the Marriage Safeguards course. Start here, then invite your partner from inside the course:`:`Join the ${d.church.name} marriage team:`;
+  const url=inviteLink(i),cp=i.kind==='couple',text=cp?`${d.church.name} would like to walk with you through ${d.church.plan?'your marriage preparation':'the Marriage Safeguards course'}. Start here, then invite your partner from inside the course:`:`Join the ${d.church.name} marriage team:`;
   show(`<h1>Send this to ${esc(i.label)}</h1><section class="card"><p>${cp?'Send it to <strong>one of them</strong>. That person starts, then invites the other from inside the course. The link works for one couple.':'The link works once, for 30 days.'}</p><p class="linkbox">${esc(url)}</p><div class="row"><button id="copy">Copy link</button><a class="btn alt" href="mailto:?subject=${encodeURIComponent(cp?'Your marriage course':'Our marriage team')}&body=${encodeURIComponent(text+'\n\n'+url)}">Write an email</a></div></section><button class="link" id="back">Done</button>`);
   on('#copy',()=>copy(url));on('#back',back);
 }
 // The church confirms a finished couple, then prints their certificate for the officiant or the church's records.
 function finish(c){
-  if(signed(c))return `<section class="card"><h2>They finished the course</h2><p>Finished ${day(c.signoff.finished)}. Confirmed by ${esc(c.signoff.by)} on ${day(c.signoff.confirmed_at)}.</p><div class="row"><button id="cert">Print their certificate</button><button class="link" id="unsign">Undo</button></div></section>`;
-  if(c.finished)return `<section class="card dark"><h2>Ready for you to confirm</h2><p>They finished both assessments and every session on ${day(c.finished)}. Confirm it when they have met everything your church asks for.</p><button id="sign">Confirm they finished</button></section>`;
-  return c.signoff?`<section class="card"><h2>${TN[c.signoff.track]} course</h2><p style="margin:0">Finished ${day(c.signoff.finished)}. Confirmed by ${esc(c.signoff.by)}.</p></section>`:'';
+  if(signed(c))return `<section class="card"><h2>They finished ${c.plan?esc(c.signoff.plan):'the course'}</h2><p>Finished ${day(c.signoff.finished)}. Confirmed by ${esc(c.signoff.by)} on ${day(c.signoff.confirmed_at)}.</p><div class="row"><button id="cert">Print their certificate</button><button class="link" id="unsign">Undo</button></div></section>`;
+  if(c.finished)return `<section class="card dark"><h2>Ready for you to confirm</h2><p>They finished ${c.plan?`every session of ${esc(c.plan.title)}`:'both assessments and every session'} on ${day(c.finished)}. Confirm it when they have met everything your church asks for.</p><button id="sign">Confirm they finished</button></section>`;
+  return c.signoff?`<section class="card"><h2>${c.signoff.plan?esc(c.signoff.plan):TN[c.signoff.track]+' course'}</h2><p style="margin:0">Finished ${day(c.signoff.finished)}. Confirmed by ${esc(c.signoff.by)}.</p></section>`:'';
 }
 async function notes(id){
   const L=await rpc('mg_church_notes',{p_couple:id}),el=$('#notes');if(!el)return;
@@ -150,20 +159,21 @@ async function notes(id){
 function certificate(c){
   const [a,b]=c.partners,g=c.signoff,k=campus(c.campus_id);
   show(`<div class="noprint"><button class="link" id="back">Back</button><h1>Their certificate</h1><form id="nf" class="card"><p>Use their full legal names. We don't save them.</p><label>First person's full name<input name="a" required maxlength="80" value="${esc(a.name)}"></label><label>Second person's full name<input name="b" required maxlength="80" value="${esc(b.name)}"></label><button type="submit">Print or save as PDF</button></form></div>
-  <section class="cert"><div class="lockup"><span>Marriage</span><b>Safeguards</b></div><h2>Certificate of Completion</h2><p>This certifies that</p><p class="names"><span id="ca"></span><br>and<br><span id="cb"></span></p><p>completed the ${TN[g.track]} course on ${day(g.finished)}, including a couples assessment and ${c.sessions_total} guided sessions.</p><p>Confirmed by ${esc(g.by)}<br><strong>${esc(d.church.name)}${k?', '+esc(k):''}</strong></p><div class="sign"><span>For the church</span><span>Date</span></div><p class="small">Based on 12 Marriage Safeguards by Samuel and Katie Deuth<br>followingjesus.com</p></section>`);
+  <section class="cert">${g.plan?`<p class="names" style="margin-top:0">${esc(d.church.name)}</p>`:'<div class="lockup"><span>Marriage</span><b>Safeguards</b></div>'}<h2>Certificate of Completion</h2><p>This certifies that</p><p class="names"><span id="ca"></span><br>and<br><span id="cb"></span></p><p>completed ${g.plan?`${by({title:g.plan,author:g.author})}, in ${g.sessions} ${g.sessions===1?'session':'sessions'}, on ${day(g.finished)}`:`the ${TN[g.track]} course on ${day(g.finished)}, including a couples assessment and ${c.sessions_total} guided sessions`}.</p><p>Confirmed by ${esc(g.by)}<br><strong>${esc(d.church.name)}${k?', '+esc(k):''}</strong></p><div class="sign"><span>For the church</span><span>Date</span></div>${g.plan?'':'<p class="small">Based on 12 Marriage Safeguards by Samuel and Katie Deuth<br>followingjesus.com</p>'}</section>`);
   const f=$('#nf'),up=()=>{$('#ca').textContent=f.a.value;$('#cb').textContent=f.b.value};up();f.addEventListener('input',up);
   on('#back',()=>couple(c.id));on('#nf',()=>{up();print()},'submit');
 }
 function couple(id){
   const c=d.couples.find(x=>x.id===id);if(!c)return couples();const A=d.me.is_admin,my=c.leaders.find(l=>l.user_id===d.me.user_id),ok=c.leaders.filter(l=>l.state==='approved'),others=ok.filter(l=>l!==my);
   const li=(a,b)=>`<li><span>${a}</span><span>${b}</span></li>`;
-  show(`<button class="link" id="back">Back to couples</button><h1>${both(c.partners.map(p=>p.name))}</h1><p class="mute">${TN[c.track]} course. ${when(c)}.${multi()&&c.campus_id?` ${esc(campus(c.campus_id))}.`:''}</p>
-  <div class="cols ${A?'':'lead'}"><div style="display:grid;gap:16px"><section class="card"><h2>How far along they are</h2><ul class="steps2">${c.partners.map(p=>li(`${esc(p.name)}'s assessment`,`<strong>${p.finished?'Finished':p.started?'Started':'Not started'}</strong>`)).join('')}${c.both_ok?'':li('Their partner','Hasn\'t agreed to share progress yet')}${li('Course',c.open?'<strong>Open</strong>':'Not paid yet')}${c.both_ok?li('Sessions',`<strong>${c.sessions_done} of ${c.sessions_total}</strong>${c.last_active?`<br><span class="quiet">Last one ${day(c.last_active)}</span>`:''}`):''}</ul>
+  show(`<button class="link" id="back">Back to couples</button><h1>${both(c.partners.map(p=>p.name))}</h1><p class="mute">${c.plan?esc(c.plan.title):TN[c.track]+' course'}. ${when(c)}.${multi()&&c.campus_id?` ${esc(campus(c.campus_id))}.`:''}</p>
+  <div class="cols ${A?'':'lead'}"><div style="display:grid;gap:16px"><section class="card"><h2>How far along they are</h2><ul class="steps2">${c.plan&&!c.open?c.partners.map(p=>li(esc(p.name),'<strong>Connected</strong>')).join(''):c.partners.map(p=>li(`${esc(p.name)}'s assessment`,`<strong>${p.finished?'Finished':p.started?'Started':'Not started'}</strong>`)).join('')}${c.both_ok?'':li('Their partner','Hasn\'t agreed to share progress yet')}${c.plan?li('Marriage Safeguards',c.open?'<strong>Added</strong>':'Optional, not added'):li('Course',c.open?'<strong>Open</strong>':'Not paid yet')}${c.both_ok?li('Sessions',`<strong>${c.sessions_done} of ${c.sessions_total}</strong>${c.last_active?`<br><span class="quiet">Last one ${day(c.last_active)}</span>`:''}`):''}</ul>
   <p class="quiet" style="margin:14px 0 0">${A?'You see how far along they are. Their answers and results stay with them and the facilitators they both approve.':'They chose to share this with your church.'}</p></section>${c.notes_ok?`<section class="card"><h2>Team notes</h2><p class="quiet">${multi()?'Seen by their facilitators, their campus admin and admins for the whole church.':'Seen by their facilitators and your church admins.'} The couple can't see these. Please don't copy a couple's answers here.</p><form id="nf"><label>Add a note<textarea name="body" rows="3" maxlength="4000" required></textarea></label><button type="submit" class="alt">Save note</button></form><ul class="notes" id="notes"></ul></section>`:''}</div>
-  <div style="display:grid;gap:16px">${finish(c)}${c.pay_url?`<section class="card dark"><h2>Open their course</h2><p>Your church pays ${price()} once for this couple.</p><button id="pay">Pay ${price()}</button></section>`:''}
+  <div style="display:grid;gap:16px">${finish(c)}${c.plan_sessions?`<section class="card"><h2>${esc(c.plan.title)}</h2><p class="quiet">You or the couple can mark a session done.</p>${c.plan_sessions.map(s=>`<div class="step"><span>${esc(s.title)}${s.done_at?`<br><span class="quiet">Done ${day(s.done_at)}</span>`:''}</span>${signed(c)?'':`<button class="${s.done_at?'link':'alt'}" data-tick="${s.n}" data-done="${s.done_at?'':1}" aria-label="${s.done_at?'Undo':'Mark done'}: ${esc(s.title)}">${s.done_at?'Undo':'Mark done'}</button>`}</div>`).join('')}</section>`:''}
+  ${A&&(c.plan?.id||null)!==(nowUses(c)?.id||null)?`<section class="card"><h2>Curriculum</h2><p>They are doing ${c.plan?esc(c.plan.title):'Marriage Safeguards'}. Your church now uses ${nowUses(c)?esc(nowUses(c).title)+(c.plan?.title===nowUses(c).title?' with a changed session list':''):'Marriage Safeguards'}.</p><button class="alt" id="moveplan">Move them to it</button></section>`:''}${c.pay_url&&c.plan?`<section class="card"><h2>Add Marriage Safeguards</h2><p>An optional extra, with an assessment for each of them and 15 online sessions. They can pay for it themselves, or your church can.</p><button class="alt" id="pay">Pay ${price()}</button></section>`:c.pay_url?`<section class="card dark"><h2>Open their course</h2><p>Your church pays ${price()} once for this couple.</p><button id="pay">Pay ${price()}</button></section>`:''}
   <section class="card"><h2>${my&&!A?'You are walking with them':'Who is walking with them'}</h2>${A?`<form id="lf">${pair(c.leaders[0]?.user_id,c.leaders[1]?.user_id,c.campus_id)}<button type="submit" class="alt">Save</button></form>`:''}
   ${c.leaders.length?`<div style="margin:14px 0 0;display:grid;gap:8px">${who(c,true)}${c.leaders.filter(l=>l.state==='declined').map(l=>`<p class="small">${esc(l.name)}<br><span class="mute">${LS.declined}</span></p>`).join('')}</div>`:''}${others.length&&!my?`<p class="small" style="margin:8px 0 0">${both(others.map(l=>l.name))} can see their answers.</p>`:''}
-  ${my?.state==='approved'?`<p style="margin:16px 0 0"><a class="btn" href="${COURSE}">Open their answers and sessions</a></p>${c.chat?`<div class="row" style="margin:12px 0 0"><button class="alt" id="chatgo">Group chat</button>${unreadPill(c.unread)}</div>`:''}${c.emails?`<p style="margin:12px 0 0"><a class="btn alt" href="mailto:${esc(c.emails.join(','))}">Email them</a></p>`:''}`:''}</section>
+  ${my?.state==='approved'?`${c.plan&&!c.open?'':`<p style="margin:16px 0 0"><a class="btn" href="${COURSE}">Open their answers and sessions</a></p>`}${c.chat?`<div class="row" style="margin:12px 0 0"><button class="alt" id="chatgo">Group chat</button>${unreadPill(c.unread)}</div>`:''}${c.emails?`<p style="margin:12px 0 0"><a class="btn alt" href="mailto:${esc(c.emails.join(','))}">Email them</a></p>`:''}`:''}</section>
   ${A&&(d.officiants.length||c.track==='engaged')?`<section class="card"><h2>Officiant</h2>${c.officiant_ask?`<p>They asked for <strong>${esc(c.officiant_ask.name)}</strong>. Check that the date works, then confirm, or choose someone else below.</p><p><button id="oyes">Confirm ${esc(c.officiant_ask.name)}</button></p>`:''}${d.officiants.length?`<form id="of"><label>Who will perform the wedding?<select name="o"><option value="">Not chosen yet</option>${d.officiants.filter(o=>o.id===c.officiant?.id||o.available&&fits(o,c.campus_id)).map(o=>`<option value="${o.id}" ${o.id===c.officiant?.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label><button type="submit" class="alt">Save</button></form><p class="quiet" style="margin:12px 0 0">The couple can ask for someone, and sees who you choose. The officiant doesn't get access to anything.</p>`:'<p style="margin:0">Add the people who perform weddings to your <a href="#officiants">officiants list</a>, then choose one here.</p>'}</section>`:c.officiant?`<section class="card"><h2>Officiant</h2><p style="margin:0">${esc(c.officiant.name)}</p></section>`:''}
   ${d.me.central&&multi()?`<section class="card"><h2>Campus</h2><form id="cf">${campusPick(c.campus_id,'No campus yet')}<button type="submit" class="alt">Move them</button></form><p class="quiet" style="margin:12px 0 0">Their facilitators and officiant stay only if they serve the new campus too.</p></section>`:''}</div></div>
   ${A?'<p style="margin-top:24px"><button class="link small" id="rm">Remove this couple from our church</button></p>':''}`,'dash');
@@ -175,6 +185,8 @@ function couple(id){
   const redo=async t=>{d=await rpc('mg_church_portal');couple(id);note(t)};
   on('#of',async f=>{await rpc('mg_church_set_officiant',{p_couple:id,p_officiant:f.o.value||null});await redo('Saved.')},'submit');
   on('#oyes',async()=>{await rpc('mg_church_set_officiant',{p_couple:id,p_officiant:c.officiant_ask.id});await redo('Confirmed. The couple can see it.')});
+  on('[data-tick]',async b=>{const y=scrollY;await rpc('mg_church_tick',{p_n:+b.dataset.tick,p_done:!!b.dataset.done,p_couple:id});d=await rpc('mg_church_portal');couple(id);scrollTo(0,y)});
+  sure('#moveplan','Their current session list is cleared. Tap again to move them.',async()=>{await rpc('mg_church_use_plan',{p_couple:id});await redo('Moved. They see the new curriculum now.')});
   on('#cf',async f=>{await rpc('mg_church_place',{p_couple:id,p_campus:cv(f)});await redo('Saved.')},'submit');
   on('#sign',async()=>{await rpc('mg_church_sign',{p_couple:id,p_yes:true});await redo('Confirmed. The couple can see it too, and it shows on their certificate.')});
   on('#cert',()=>certificate(c));
@@ -207,16 +219,16 @@ function officiants(){
   on('#add',()=>officiant());on('[data-o]',b=>officiant(d.officiants.find(o=>o.id===b.dataset.o)));
 }
 function officiant(o){
-  show(`<button class="link" id="back">Back to officiants</button><h1>${o?esc(o.name):'Add an officiant'}</h1><form id="f" class="card"><label>Name<input name="nm" maxlength="80" required value="${esc(o?.name)}"></label><label>Phone or email, for your team<input name="contact" maxlength="120" value="${esc(o?.contact)}"></label>${campusPick(o?o.campus_id:pickC,'Every campus')}
+  show(`<button class="link" id="back">Back</button><h1>${o?esc(o.name):'Add an officiant'}</h1><form id="f" class="card"><label>Name<input name="nm" maxlength="80" required value="${esc(o?.name)}"></label><label>Phone or email, for your team<input name="contact" maxlength="120" value="${esc(o?.contact)}"></label>${campusPick(o?o.campus_id:pickC,'Every campus')}
   <label class="check"><input type="checkbox" name="av" ${!o||o.available?'checked':''}><span>Available for new weddings</span></label><button type="submit" class="wide">Save</button></form>${o?'<p><button class="link small" id="rm">Remove from the list</button></p>':''}`);
-  on('#back',officiants);
+  on('#back',backTo(officiants));
   on('#f',async f=>{await rpc('mg_church_save_officiant',{p_id:o?.id||null,p_name:f.nm.value,p_contact:f.contact.value,p_campus:cv(f),p_available:f.av.checked});await load();note('Saved.')},'submit');
   sure('#rm','Their couples will need a new officiant. Tap again to remove.',async()=>{await rpc('mg_church_remove_officiant',{p_id:o.id});await load();note('Removed.')});
 }
 function addPerson(){
-  show(`<button class="link" id="back">Back to team</button><h1>Add someone to your team</h1><form id="f" class="card"><label>Their name<input name="label" maxlength="120" required></label>${roles({is_leader:true,campus_id:pickC})}<button type="submit" class="wide">Make their link</button></form>`);
-  on('#back',team);
-  on('#f',async f=>{const x={kind:'team',label:f.label.value.trim()};x.code=await rpc('mg_church_add',{p_kind:'team',p_label:x.label,p_admin:f.admin.checked,p_leader:f.lead.checked,p_campus:cv(f)});d=await rpc('mg_church_portal');sendLink(x,team)},'submit');
+  show(`<button class="link" id="back">Back</button><h1>Add someone to your team</h1><form id="f" class="card"><label>Their name<input name="label" maxlength="120" required></label>${roles({is_leader:true,campus_id:pickC})}<button type="submit" class="wide">Make their link</button></form>`);
+  on('#back',backTo(team));
+  on('#f',async f=>{const x={kind:'team',label:f.label.value.trim()};x.code=await rpc('mg_church_add',{p_kind:'team',p_label:x.label,p_admin:f.admin.checked,p_leader:f.lead.checked,p_campus:cv(f)});d=await rpc('mg_church_portal');sendLink(x,backTo(team))},'submit');
 }
 // About what a church keeps: its price, less our $49 and Stripe's usual US card fee of 2.9% + 30 cents.
 const keeps=c=>Math.round(c-d.price_cents-c*.029-30);
@@ -225,18 +237,104 @@ function ownPrice(h){
   if(h.stripe!=='ready')return `<div class="own"><p>${h.stripe?'<strong>Stripe needs a little more from you.</strong> Finish the setup there, then come back and set your price.':'First, connect a Stripe account for your church. Stripe is the service that takes the card payments and sends the money to your church\'s bank. Have your church\'s tax ID and bank details ready.'}</p>${b(h.stripe?'Finish setup with Stripe':'Set up with Stripe','')}</div>`;
   return `<div class="own"><label>Your price for each couple, in dollars<input name="price" type="number" inputmode="numeric" min="55" max="1000" step="1" value="${h.price_cents?h.price_cents/100:99}"></label><p id="keeps" class="small"></p><p class="mute small">Couples pay your church, and your church's name is on their receipt. Refunds are yours to give, from your Stripe account. If you refund a couple in full, their course closes and we send our ${price()} back to you.</p>${b('Check or update your Stripe setup','link small')}</div>`;
 }
-function settings(){
+// Who pays. Used in Settings and in the guided setup, inside a form with the id f.
+function payChoice(){
   const h=d.church,r=(v,l,s)=>`<label class="check"><input type="radio" name="pays" value="${v}" ${h.who_pays===v?'checked':''}><span>${l}<small>${s}</small></span></label>`;
-  frame('settings',`<form id="f" class="card" style="max-width:640px"><label>Church name<input name="church" maxlength="120" required value="${esc(h.name)}"></label><label>City and state<input name="city" maxlength="120" value="${esc(h.city)}"></label>
-  <fieldset><legend>Who pays for the course?</legend>${r('couple','Our couples pay',`Each couple pays ${price()} when they start.`)}${r('church','Our church pays',`You pay ${price()} for each couple after they connect. They aren't asked to pay, though they can if they choose.`)}${h.pricing||h.who_pays==='price'?r('price','Our couples pay us, and we set the price',`${price()} of each payment comes to Marriage Safeguards. Your church keeps the rest, less Stripe's card fee.`)+`<div id="own" hidden>${ownPrice(h)}</div>`:''}</fieldset><button type="submit">Save</button></form>
-  <p class="quiet" style="max-width:640px">Your church account is free. A change here only affects couples whose course isn't open yet.</p>
-  <h2 class="group">Campuses</h2><p style="max-width:640px">${multi()?'Each campus admin sees and manages only their own campus. You see them all.':'If your church has more than one campus, add them here. Each one can have its own admin, facilitators and couples. If you have one location, you can skip this.'}</p>
-  ${multi()?`<ul class="list">${d.campuses.map(k=>{const n=d.couples.filter(c=>c.campus_id===k.id).length,a=d.team.filter(m=>m.is_admin&&m.campus_id===k.id);return `<li class="p"><h3>${esc(k.name)}</h3><p>${n} ${n===1?'couple':'couples'}<br><span class="small mute">${a.length?'Run by '+both(a.map(m=>m.name)):'No campus admin yet'}</span></p><div><button class="link" data-k="${k.id}">Change</button></div></li>`}).join('')}</ul>`:''}<p style="margin-top:16px"><button class="alt" id="addk">Add a campus</button></p>`);
+  return `<fieldset><legend>Who pays for Marriage Safeguards?</legend>${h.plan?`<p class="mute small">This is for couples who take Marriage Safeguards as their main course. Couples following ${esc(h.plan.title)} pay nothing here, and can add Marriage Safeguards for ${price()}.</p>`:''}${r('couple','Our couples pay',`Each couple pays ${price()} when they start.`)}${r('church','Our church pays',`You pay ${price()} for each couple after they connect. They aren't asked to pay, though they can if they choose.`)}${h.pricing||h.who_pays==='price'?r('price','Our couples pay us, and we set the price',`${price()} of each payment comes to Marriage Safeguards. Your church keeps the rest, less Stripe's card fee.`)+`<div id="own" hidden>${ownPrice(h)}</div>`:''}</fieldset>`;
+}
+const payValues=f=>({p_who_pays:f.pays.value,p_price_cents:f.pays.value==='price'&&f.price?Math.round(f.price.value*100):null});
+function bindPrice(){
   // The price only counts when it is the choice, so it can't block saving the others.
   const own=()=>{const y=$('#f').pays.value==='price',i=$('[name=price]');if(!$('#own'))return;$('#own').hidden=!y;if(!i)return;i.disabled=!y;i.required=y;const c=i.value*100;$('#keeps').textContent=c>=5500?`Your church keeps about $${(keeps(c)/100).toFixed(2)} of each ${usd(c)}.`:'Choose $55 or more, so your church has something left after the card fee.'};
   own();$('#f').addEventListener('input',own);on('#stripe',async()=>{location.href=(await stripeStep('connect')).url});
+}
+function settings(){
+  const h=d.church;
+  frame('settings',`<section class="card" style="max-width:640px"><h2>Curriculum</h2><p><strong>${h.plan?by(h.plan):'Marriage Safeguards'}</strong><br><span class="mute">${h.plan?`${h.plan.sessions.length} sessions, for ${h.plan.married?'all your couples':'engaged couples'}. Free to use here.`:'Built in, with an assessment, 15 guided sessions and a certificate.'}${{none:'',buy:' Couples get a link to buy the book.',church:' Your church provides the books.'}[h.books]||''}</span></p><button class="alt" id="plan">Change</button></section><form id="f" class="card" style="max-width:640px"><label>Church name<input name="church" maxlength="120" required value="${esc(h.name)}"></label><label>City and state<input name="city" maxlength="120" value="${esc(h.city)}"></label>
+  ${payChoice()}<button type="submit">Save</button></form>
+  <p class="quiet" style="max-width:640px">Your church account is free. A change here only affects couples whose course isn't open yet.</p>
+  <p><button class="alt" id="guided">Open the guided setup</button></p>
+  <h2 class="group">Campuses</h2><p style="max-width:640px">${multi()?'Each campus admin sees and manages only their own campus. You see them all.':'If your church has more than one campus, add them here. Each one can have its own admin, facilitators and couples. If you have one location, you can skip this.'}</p>
+  ${multi()?`<ul class="list">${d.campuses.map(k=>{const n=d.couples.filter(c=>c.campus_id===k.id).length,a=d.team.filter(m=>m.is_admin&&m.campus_id===k.id);return `<li class="p"><h3>${esc(k.name)}</h3><p>${n} ${n===1?'couple':'couples'}<br><span class="small mute">${a.length?'Run by '+both(a.map(m=>m.name)):'No campus admin yet'}</span></p><div><button class="link" data-k="${k.id}">Change</button></div></li>`}).join('')}</ul>`:''}<p style="margin-top:16px"><button class="alt" id="addk">Add a campus</button></p>`);
+  on('#plan',curriculum);on('#guided',()=>openSetup());bindPrice();
   on('#addk',()=>campusForm());on('[data-k]',b=>campusForm(d.campuses.find(k=>k.id===b.dataset.k)));
-  on('#f',async f=>{await rpc('mg_church_save',{p_name:f.church.value,p_city:f.city.value,p_who_pays:f.pays.value,p_price_cents:f.pays.value==='price'&&f.price?Math.round(f.price.value*100):null});await load();note('Saved.')},'submit');
+  on('#f',async f=>{await rpc('mg_church_save',{p_name:f.church.value,p_city:f.city.value,...payValues(f)});await load();note('Saved.')},'submit');
+}
+// Turns a pasted outline into one session a line, without its bullets or plain numbering.
+const lines=t=>t.split('\n').map(x=>x.trim().replace(/^(?:[-*\u2022\u2013]|\d{1,2}[.)])\s+/,'').trim()).filter(Boolean);
+function curriculum(guided){
+  guided=guided===true;
+  const h=d.church,p=h.plan,k=p?KNOWN.findIndex(x=>x[0]===p.title):-1,now=!p?'ms':k<0?'own':String(k),busy=d.couples.filter(c=>c.plan&&c.plan.id===p?.id&&c.sessions_done>0).length;
+  const r=(n,v,on,l,s)=>`<label class="check"><input type="radio" name="${n}" value="${v}" ${on?'checked':''}><span>${l}${s?`<small>${s}</small>`:''}</span></label>`;
+  show(`${guided?stepHead('curriculum'):'<button class="link" id="back">Back to settings</button><h1>Your curriculum</h1>'}<form id="f" class="card" style="max-width:640px">
+  <fieldset><legend>What do your couples go through?</legend>${r('cur','ms',now==='ms','Marriage Safeguards','Built in. Each couple gets the assessment, 15 guided sessions and a certificate online.')}${KNOWN.map((x,i)=>r('cur',i,now===String(i),x[0],x[1])).join('')}${r('cur','own',now==='own','Something else','Another book or course, or your church\'s own.')}</fieldset>
+  <div id="other"><p class="mute small">Couples do this one in person with their own books. Here you track each session, message each other and confirm when they finish. It's free to use, and couples can add Marriage Safeguards for ${price()} if they'd like more.</p>
+  <div id="names"><label>Name of the curriculum<input name="title" maxlength="120" value="${now==='own'?esc(p.title):''}"></label><label>Author or publisher (optional)<input name="author" maxlength="120" value="${now==='own'?esc(p.author):''}"></label></div>
+  <label>Your sessions, one on each line<textarea name="sessions" rows="8" placeholder="Paste or type your outline">${esc((p?.sessions||[]).join('\n'))}</textarea></label><p class="row"><button type="button" class="link" id="eight">Start with 8 numbered sessions</button><span class="quiet" id="count" role="status"></span></p>
+  ${busy?`<p class="mute small">${busy} ${busy===1?'couple has':'couples have'} already started. If you change the curriculum or its sessions, they keep the list they have. You can move a couple from their page.</p>`:''}
+  <label class="check"><input type="checkbox" name="married" ${p?.married?'checked':''}><span>Use it for married couples too<small>If not, married couples take Marriage Safeguards.</small></span></label></div>
+  <fieldset><legend>How do couples get the books?</legend>${r('books','buy',h.books==='buy','They buy their own','We show them your link.')}<div id="link" class="own"><label>Where to buy it<input name="url" inputmode="url" maxlength="500" value="${esc(h.book_url)}"></label><p class="mute small">Open the link to check it's the edition you use.</p></div>${r('books','church',h.books==='church','Our church provides them','We tell them to ask you.')}${r('books','none',h.books==='none','No books needed','')}</fieldset>
+  <button type="submit" class="wide">${guided?'Save and continue':'Save'}</button></form>${guided?SKIP:''}`);
+  const f=$('#f');let last=now;
+  const up=()=>{const v=f.cur.value,ms=v==='ms',own=v==='own';
+    if(v!==last){const was=last==='ms'?OURBOOK:KNOWN[last]?.[2]||'';if(!f.url.value||f.url.value===was)f.url.value=ms?OURBOOK:KNOWN[v]?.[2]||'';if(!ms&&last==='ms'&&f.books.value==='none')f.books.value='buy';last=v}
+    $('#other').hidden=ms;$('#names').hidden=!own;f.title.required=own;f.sessions.required=!ms;$('#link').hidden=f.books.value!=='buy';f.url.required=f.books.value==='buy';
+    const n=lines(f.sessions.value).length;$('#count').textContent=n?`${n} ${n===1?'session':'sessions'}`:''};
+  if(!h.book_url)f.url.value=now==='ms'?OURBOOK:KNOWN[now]?.[2]||'';
+  up();f.addEventListener('input',up);on('#back',settings);if(guided)bindStep('curriculum');
+  on('#eight',()=>{if(!f.sessions.value.trim())f.sessions.value=Array.from({length:8},(_,i)=>'Session '+(i+1)).join('\n');up();f.sessions.focus()});
+  on('#f',async()=>{const v=f.cur.value,x=KNOWN[v],u=f.url.value.trim();
+    await rpc('mg_church_save_plan',{p_title:v==='ms'?'':x?x[0]:f.title.value,p_author:x?x[1]:f.author.value,p_sessions:v==='ms'?null:lines(f.sessions.value),p_married:f.married.checked,p_books:f.books.value,p_book_url:f.books.value==='buy'?(/^[a-z]+:/i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u):''});
+    if(guided)return stepDone('curriculum');
+    d=await rpc('mg_church_portal');location.hash==='#settings'?settings():location.hash='#settings';note('Saved. Couples who connect from now on get this.')},'submit');
+}
+// Guided setup for a church account. Every step can be skipped, and Settings opens it again.
+const STEPS=[['campuses','Campuses'],['curriculum','Curriculum'],['payment','Payment'],['team','Your team'],['officiants','Officiants'],['share','Invite couples']];
+const SKIP='<div class="row"><button class="link" id="skip">Skip for now</button><button class="link" id="later">Finish later</button></div>';
+const setupLeft=()=>STEPS.filter(([k])=>!d.church.setup?.includes(k));
+let stepAt=null;
+const keepStep=on=>{try{on?sessionStorage.setItem('mg_setup','1'):sessionStorage.removeItem('mg_setup')}catch(e){}};
+function openSetup(k){stepAt=k||null;location.hash==='#setup'?load().catch(fail):location.hash='#setup'}
+const backTo=f=>()=>location.hash==='#setup'?setup():f();
+const stepHead=(k,t,p='')=>{const i=STEPS.findIndex(s=>s[0]===k);return `<p class="mute small" style="margin:0">Step ${i+1} of ${STEPS.length}</p><ol class="track" aria-label="Setup steps">${STEPS.map(([s,l])=>`<li class="${s===k?'now':d.church.setup.includes(s)?'done':''}"><button data-step="${s}" ${s===k?'aria-current="step"':''}>${l}${d.church.setup.includes(s)?'<span class="sr"> (done)</span>':''}</button></li>`).join('')}</ol><h1>${t||'Choose your curriculum'}</h1>${p?`<p>${p}</p>`:''}`};
+async function stepDone(k){await rpc('mg_church_setup',{p_step:k});stepNext(k,await rpc('mg_church_portal'))}
+function stepNext(k,fresh){if(fresh)d=fresh;const n=STEPS[STEPS.findIndex(s=>s[0]===k)+1];stepAt=n?n[0]:'end';setup()}
+function bindStep(k){
+  on('[data-step]',b=>{stepAt=b.dataset.step;setup()});on('#skip',()=>stepNext(k));on('#later',()=>{location.hash=''});
+  on('#go',()=>stepDone(k));
+}
+function setup(){
+  const L=setupLeft(),k=stepAt||(L[0]?L[0][0]:'end');stepAt=k;keepStep(k==='payment');
+  const next=(has,t='Continue')=>has?`<p style="margin-top:20px"><button id="go">${t}</button></p><div class="row"><button class="link" id="later">Finish later</button></div>`:`<div style="margin-top:12px">${SKIP}</div>`;
+  if(k==='curriculum')return curriculum(true);
+  if(k==='campuses'){
+    show(`${stepHead(k,'Do you have more than one campus?','Add them here, and each one can have its own admin, facilitators and couples. If you have one location, skip this step.')}
+    ${multi()?`<ul class="list">${d.campuses.map(c=>`<li><h3>${esc(c.name)}</h3></li>`).join('')}</ul>`:''}<form id="f" class="card" style="max-width:640px;margin-top:16px"><label>${multi()?'Add more campuses':'Your campuses'}, one on each line<textarea name="list" rows="4" ${multi()?'':'required'}></textarea></label><button type="submit" class="wide">Save and continue</button></form>${SKIP}`);
+    on('#f',async f=>{const have=new Set(d.campuses.map(c=>c.name.toLowerCase()));
+      for(const n of lines(f.list.value)){if(have.has(n.toLowerCase()))continue;await rpc('mg_church_save_campus',{p_id:null,p_name:n});have.add(n.toLowerCase())}await stepDone(k)},'submit');
+  }else if(k==='payment'){
+    show(`${stepHead(k,'Choose who pays','Your church account is free. You can change this any time.')}<form id="f" class="card" style="max-width:640px">${payChoice()}<button type="submit" class="wide">Save and continue</button></form>${SKIP}`);
+    bindPrice();on('#f',async f=>{await rpc('mg_church_save',{p_name:d.church.name,p_city:d.church.city,...payValues(f)});await stepDone(k)},'submit');
+  }else if(k==='team'){
+    const T=d.team.filter(m=>m.user_id!==d.me.user_id),I=d.invites.filter(i=>i.kind==='team');
+    show(`${stepHead(k,'Add your team','Facilitators walk with couples. Admins invite couples and follow their progress. Each person gets their own link to join.')}
+    ${T.length||I.length?`<ul class="list">${T.map(m=>`<li class="p"><h3>${esc(m.name)}</h3><p>${job(m)}</p><p class="mute small">Joined</p></li>`).join('')}${I.map(i=>`<li class="p"><h3>${esc(i.label)}</h3><p>${job(i)}</p><div class="row"><button class="alt" data-copy="${i.code}">Copy link</button><button class="link" data-cancel="${i.code}">Cancel</button></div></li>`).join('')}</ul>`:''}<p style="margin-top:16px"><button class="${T.length||I.length?'alt':''}" id="add">Add someone</button></p>${next(T.length||I.length)}`,'dash');
+    on('#add',addPerson);bindInvites();
+  }else if(k==='officiants'){
+    const O=d.officiants;
+    show(`${stepHead(k,'Who performs your weddings?','Engaged couples can ask for someone on this list, and you confirm. Officiants don\'t need an account.')}
+    ${O.length?`<ul class="list">${O.map(o=>`<li class="p"><h3>${esc(o.name)}</h3><p class="small mute">${multi()?o.campus_id?esc(campus(o.campus_id)):'Every campus':esc(o.contact)}</p><div><button class="link" data-o="${o.id}">Change</button></div></li>`).join('')}</ul>`:''}<p style="margin-top:16px"><button class="${O.length?'alt':''}" id="add">Add an officiant</button></p>${next(O.length)}`,'dash');
+    on('#add',()=>officiant());on('[data-o]',b=>officiant(O.find(o=>o.id===b.dataset.o)));
+  }else if(k==='share'){
+    const t=`${d.church.name} would like to walk with you. Start here, then invite your partner:`;
+    show(`${stepHead(k,'Invite your couples',`Any couple can use this link, so you can put it on your website or in an email.${multi()?' They choose their campus when they sign up.':''} We email you when a couple connects.`)}
+    <section class="card" style="max-width:640px"><p class="linkbox">${esc(signupLink())}</p><div class="row"><button class="alt" id="copyopen">Copy link</button><a class="btn alt" href="mailto:?subject=${encodeURIComponent('Your marriage course')}&body=${encodeURIComponent(t+'\n\n'+signupLink())}">Write an email</a></div></section>${next(true,'Finish')}`);
+    on('#copyopen',()=>copy(signupLink()));
+  }else{
+    show(`<h1>${L.length?'You can finish the rest later':'Your church is set up'}</h1><p>${L.length?'These steps are still open. You can come back to them from Settings.':'Couples can start with your sign-up link. You can change anything here in Settings.'}</p>
+    <ul class="list">${STEPS.map(([s,l])=>`<li class="p"><h3>${l}</h3><p>${d.church.setup.includes(s)?'Done':'<span class="mute">Not done yet</span>'}</p><div><button class="link" data-step="${s}" aria-label="${d.church.setup.includes(s)?'Change':'Do this now'}: ${l}">${d.church.setup.includes(s)?'Change':'Do this now'}</button></div></li>`).join('')}</ul><p style="margin-top:20px"><button id="later">Go to your dashboard</button></p>`,'dash');
+  }
+  bindStep(k);
 }
 function campusForm(k){
   show(`<button class="link" id="back">Back to settings</button><h1>${k?esc(k.name):'Add a campus'}</h1><form id="f" class="card"><label>Campus name<input name="nm" maxlength="80" required value="${esc(k?.name)}"></label><button type="submit" class="wide">Save</button></form>${k?'<p><button class="link small" id="rm">Remove this campus</button></p>':'<p class="quiet">Next, invite the person who runs this campus from the Team page.</p>'}`);
@@ -244,12 +342,13 @@ function campusForm(k){
   on('#f',async f=>{await rpc('mg_church_save_campus',{p_id:k?.id||null,p_name:f.nm.value});await load();note('Saved.')},'submit');
   sure('#rm','Tap again to remove this campus',async()=>{await rpc('mg_church_remove_campus',{p_id:k.id});if(pickC===k.id)pickC='';await load();note('Removed.')});
 }
-const route=()=>!d.me.is_admin?couples():({'#team':team,'#officiants':officiants,...(d.me.central?{'#settings':settings}:{})}[location.hash]||couples)();
+const route=()=>!d.me.is_admin?couples():({'#team':team,'#officiants':officiants,...(d.me.central?{'#settings':settings,'#setup':setup}:{})}[location.hash]||couples)();
 async function load(){d=await rpc('mg_church_portal');if(!d)return createChurch();route()}
 // Stripe sends the admin back here. 'again' means its link had expired, so go straight to a new one.
 async function backFromStripe(){
   const k=new URLSearchParams(location.search).get('stripe');if(!k||!d?.me.central)return;
-  history.replaceState(null,'',location.pathname+'#settings');
+  let go='#settings';try{if(sessionStorage.getItem('mg_setup')){go='#setup';stepAt='payment'}}catch(e){}
+  history.replaceState(null,'',location.pathname+go);
   if(k==='again'){location.href=(await stripeStep('connect')).url;return}
   const{ready}=await stripeStep('status');await load();const p=$('[name=pays][value=price]');if(p){p.checked=true;p.dispatchEvent(new Event('input',{bubbles:true}))}
   note(ready?'Your Stripe account is ready. Now set your price and save.':'Stripe is still checking your details, or needs a little more from you. We will update this page when it is ready.');
@@ -271,6 +370,6 @@ async function boot(){
 }
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(boot,0)}});
 on('#out',async()=>{await sb.auth.signOut();d=null;pickC='';clearCode();await boot()});
-addEventListener('hashchange',()=>{if(d)load().catch(fail)});
+addEventListener('hashchange',()=>{if(location.hash!=='#setup'){stepAt=null;keepStep(false)}if(d)load().catch(fail)});
 boot();
 </script></body></html>

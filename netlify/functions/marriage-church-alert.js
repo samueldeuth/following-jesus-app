@@ -37,7 +37,7 @@ function email(a, person) {
     html: `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;background:#eeefea;color:#2b2622"><div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;max-width:520px;margin:0 auto;padding:28px 20px">
 <p style="font-size:22px;margin:0 0 20px"><span style="font-family:Georgia,serif;color:#66564d">Marriage</span> <strong style="color:#c04126">Safeguards</strong></p>
 <div style="background:#fff;border:1px solid #d8d3cb;border-radius:6px;padding:24px"><p style="margin-top:0">Hi ${esc(person.name)},</p>
-<p>${esc(a.names)} just connected with ${esc(where)} for the ${a.track === 'engaged' ? 'Pre-Marriage' : 'Marriage'} course.${wedding}</p>
+<p>${esc(a.names)} just connected with ${esc(where)} for ${a.plan ? esc(a.plan) : `the ${a.track === 'engaged' ? 'Pre-Marriage' : 'Marriage'} course`}.${wedding}</p>
 <p style="margin-bottom:4px"><strong>What to do next</strong></p><ul style="margin-top:0;padding-left:20px">${todo.map(t => `<li>${t}</li>`).join('')}</ul>
 <p style="margin:24px 0 0"><a href="${DASHBOARD}" style="background:#c04126;color:#fff;padding:12px 24px;text-decoration:none;border-radius:30px;display:inline-block;font-weight:bold">Open your dashboard</a></p></div>
 <p style="color:#66564d;font-size:14px">You get this because you help run the marriage course at ${esc(a.church)}.</p></div></body></html>`
