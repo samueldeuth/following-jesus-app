@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>365 Days with Jesus Journal</title>
-<meta name="description" content="Read the Bible, write your SOAP, and look back at what God has said. A year with Jesus, saved to your Following Jesus profile.">
+<title>365 Days with Jesus</title>
+<link rel="canonical" href="https://followingjesus.com/365">
+<meta name="description" content="Read the Bible in a year. A daily reading plan and devotional journal, saved to your Following Jesus profile.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:light;--k:#0a0a0a;--g:#555;--l:#d9d9d9}
+:root{color-scheme:light;--k:#1c1c1c;--dk:#3b3b3b;--lt:#ededed;--g:#555;--l:#d9d9d9}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--k);font:400 16px/1.5 Inter,system-ui,sans-serif}
 [hidden]{display:none!important}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 :focus-visible{outline:3px solid #c89b3c;outline-offset:2px}
-h1,h2,.big,.L{font-family:Archivo,Arial,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:.95;margin:0}
+h1,h2,.big,.L{font-family:Arimo,Arial,sans-serif;font-weight:700;letter-spacing:-.045em;line-height:.95;margin:0}
 h1{font-size:56px;outline:0}h2{font-size:24px;letter-spacing:-.025em;margin:0 0 6px}
 p{margin:0}a{color:inherit}
 main{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -30,7 +31,7 @@ main{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + e
 .ic{width:44px;height:44px;display:grid;place-items:center;margin-left:-12px}.ic svg,nav svg{fill:none;stroke:currentColor;stroke-width:2;width:24px;height:24px}
 .ic:disabled{opacity:.3}
 .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 18px;background:var(--k);color:#fff;font:700 17px Archivo,Arial,sans-serif;text-align:center;border:1.5px solid var(--k)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 18px;background:var(--k);color:#fff;font:700 17px Arimo,Arial,sans-serif;text-align:center;border:1.5px solid var(--k)}
 .btn.w{background:#fff;color:var(--k)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .item{display:flex;width:100%;min-height:64px;padding:12px 0;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--l)}.item b{display:block}
 .prog{height:5px;background:#3a3a3a;margin-top:10px}.prog i{display:block;height:5px;background:#fff}
@@ -42,9 +43,9 @@ input[type=checkbox]{width:23px;height:23px;margin:0;accent-color:var(--k);flex:
 .f label,.fl label{display:block;margin-bottom:8px}.f label b{display:block;font-size:13px}
 textarea,.in{display:block;width:100%;border:1.5px solid #8a8a8a;border-radius:0;padding:11px 12px;background:#fff;font-size:16px;line-height:1.5}textarea{min-height:92px;resize:vertical;overflow:hidden}
 .ph{position:relative;background:#111;color:#fff;overflow:hidden}.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.48)}.ph>div{position:relative}
-.dv p{font-size:18px;line-height:1.58}.call{font:800 30px/1.04 Archivo,Arial,sans-serif;letter-spacing:-.035em;padding:24px 22px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{flex:1;min-height:44px;padding:0 10px;border:1.5px solid var(--k);font-size:14px;font-weight:600;text-align:center}.chips [aria-pressed=true]{background:var(--k);color:#fff}
-.note{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--l)}.note .t{font:800 23px Archivo,Arial,sans-serif;letter-spacing:-.03em}.note b,.note span.s{display:block}
+.dv p{font-size:18px;line-height:1.58}.call{font:700 30px/1.04 Arimo,Arial,sans-serif;letter-spacing:-.035em;padding:24px 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{flex:1 0 auto;min-height:44px;padding:0 7px;border:1.5px solid var(--k);font-size:14px;font-weight:600;text-align:center}.chips [aria-pressed=true]{background:var(--k);color:#fff}
+.note{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--l)}.note .t{font:700 23px Arimo,Arial,sans-serif;letter-spacing:-.03em}.note b,.note span.s{display:block}
 .pre{white-space:pre-line;font-size:17px;overflow-wrap:anywhere}
 .wk{background:var(--k);color:#fff;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 12px;font-weight:700;font-size:14px;margin-top:16px}
 .dr{display:grid;grid-template-columns:24px 40px minmax(0,1fr);align-items:center;width:100%;min-height:48px;border-bottom:1px solid var(--l);font-size:14px;gap:6px}.dr i{width:16px;height:16px;border:1.5px solid var(--k)}.dr.on i{background:var(--k)}.dr.now{background:#ececec}
@@ -54,11 +55,32 @@ dialog{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;heigh
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .err{background:#fff3cd;color:#3d2f00;padding:12px 22px;font-size:14px;font-weight:600}
 @media(max-width:350px){h1{font-size:46px}}
+
+/* book look */
+.chips{gap:6px}.chips button{font-size:13px}
+.bx{border-radius:14px;padding:20px 20px 22px}.bx.dark{background:var(--dk)}.bx.grey{background:var(--lt)}
+.gi,.hero .big,.bx .big{font-family:'EB Garamond',Georgia,serif;font-weight:500;font-style:italic;letter-spacing:-.03em;line-height:1}
+.hero .big,.bx .big{margin:4px 0 12px}.hero p,.bx p{font:400 19px/1.38 'EB Garamond',Georgia,serif}
+.ph{background:#dcdcdc;color:var(--k)}.ph>img{filter:none}.ph .hero .big{font-size:clamp(50px,15vw,84px);line-height:.94;margin:10px 0 18px}.ph .hero p{font-size:20px}
+.dv p{font:400 20px/1.5 'EB Garamond',Georgia,serif}.wkn,.dt{font:italic 400 19px/1.1 'EB Garamond',Georgia,serif}
+.call{font:italic 500 32px/1.08 'EB Garamond',Georgia,serif;letter-spacing:-.025em;padding:16px 0 20px;border-top:1px solid var(--k);border-bottom:1px solid var(--k)}
+.btn,.in,.chips button{border-radius:10px}.wk{background:var(--dk);border-radius:6px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;border:1.5px solid var(--k);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:var(--k)}input[type=checkbox]:checked::after{content:'';width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.dr i{border-radius:50%}.rds{display:grid;grid-template-columns:1fr;border:0}.rd{border-bottom:0;min-height:44px}.rd label{min-height:44px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dh h1{font-size:60px;line-height:.86}.dh .dt{padding-top:1px}
+.jl{display:flex;justify-content:space-between;gap:4px;font-size:clamp(9.5px,2.75vw,13px);letter-spacing:.1em;border:0}.jl span+span::before{content:'•';margin-right:clamp(4px,1.6vw,14px);letter-spacing:0}
+.jf label{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#4a4a4a;margin:0}
+textarea.ln{border:0;border-radius:0;padding:0 2px;min-height:108px;line-height:36px;font:400 20px/36px 'EB Garamond',Georgia,serif;resize:none;background:linear-gradient(#0000 35px,#9a9a9a 35px) 0 0/100% 36px}textarea.ln:focus-visible{outline-offset:4px}
+.out{border:1.5px solid #9a9a9a;border-radius:14px;padding:20px}
+.s5{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;padding:14px 0;border-top:1px solid #8f8f8f}.s5 .L{font-size:42px;line-height:1}.s5 b{display:block}
+.x5{display:grid;grid-template-columns:28px minmax(0,1fr);margin-top:10px;align-items:baseline}.x5 span{font:italic 500 20px/1.28 'EB Garamond',Georgia,serif}
+.wall{background:#000}.wall svg{display:block;width:100%;height:auto;max-width:520px}
 </style>
 </head>
 <body>
 <div class="err" id="warn" role="status" hidden></div>
-<main id="app"><div class="pad"><p>Loading your journal…</p></div></main>
+<main id="app"><div class="pad"><p>Loading…</p></div></main>
 <nav id="nav" aria-label="Journal" hidden><div></div></nav>
 <dialog id="reader" aria-label="Bible reading"></dialog>
 <script>
@@ -69,8 +91,11 @@ var C=null,user=null,E={},pend={},ready=false,saving=false,timer=null,failed=fal
 var $=function(s,r){return(r||document).querySelector(s)},app=$('#app');
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var pad=function(n,w){return String(n).padStart(w,'0')},dk=function(d){return'd'+pad(d,3)},wkk=function(w){return'w'+pad(w,2)},mk=function(m){return'm'+pad(m,2)};
-var SOAP=[['scripture','S','Scripture','Write out the verse that stood out to you.'],['observation','O','Observation'],['application','A','Application'],['prayer','P','Prayer']];
-var MQ=[['spoke','What did God speak to me most clearly this month?'],['answered','What prayers did He answer?'],['asking','What am I asking God for now?'],['carry','What is one thing I will carry with me?']];
+var SOAP=[['scripture','S','Scripture'],['observation','O','Observation'],['application','A','Application'],['prayer','P','Prayer']];
+var LQ=[['spoke','What has God been saying to you?'],['answered','What prayers did He answer?'],['work','Where did you see Him at work?'],['carry','What do you want to remember?']];
+var PQ=[['asking','I’m asking God for'],['answered','How He answered']];
+var isLook=function(n){return n%3===0},mq=function(n){return isLook(n)?LQ:PQ},three=function(n){return[n-3,n-2,n-1].map(function(i){return C.months[i].month})};
+var span3=function(n){var t=three(n);return t[0]+', '+t[1]+', '+t[2]};
 var YQ=[['different','How am I different than I was on Day 1?'],['biggest','What are the biggest things God did this year?'],['helped','Who did I help follow Jesus?'],['next','What is God inviting me into next?']];
 var ico=function(d){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'},BACK='M15 5l-7 7 7 7',FWD='M9 5l7 7-7 7';
 
@@ -126,14 +151,14 @@ function groups(d){return C.days[d-1].reading_refs.map(function(r){return{refs:r
 function isRead(d,i){var e=E[dk(d)];return!!(e&&e.fields['read'+(i+1)])}
 
 /* ---------- pieces ---------- */
-function parts(k){if(k[0]==='d')return SOAP.map(function(s){return[s[1],s[2],val(k,s[0])]});if(k[0]==='w'){var w=C.weeks[+k.slice(1)-1];return w.questions.map(function(t,i){return[i+1,t,val(k,'q'+(i+1))]})}return(k==='year'?YQ:MQ).map(function(x,i){return[i+1,x[1],val(k,x[0])]})}
+function parts(k){if(k[0]==='d')return SOAP.map(function(s){return[s[1],s[2],val(k,s[0])]});if(k[0]==='w'){var w=C.weeks[+k.slice(1)-1];return w.questions.map(function(t,i){return[i+1,t,val(k,'q'+(i+1))]})}return(k==='year'?YQ:mq(+k.slice(1))).map(function(x,i){return[i+1,x[1],val(k,x[0])]})}
 function hasText(k){return k!=='settings'&&parts(k).some(function(p){return String(p[2]).trim()})}
 function meta(k){var n=+k.slice(1);if(k==='year')return{t:'My year',s:'Look back',ref:'My year with Jesus',v:'',type:'Look back',go:'year'};
   if(k[0]==='d')return{t:'Day '+n,s:dateOf(n),ref:C.days[n-1].verse.ref,v:C.days[n-1].verse.text,type:'Daily',go:'day/'+n};
   if(k[0]==='w')return{t:'Week '+n,s:C.weeks[n-1].title,ref:C.weeks[n-1].verse.ref,v:C.weeks[n-1].verse.text,type:'Weekly',go:'week/'+n};
-  return{t:C.months[n-1].month,s:'Look back',ref:'Look back at '+C.months[n-1].month,v:'',type:'Look back',go:'month/'+n}}
+  return isLook(n)?{t:'Look back',s:C.months[n-1].month,ref:span3(n),v:'',type:'Look back',go:'month/'+n}:{t:'Prayer list',s:C.months[n-1].month,ref:'Pray, and watch what God does',v:'',type:'Prayer',go:'month/'+n}}
 var order=function(k){var n=+k.slice(1);return k==='year'?999:k[0]==='d'?n:k[0]==='w'?n*7-6.5:C.months[n-1].first_day+C.months[n-1].days-.5};
-var ta=function(k,f,lab,id,ph){return'<textarea id="'+id+'" data-k="'+k+'" data-f="'+f+'" maxlength="8000"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(val(k,f))+'</textarea>'};
+var ta=function(k,f,lab,id,ph){return'<textarea class="ln" id="'+id+'" data-k="'+k+'" data-f="'+f+'" maxlength="8000"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(val(k,f))+'</textarea>'};
 var saveNote='<p class="sm mut" data-save role="status"></p>';
 var head=function(back,extra){return'<div class="bar"><button class="ic" data-go="'+back+'" aria-label="Back">'+ico(BACK)+'</button>'+(extra||'')+'</div>'};
 function verse(v){var t=v.text,i=t.indexOf(v.callout),a=i<0?'':t.slice(0,i).trim(),b=v.callout,c=i<0?t:t.slice(i+b.length).trim(),m=c.match(/^([,.;:?!’”—]+)([\s\S]*)$/);if(m){b+=m[1];c=m[2].trim()}m=a.match(/^([\s\S]*?)([“‘]+)$/);if(m){b=m[2]+b;a=m[1].trim()}
@@ -144,35 +169,44 @@ var noteKeys=function(){return Object.keys(E).filter(hasText)};
 /* ---------- screens ---------- */
 var S={};
 S.today=function(){var d=today(),x=C.days[d-1],w=x.week,n=doneCount(),k=dk(d);
-  var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=d>=mo.first_day+mo.days-3;
+  var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=!isLook(m+1)||d>=mo.first_day+mo.days-3;
   return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+n+' of 365 days finished</span></div><div class="prog"><i style="width:'+n/3.65+'%"></i></div></div>'+
-  '<div class="pad stack"><div class="grey pad stack" style="gap:12px"><div class="big" style="font-size:38px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
+  '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
   '<div><h2>This week</h2><button class="item" data-go="week/'+w+'"><span><b>'+esc(C.weeks[w-1].title)+'</b>Week '+w+' devotional and questions</span>'+ico2()+'</button>'+
-  (last?'<button class="item" data-go="month/'+(m+1)+'"><span><b>Look back at '+mo.month+'</b>What did God do this month?</span>'+ico2()+'</button>':'')+(d>=363?'<button class="item" data-go="year"><span><b>My year with Jesus</b>Look back at the whole year</span>'+ico2()+'</button>':'')+
+  (last?'<button class="item" data-go="month/'+(m+1)+'"><span>'+mlab(m+1)+'</span>'+ico2()+'</button>':'')+(d>=363?'<button class="item" data-go="year"><span><b>My year with Jesus</b>Look back at the whole year</span>'+ico2()+'</button>':'')+
   '<button class="item" data-go="notes"><span><b>My notes</b>Look back at what God has said</span>'+ico2()+'</button></div></div>'};
+function mlab(n){return isLook(n)?'<b>Look back at what God did</b>'+span3(n):'<b>'+C.months[n-1].month+' prayer list</b>Pray, and watch what God does'}
 function ico2(){return'<span class="ic" style="margin:0 -10px 0 0" aria-hidden="true">'+ico(FWD)+'</span>'}
 S.day=function(n){n=clamp(n,365);var x=C.days[n-1],k=dk(n),dn=E[k]&&E[k].done;
-  return'<div class="top">'+head('today','<span class="bar" style="gap:0"><button class="ic" style="margin:0" data-go="day/'+(n-1)+'" aria-label="Previous day"'+(n<2?' disabled':'')+'>'+ico(BACK)+'</button><button class="ic" style="margin:0 -12px 0 0" data-go="day/'+(n+1)+'" aria-label="Next day"'+(n>364?' disabled':'')+'>'+ico(FWD)+'</button></span>')+'<div class="row" style="border-bottom:2px solid;padding-bottom:12px"><h1 tabindex="-1">Day '+n+'</h1><b class="sm">'+esc(dateOf(n))+'</b></div>'+
+  return'<div class="top">'+head('today','<span class="bar" style="gap:0"><button class="ic" style="margin:0" data-go="day/'+(n-1)+'" aria-label="Previous day"'+(n<2?' disabled':'')+'>'+ico(BACK)+'</button><button class="ic" style="margin:0 -12px 0 0" data-go="day/'+(n+1)+'" aria-label="Next day"'+(n>364?' disabled':'')+'>'+ico(FWD)+'</button></span>')+'<div class="dh" style="margin:6px 0 16px"><h1 tabindex="-1">Day '+n+'</h1><span class="dt">'+esc(dateOf(n))+'</span></div>'+
   x.readings.map(function(r,i){return'<div class="rd"><label><input type="checkbox" data-read="'+n+'|'+i+'"'+(isRead(n,i)?' checked':'')+'>'+esc(r)+'</label><button class="lnk" data-open="'+n+'|'+i+'" aria-label="Read '+esc(r)+'">Read</button></div>'}).join('')+'</div>'+
-  '<div class="hero pad '+(n%2?'grey':'dark')+'">'+verse(x.verse)+'</div><div class="pad stack">'+
-  SOAP.map(function(s){var pr=s[3]||x.prompts[s[0]];return'<div class="f"><div class="L" aria-hidden="true">'+s[1]+'</div><div><label for="f_'+s[0]+'"><b>'+s[2]+'</b>'+esc(pr)+'</label>'+ta(k,s[0],'','f_'+s[0])+'</div></div>'}).join('')+saveNote+
+  '<div class="pad stack" style="padding-top:0"><div class="bx hero '+(n%2?'dark':'grey')+'">'+verse(x.verse)+'</div>'+
+  SOAP.map(function(s){return'<div class="jf"><label for="f_'+s[0]+'">'+s[2]+'</label>'+ta(k,s[0],'','f_'+s[0])+'</div>'}).join('')+
+  '<div class="row" style="align-items:center">'+saveNote+'<button class="lnk" data-go="soap">How to write your SOAP</button></div>'+
   '<button class="btn'+(dn?' w':'')+'" data-done="'+n+'">'+(dn?'Day '+n+' finished. Tap to undo':'Finish Day '+n)+'</button></div>'};
+S.soap=function(){var st=[['S','Scripture','Write out the verse that stood out to you today.'],['O','Observation','What is it saying? Who is speaking, and what do you notice about God?'],['A','Application','What will you do about it today? Make it something you can actually do.'],['P','Prayer','Talk to God about it. Thank Him, ask Him, or tell Him yes.']],
+  ex=[['S','“Come to Me, all you who are weary and burdened, and I will give you rest.” Matthew 11:28'],['O','Jesus doesn’t say to get it together first. He says come tired.'],['A','I’ll sit with Him for ten minutes before I look at my phone.'],['P','Jesus, I’m worn out. I’m coming to You first today. Amen.']];
+  return'<div class="top">'+head('day/'+today())+'</div><div class="pad stack" style="padding-top:0"><div class="bx dark"><h1 tabindex="-1" style="font-size:42px;margin:4px 0 16px">Write your SOAP</h1>'+st.map(function(a){return'<div class="s5"><div class="L" aria-hidden="true">'+a[0]+'</div><div><b>'+a[1]+'</b><p>'+a[2]+'</p></div></div>'}).join('')+'</div>'+
+  '<div class="out"><h2>Here’s an example</h2>'+ex.map(function(a){return'<div class="x5"><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('')+'<p style="margin-top:16px;padding-top:14px;border-top:1px solid #a8a8a8">It doesn’t have to be long. A sentence or two for each is enough.</p></div>'+
+  '<div class="stack dv" style="gap:10px"><h2 style="margin:0">Your rhythm</h2><p>Begin each week with the devotional. Then meditate on the verse all week until you know it by heart.</p><p>Read each day and check it off. In one year you’ll read the whole Bible, and Psalms and Proverbs twice.</p><p>Choose a verse from your daily reading, or use the one on the page. Then journal your SOAP.</p><p>If you miss a day, don’t quit. Pick up with today’s reading and keep going!</p></div>'+
+  '<button class="btn" data-go="day/'+today()+'">Go to Day '+today()+'</button></div>'};
 S.week=function(n){n=clamp(n,52);var x=C.weeks[n-1],k=wkk(n);
-  return'<div class="ph"><img src="/assets/nature/'+C.photos[n-1]+'.jpg" alt=""><div class="hero top" style="padding-bottom:30px">'+head('today')+verse(x.verse)+'</div></div>'+
-  '<div class="pad stack dv" style="gap:15px"><b class="sm">Week '+n+'</b><h1 tabindex="-1" style="font-size:46px;margin:-8px 0 2px">'+esc(x.title)+'</h1>'+x.devotional.slice(0,2).map(p_).join('')+'</div><div class="dark call">'+esc(x.pull_quote)+'</div><div class="pad stack dv" style="gap:15px">'+x.devotional.slice(2).map(p_).join('')+'</div>'+
-  '<div class="pad stack" style="padding-top:0">'+x.questions.map(function(t,i){return'<div class="f"><div class="L" aria-hidden="true">'+(i+1)+'</div><div><label for="q'+i+'" style="font-weight:700">'+esc(t)+'</label>'+ta(k,'q'+(i+1),'','q'+i)+'</div></div>'}).join('')+saveNote+'</div>'+
-  '<div class="dark pad"><b class="sm">Say it out loud</b><p class="big" style="font-size:29px;line-height:1.08;margin-top:10px">'+esc(x.confession)+'</p></div><div class="pad"><button class="btn" data-go="day/'+x.days[0]+'">Go to Day '+x.days[0]+'</button></div>'};
+  return'<div class="ph"><img src="/assets/journal/w'+pad(n,2)+'.jpg" alt=""><div class="hero top" style="padding-bottom:30px;min-height:min(78vh,720px);display:flex;flex-direction:column">'+head('today')+verse(x.verse)+'</div></div>'+
+  '<div class="pad stack dv" style="gap:15px"><span class="wkn">Week '+n+'</span><h1 tabindex="-1" style="font-size:46px;margin:-8px 0 2px">'+esc(x.title)+'</h1>'+x.devotional.slice(0,2).map(p_).join('')+'<div class="call">'+esc(x.pull_quote)+'</div>'+x.devotional.slice(2).map(p_).join('')+'</div>'+
+  '<div class="pad stack" style="padding-top:0">'+x.questions.map(function(t,i){return'<div class="f" style="grid-template-columns:34px minmax(0,1fr)"><div class="L" aria-hidden="true" style="font-size:30px">'+(i+1)+'</div><div><label for="q'+i+'" style="font-weight:700">'+esc(t)+'</label>'+ta(k,'q'+(i+1),'','q'+i)+'</div></div>'}).join('')+saveNote+
+  '<div class="bx dark"><b class="sm">Meditate and memorize</b><div class="big" style="font-size:31px;line-height:1.1;margin:10px 0 14px">'+esc(x.memory.text)+'</div><b class="sm">'+esc(x.memory.ref)+'</b></div><button class="btn" data-go="day/'+x.days[0]+'">Go to Day '+x.days[0]+'</button></div>'};
 function p_(t){return'<p>'+esc(t)+'</p>'}
-function look(k,title,qs,back){return'<div class="top">'+head(back)+'<h1 tabindex="-1">'+esc(title)+'</h1></div><div class="pad stack" style="padding-top:8px">'+qs.map(function(x,i){return'<div class="fl"><label for="l'+i+'"><b>'+esc(x[1])+'</b></label>'+ta(k,x[0],'','l'+i)+'</div>'}).join('')+saveNote+'</div>'}
-S.month=function(n){n=clamp(n,12);return look(mk(n),'Look back at '+C.months[n-1].month,MQ,'plan')};
-S.year=function(){return look('year','My year with Jesus',YQ,'plan')};
+function look(k,title,qs,sub,foot){return'<div class="top">'+head('plan')+'<h1 tabindex="-1">'+esc(title)+'</h1>'+(sub?'<p class="dt" style="margin-top:12px">'+esc(sub)+'</p>':'')+'</div><div class="pad stack" style="padding-top:8px">'+qs.map(function(x,i){return'<div class="fl"><label for="l'+i+'"><b>'+esc(x[1])+'</b></label>'+ta(k,x[0],'','l'+i)+'</div>'}).join('')+saveNote+(foot||'')+'</div>'}
+S.month=function(n){n=clamp(n,12);if(isLook(n))return look(mk(n),'Look back at what God did',LQ,span3(n));
+  return'<div class="top">'+head('plan')+'<p class="dt">'+C.months[n-1].month+'</p></div><div class="pad stack" style="padding-top:0"><div class="out stack"><h1 tabindex="-1" style="font-size:44px">Pray, and watch what God does</h1>'+PQ.map(function(x,i){return'<div class="fl"><label for="l'+i+'"><b>'+esc(x[1])+'</b></label>'+ta(mk(n),x[0],'','l'+i)+'</div>'}).join('')+'</div>'+saveNote+'</div>'};
+S.year=function(){return look('year','My year with Jesus',YQ,'','<div class="bx dark stack" style="gap:14px"><h2 style="font-size:38px;margin:0">Keep growing</h2><p>Your year is done, but following Jesus isn’t. Take the next step with the Following Jesus app: the Bible, daily reading plans, and devotionals, all in one place.</p><a class="btn w" href="/app" style="text-decoration:none">Open the app</a></div>')};
 S.plan=function(){var t=today(),h='<div class="top"><h1 tabindex="-1">365 days</h1><p style="margin-top:10px">'+(custom()?'Your own pace':'Following the calendar')+'. Today is Day '+t+'.</p></div><div class="pad" style="padding-top:0">';
   C.months.forEach(function(m,mi){h+='<h2 style="font-size:34px;margin:30px 0 0">'+(custom()?'Month '+(mi+1):m.month)+'</h2>';
     for(var i=0;i<m.days;i++){var d=m.first_day+i,x=C.days[d-1];if((d-1)%7===0&&d<365)h+='<button class="wk" data-go="week/'+x.week+'"><span>Week '+x.week+': '+esc(C.weeks[x.week-1].title)+'</span><span>Open</span></button>';
       var on=E[dk(d)]&&E[dk(d)].done;h+='<button class="dr'+(on?' on':'')+(d===t?' now':'')+'" data-go="day/'+d+'"'+(d===t?' id="now"':'')+'><i aria-hidden="true"></i><b>'+d+'</b><span>'+esc(x.readings.join(', '))+(on?'<span class="sr"> Finished</span>':'')+'</span></button>'}
-    h+='<button class="item" data-go="month/'+(mi+1)+'"><span><b>Look back at '+m.month+'</b></span>'+ico2()+'</button>'});
+    h+='<button class="item" data-go="month/'+(mi+1)+'"><span>'+mlab(mi+1)+'</span>'+ico2()+'</button>'});
   return h+'<button class="item" data-go="year"><span><b>My year with Jesus</b></span>'+ico2()+'</button></div>'};
-S.notes=function(){return'<div class="top stack" style="gap:14px"><h1 tabindex="-1">My notes</h1><label class="sr" for="nq">Search my notes</label><input class="in" id="nq" type="search" placeholder="Search a word, verse, or day" value="'+esc(q)+'"><div class="chips">'+['All','Daily','Weekly','Favorites'].map(function(f){return'<button data-filt="'+f+'" aria-pressed="'+(filt===f)+'">'+f+'</button>'}).join('')+'</div></div><div class="pad" style="padding-top:0" id="nl">'+notesList()+'</div>'};
+S.notes=function(){return'<div class="top stack" style="gap:14px"><h1 tabindex="-1">My notes</h1><label class="sr" for="nq">Search my notes</label><input class="in" id="nq" type="search" placeholder="Search a word, verse, or day" value="'+esc(q)+'"><div class="chips">'+['All','Daily','Weekly','Prayer','Favorites'].map(function(f){return'<button data-filt="'+f+'" aria-pressed="'+(filt===f)+'">'+f+'</button>'}).join('')+'</div></div><div class="pad" style="padding-top:0" id="nl">'+notesList()+'</div>'};
 function notesList(){var s=q.trim().toLowerCase(),all=noteKeys().sort(function(a,b){return order(b)-order(a)}),L=all.filter(function(k){var m=meta(k);if(filt==='Favorites'?!E[k].favorite:filt!=='All'&&m.type!==filt)return false;return!s||(m.t+' '+m.s+' '+m.ref+' '+m.v+' '+parts(k).map(function(p){return p[2]}).join(' ')).toLowerCase().indexOf(s)>-1});
   if(!all.length)return'<p style="padding:20px 0">Nothing here yet. Write your first SOAP and it will show up here.</p><button class="btn" data-go="day/'+today()+'">Start Day '+today()+'</button>';
   return'<p class="sm mut" role="status">'+L.length+(L.length===1?' note':' notes')+'</p><div style="border-top:2px solid;margin-top:8px">'+(L.map(function(k){var m=meta(k),ps=parts(k).map(function(p){return String(p[2]).trim()}),t=(k[0]==='d'&&ps[1])||ps.find(Boolean)||'';if(t.length>110)t=t.slice(0,108).trim()+'…';
@@ -182,12 +216,12 @@ S.note=function(k){if(!E[k]||k==='settings')return S.notes();var m=meta(k);
   parts(k).map(function(p){return'<div class="f"><div class="L" aria-hidden="true">'+p[0]+'</div><div><b class="sm">'+esc(p[1])+'</b><div class="pre'+(String(p[2]).trim()?'':' mut')+'">'+(esc(String(p[2]).trim())||'Nothing written yet')+'</div></div></div>'}).join('')+
   '<div class="two"><button class="btn" data-go="'+m.go+'">Edit</button><button class="btn w" data-fav="'+k+'" aria-pressed="'+!!E[k].favorite+'">'+(E[k].favorite?'Favorited':'Add to favorites')+'</button></div></div>'};
 S.profile=function(){var fav=Object.keys(E).filter(function(k){return E[k].favorite&&hasText(k)}).length;
-  return'<div class="top"><h1 tabindex="-1">Profile</h1><p class="mut" style="margin-top:8px;overflow-wrap:anywhere">'+esc(user.email||'')+'</p></div><div class="pad stack" style="padding-top:8px"><div class="dark pad stack"><h2 style="margin:0;font-size:28px">My 365 journal</h2><div class="st"><div><div class="big">'+doneCount()+'</div><span class="sm">days finished</span></div><div><div class="big">'+noteKeys().length+'</div><span class="sm">saved notes</span></div><div><div class="big">'+fav+'</div><span class="sm">favorites</span></div></div><button class="btn w" data-go="notes">Review my notes</button></div>'+
+  return'<div class="top"><h1 tabindex="-1">Profile</h1><p class="mut" style="margin-top:8px;overflow-wrap:anywhere">'+esc(user.email||'')+'</p></div><div class="pad stack" style="padding-top:8px"><div class="bx dark stack"><h2 style="margin:0;font-size:28px">My 365 days</h2><div class="st"><div><div class="big">'+doneCount()+'</div><span class="sm">days finished</span></div><div><div class="big">'+noteKeys().length+'</div><span class="sm">saved notes</span></div><div><div class="big">'+fav+'</div><span class="sm">favorites</span></div></div><button class="btn w" data-go="notes">Review my notes</button></div>'+
   '<div><h2>My pace</h2><p>'+(custom()?'You started Day 1 on '+esc(dateOf(1))+'.':'You’re following the calendar, so January 1 is Day 1.')+'</p><button class="lnk" data-pace="1" style="padding:0">Change my pace</button></div>'+
   '<div><h2>Private to you</h2><p>Your notes are saved to your Following Jesus account. Your friends, your church, and your group leaders can’t see them in the app.</p></div>'+
-  '<a class="btn w" href="/app" style="text-decoration:none">Open the Following Jesus app</a><button class="btn w" data-out="1">Sign out</button><p class="sm mut">Scripture quotations are from The Holy Bible, Berean Standard Bible, BSB, which is dedicated to the public domain.</p></div>'};
+  '<button class="btn w" data-go="soap">How to write your SOAP</button><a class="btn w" href="/app" style="text-decoration:none">Open the Following Jesus app</a><button class="btn w" data-out="1">Sign out</button><p class="sm mut">Scripture quotations are from The Holy Bible, Berean Standard Bible, BSB, which is dedicated to the public domain.</p></div>'};
 S.pace=function(){return'<div class="dark top" style="padding-bottom:34px"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="margin-top:22px">Where do you want to start?</h1></div><div class="pad stack" style="gap:14px"><p style="font-size:18px">If you follow the calendar, January 1 is Day 1. You can change this anytime. Your notes stay with the day you wrote them on.</p><button class="btn" data-mode="custom">Start Day 1 today</button><button class="btn w" data-mode="calendar">Follow the calendar</button></div>'};
-function wall(){nav(null);app.innerHTML='<div class="dark top" style="padding-bottom:40px;min-height:52vh;display:flex;flex-direction:column;justify-content:flex-end"><h1 tabindex="-1" style="font-size:clamp(84px,27vw,170px);line-height:.82">365</h1><p class="big" style="font-size:clamp(38px,12vw,72px)">Days with Jesus</p></div><div class="pad stack" style="gap:14px"><p style="font-size:18px">Read the Bible, write your SOAP, and look back at what God has said. Sign in so everything you write is saved to your profile.</p><button class="btn" data-in="google">Continue with Google</button><button class="btn w" data-in="apple">Continue with Apple</button><p class="sm mut">Use the same account you use in the Following Jesus app. <a href="/privacy">Privacy policy</a></p><p id="inerr" class="sm" role="alert"></p></div>'}
+function wall(){nav(null);app.innerHTML='<div class="dark top wall" style="padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:36px"><p style="font:400 18px/1.35 \'EB Garamond\',Georgia,serif;margin-bottom:26px">Read the Bible in a year<br>Daily reading plan and devotional journal</p><h1 tabindex="-1" style="line-height:1"><svg viewBox="0 0 570 602" role="img" aria-label="365 Days with Jesus" fill="#fff" font-family="Arimo,Arial,sans-serif" font-weight="700"><text x="-9" y="266" font-size="376" letter-spacing="-20.7">365</text><text x="0" y="398" font-size="136" letter-spacing="-7.5" font-style="italic">Days with</text><text x="-4" y="600" font-size="221" letter-spacing="-12.2">Jesus</text></svg></h1></div><div class="pad stack" style="gap:14px"><p style="font:400 20px/1.42 \'EB Garamond\',Georgia,serif">Read a little each day, write down what God is saying to you, and look back at what He’s done. Sign in so everything you write is saved to your profile.</p><button class="btn" data-in="google">Continue with Google</button><button class="btn w" data-in="apple">Continue with Apple</button><p class="sm mut">Use the same account you use in the Following Jesus app. <a href="/privacy">Privacy policy</a></p><p id="inerr" class="sm" role="alert"></p></div>'}
 var clamp=function(n,m){n=parseInt(n,10);return n>=1&&n<=m?n:1};
 
 /* ---------- moving around ---------- */
@@ -199,14 +233,14 @@ function render(){
   var r=location.hash.replace(/^#\/?/,'').split('/'),s=S.hasOwnProperty(r[0])?r[0]:'today';
   if(!(E.settings&&E.settings.fields.mode))s='pace';
   app.innerHTML=S[s](r[1]);
-  nav(s==='pace'?null:{day:'today',month:'plan',year:'plan',note:'notes'}[s]||s);
+  nav(s==='pace'?null:{day:'today',month:'plan',year:'plan',soap:'today',note:'notes'}[s]||s);
   document.querySelectorAll('textarea').forEach(grow);label();window.scrollTo(0,0);
   if(s==='plan'&&$('#now'))$('#now').scrollIntoView({block:'center'});
   document.title=(($('h1')||{}).textContent||'Journal')+' | 365 Days with Jesus';
   var h=$('h1');if(h&&render.n++)h.focus({preventScroll:true});
 }
 render.n=0;
-function grow(t){t.style.height='auto';t.style.height=Math.max(92,t.scrollHeight+3)+'px'}
+function grow(t){t.style.height='auto';t.style.height=Math.max(108,Math.ceil(t.scrollHeight/36)*36)+'px'}
 window.addEventListener('hashchange',function(){flush();render()});
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t)}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
 document.addEventListener('change',function(e){var r=e.target.dataset.read;if(r){r=r.split('|');change(dk(+r[0]),{fields:{['read'+(+r[1]+1)]:e.target.checked}})}});
@@ -251,7 +285,7 @@ async function load(){
 }
 async function boot(){
   try{
-    var res=await Promise.all([fetch('/journal-content.json?v=2').then(function(r){if(!r.ok)throw new Error('content '+r.status);return r.json()}),SB.auth.getSession()]);
+    var res=await Promise.all([fetch('/journal-content.json?v=3').then(function(r){if(!r.ok)throw new Error('content '+r.status);return r.json()}),SB.auth.getSession()]);
     C=res[0];var s=res[1].data&&res[1].data.session;user=s&&s.user&&!s.user.is_anonymous?s.user:null;
     var back='';try{back=sessionStorage.getItem('fj_journal_return')||'';sessionStorage.removeItem('fj_journal_return')}catch(e){}
     if(/access_token|error=/.test(location.hash)||/[?&](code|error)=/.test(location.search))history.replaceState(null,'',location.pathname+(user?back:''));
