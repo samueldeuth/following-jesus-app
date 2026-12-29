@@ -122,12 +122,8 @@ function dateOf(d){
   if(custom()){var a=s.start.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]+d-1).toLocaleDateString('en-US',{month:'long',day:'numeric'})}
   return C.days[d-1].date;
 }
-/* Readings already checked off in the app's 365 plan on this device show as checked here. */
-function appRead(d,i){try{var p=JSON.parse(localStorage.getItem('fj_main_planProgress')||'null');if(!p)return false;if((p.completedDays||[]).indexOf(d)>-1)return true;var g=groups(d)[i],sd=(p.segmentDone||{})[d]||[];return g.idx.every(function(x){return sd[x]})}catch(e){return false}}
-function groups(d){var o=[],kind=function(b){return b==='PSA'||b==='PRO'?1:/^(MAT|MRK|LUK|JHN|ACT|ROM|[12]CO|GAL|EPH|PHP|COL|[12]TH|[12]TI|TIT|PHM|HEB|JAS|[12]PE|[123]JN|JUD|REV)$/.test(b)?2:0};
-  C.days[d-1].plan_refs.forEach(function(r,i){var k=kind(r.slice(0,3)),g=o.find(function(x){return x.k===k});if(!g)o.push(g={k:k,refs:[],idx:[]});g.refs.push(r);g.idx.push(i)});
-  o.sort(function(a,b){return a.k-b.k});return o}
-function isRead(d,i){var v=E[dk(d)]&&E[dk(d)].fields['read'+(i+1)];return v===true||v===false?v:appRead(d,i)}
+function groups(d){return C.days[d-1].reading_refs.map(function(r){return{refs:r}})}
+function isRead(d,i){var e=E[dk(d)];return!!(e&&e.fields['read'+(i+1)])}
 
 /* ---------- pieces ---------- */
 function parts(k){if(k[0]==='d')return SOAP.map(function(s){return[s[1],s[2],val(k,s[0])]});if(k[0]==='w'){var w=C.weeks[+k.slice(1)-1];return w.questions.map(function(t,i){return[i+1,t,val(k,'q'+(i+1))]})}return(k==='year'?YQ:MQ).map(function(x,i){return[i+1,x[1],val(k,x[0])]})}
@@ -255,7 +251,7 @@ async function load(){
 }
 async function boot(){
   try{
-    var res=await Promise.all([fetch('/journal-content.json').then(function(r){if(!r.ok)throw new Error('content '+r.status);return r.json()}),SB.auth.getSession()]);
+    var res=await Promise.all([fetch('/journal-content.json?v=2').then(function(r){if(!r.ok)throw new Error('content '+r.status);return r.json()}),SB.auth.getSession()]);
     C=res[0];var s=res[1].data&&res[1].data.session;user=s&&s.user&&!s.user.is_anonymous?s.user:null;
     var back='';try{back=sessionStorage.getItem('fj_journal_return')||'';sessionStorage.removeItem('fj_journal_return')}catch(e){}
     if(/access_token|error=/.test(location.hash)||/[?&](code|error)=/.test(location.search))history.replaceState(null,'',location.pathname+(user?back:''));
