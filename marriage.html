@@ -3,7 +3,7 @@
 <meta name="description" content="Build a passionate, thriving marriage. A couples assessment and guided sessions for engaged and married couples, by Samuel and Katie Deuth.">
 <link rel="canonical" href="https://followingjesus.com/marriage"><meta property="og:url" content="https://followingjesus.com/marriage"><meta property="og:type" content="website">
 <meta property="og:title" content="Build a passionate, thriving marriage"><meta property="og:description" content="A couples assessment and guided sessions for engaged and married couples, by Samuel and Katie Deuth."><meta property="og:image" content="https://followingjesus.com/assets/marriage/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css"><link rel="stylesheet" href="/assets/marriage/overview.css"></head><body class="over">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css"><link rel="stylesheet" href="/assets/marriage/overview.css"><link rel="stylesheet" href="/assets/marriage/chat.css"></head><body class="over">
 <script>
 // Visitors see the overview. People who are signed in, opening an invite, or coming back from an email link go straight to the course.
 try{if(/[?&](invite|church|code|paid)=/.test(location.search)||/^#(start|error|access_token)|type=recovery/.test(location.hash)||sessionStorage.getItem('mg_invite')||sessionStorage.getItem('mg_church')||localStorage.getItem('sb-onflrmiifjjjboeimnva-auth-token'))document.body.className=''}catch(e){}
@@ -64,7 +64,7 @@ try{if(/[?&](invite|church|code|paid)=/.test(location.search)||/^#(start|error|a
 <div class="go"><a class="btn" href="#start" data-go="engaged">We're engaged</a><a class="btn" href="#start" data-go="married">We're married</a></div></div></section>
 </div>
 <main id="app"><p class="mute">Loading</p></main><footer><button class="link" id="help">Private help</button> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/assets/marriage/chat.js"></script>
 <script>
 const sb=supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C');
 const $=s=>document.querySelector(s),app=$('#app');
@@ -156,14 +156,14 @@ function bindShare(id,url,text){
 
 // The church sees nothing until a partner says yes, and only that partner until both do.
 const chName=c=>c.church+(c.campus?', '+c.campus:'');
-const churchSees='<p class="mute">They will see your first name, your wedding date, whether you finished the assessment and paid, and when you did your last session and how many you have done together. <strong>They won\'t see your answers or your results.</strong></p>';
+const churchSees='<p class="mute">They will see your first name, your wedding date, whether you finished the assessment and paid, and when you did your last session and how many you have done together. <strong>They won\'t see your answers or your results.</strong> Their team may keep its own notes about walking with you.</p>';
 function churchAsk(){
   if(church&&!church.mine_ok)return `<h2>Connect with ${esc(chName(church))}?</h2><p>${esc(me.couple.partner_name)} connected your course with this church.</p>${churchSees}<div class="row"><button data-ch="yes">Yes, connect me</button><button class="link" data-ch="no">No, disconnect us</button></div>`;
   if(churchInv&&!church)return `<h2>Connect with ${esc(chName(churchInv))}?</h2>${churchSees}<div class="row"><button data-ch="join">Yes, connect us</button><button class="link" data-ch="skip">No thanks</button></div>`;
   return '';
 }
 function bindChurch(){on('[data-ch]',async b=>{const k=b.dataset.ch;
-  if(k==='leave'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to disconnect from this church';return}
+  if(k==='leave'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='This deletes your group chat too. Tap again to disconnect.';return}
   if(k==='join'){await rpc('mg_church_connect',{p_code:churchCode});clearChurch()}else if(k==='skip')clearChurch();else await rpc('mg_church_answer',{p_yes:k==='yes'});
   await home()})}
 async function home(){
@@ -179,6 +179,7 @@ async function home(){
       :both?`<h2>You finished the course</h2><p class="mute">Take the assessment again to see how you've grown.</p><button id="results">See our results</button>`
       :!c.finished?`<h2>${c.answered?'Keep going':'Take the assessment'}</h2><p class="mute">${c.answered?`${c.answered} of ${c.active} answered.`:'Answer on your own, not together. About 10 minutes.'}</p><button id="take">${c.answered?'Continue':'Begin'}</button>`
       :`<h2>Waiting on ${pn}</h2><p class="mute">You're done. Your results open when ${pn} finishes.</p><button id="again">Check again</button>`}</section>
+    ${church?.chat_with?`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Chat with ${esc(church.chat_with)}</h2>${unreadPill(church.unread)}</div><p class="mute small" style="margin-top:8px">You, ${pn} and ${esc(church.chat_with)} share one chat. Say hello and agree on a time to meet.</p><button id="chatgo">Open the chat</button></section>`:''}
     <section class="card"><h2>Your assessment</h2><div class="step"><span>${esc(c.name)}</span><strong>${c.finished?'Finished':`${c.answered} of ${c.active}`}</strong></div><div class="step"><span>${pn}</span><strong>${c.partner_finished?'Finished':c.partner_joined?'Joined':'Not joined yet'}</strong></div>
     ${c.partner_joined?'':`<p class="small mute" style="margin-top:10px">Send ${pn} this private link to join you.</p>${share('partner',`Invite ${pn}`)}`}</section>
     <section class="card"><h2>Your sessions</h2><p class="mute small">${!access.open?'Your sessions open once you have the course and have both finished the assessment.':L.some(s=>s.locked)?'The rest of your sessions open when you have both finished the assessment.':'Your sessions are in order of what will help you most.'}</p>${sessionList(L)}<button class="link small" id="bl">${extra.blended?'Remove the blended family session':'Bringing children into this marriage? Add the blended family session'}</button></section>
@@ -195,6 +196,7 @@ async function home(){
   show(h);
   if(c){bindShare('partner',link(c.partner_code),'Take this engaged couples assessment with me:');bindShare('pastor',link(c.pastor_code),'Would you walk with us as we prepare for marriage?')}
   bindSessions();bindPay();bindChurch();
+  on('#chatgo',()=>groupChat({title:`You, ${esc(c.partner_name)} and ${esc(church.chat_with)}`,backText:'Back',back:home}));
   on('[data-r]',async b=>{const k=b.dataset.r;if(k&&!b.dataset.sure&&!b.dataset.agree){b.dataset.sure=1;b.textContent='Tap again to ask '+c.partner_name;return}await rpc('mg_restart',{p_kind:k||null});await home()});
   on('#bl',async()=>{await rpc('mg_set_blended',{p_on:!extra.blended});await home()});on('#cert',certificate);on('#guide',guide);
   on('[data-lead]',b=>leadList(b.dataset.lead));
