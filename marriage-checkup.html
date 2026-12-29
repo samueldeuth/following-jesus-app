@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css">
 <style>
 .panel h1{margin-top:4px}.quote{font:400 25px/1.32 var(--serif);margin:0 0 6px}.quote+p{margin:0 0 22px}
-.first{padding-bottom:26px}.first h2{font-size:20px;font-family:var(--sans);font-weight:700;margin:0 0 6px}
+.first{padding-bottom:26px}.first .research{margin:22px 0 0}.first h2{font-size:20px;font-family:var(--sans);font-weight:700;margin:0 0 6px}
 .list{list-style:none;padding:0;margin:0}.list li{margin:0}
 @media(max-width:899px){.art{min-height:470px;padding-top:40px}}
 @media(max-width:380px){.step,.sline{gap:8px}.sline .n{width:30px}.sline .mi{width:30px;height:30px}.pill{font-size:13px;padding:4px 9px}.card{padding:20px 16px}}
@@ -13,6 +13,7 @@
 <header><a class="brand lockup" href="/marriage"><span>Marriage</span><b>Safeguards</b></a></header>
 <main id="app"></main>
 <footer><button class="link" id="help">Private help</button> · <a href="/marriage">About the course</a> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
+<script src="/assets/marriage/research.js"></script>
 <script>
 // The free short assessment: one statement per safeguard. Answers live only in this page. Nothing is saved or sent.
 // Each row: name, verse, engaged statement, married statement, engaged question, married question, line from the book.
@@ -79,7 +80,7 @@ function results(){
   show(`<section class="card dark"><h1 tabindex="-1">${n===N?'You feel strong in all 12 safeguards':n?`You feel strong in ${n} of 12 safeguards`:'You have a good place to begin'}</h1><p style="margin:0">This is how it looks from your side today. It isn't a grade, and it doesn't predict how your marriage will go.</p></section>
   <section class="card first"><p class="gold">${low>3?'One to keep growing in':'One place to start'}</p><div class="title">${icon(f)}<h3>${esc(x[0])}</h3></div>
   <p class="quote">“${esc(x[6])}”</p><p class="mute small">From the book 12 Marriage Safeguards</p>
-  <h2>Ask each other this week</h2><p>${esc(x[eng()?4:5])}</p><h2>Read together</h2><p style="margin:0"><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(x[1])}&version=NIV" target="_blank" rel="noreferrer">${x[1]}</a></p></section>
+  <h2>Ask each other this week</h2><p>${esc(x[eng()?4:5])}</p><h2>Read together</h2><p style="margin:0"><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(x[1])}&version=NIV" target="_blank" rel="noreferrer">${x[1]}</a></p>${researchNote(f+1)}</section>
   ${also?`<section class="card"><h2>You said this matters most right now</h2><div class="title">${icon(most)}<h3>${esc(also[0])}</h3></div><p style="margin:0">${esc(also[eng()?4:5])}</p></section>`:''}
   <section class="card"><h2>Your 12 safeguards</h2><ol class="list">${order.map(row).join('')}</ol></section>
   <section class="card tip"><h2>This is only your side</h2><p>Your ${mate()} may see it differently. Ask them to take the free check-up too, then compare notes. The link doesn't include your answers.</p><button class="alt" id="share">Send them the check-up</button><p class="small" id="said" role="status" style="margin:10px 0 0" hidden></p></section>

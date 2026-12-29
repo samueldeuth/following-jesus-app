@@ -86,3 +86,6 @@ summary{cursor:pointer;font:400 23px var(--serif)}.sub{border-top:1px solid var(
 
 .priv{background:var(--tint);border-left:4px solid var(--taupe);padding:10px 14px;margin:0 0 18px;font-size:16px}.alone{font-size:13px;font-weight:700;color:var(--redtext)}
 .qshare{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.qshare .link{padding-left:0}
+
+/* What research says: research.js */
+.research{border-left:4px solid var(--taupe);padding:2px 0 2px 18px;margin:0 0 26px}.research h3{font:700 15px/1.4 var(--sans);color:var(--redtext);margin:0 0 6px}.research p{margin:0 0 10px}.research summary{font:400 16px/1.5 var(--sans);text-decoration:underline;text-underline-offset:3px;margin:0 0 10px}.research p:last-child{margin:0}.srcs{padding-left:20px;margin:0 0 10px;font-size:15px}.srcs li{margin:0 0 6px}
