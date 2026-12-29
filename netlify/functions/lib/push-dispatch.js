@@ -23,7 +23,7 @@
 //     sit in memory at once, and stops cleanly at a time budget.
 //   * A failure in one device / one campaign never aborts the rest.
 
-const { READING_PLAN, BOOKS } = require('../reading-plan-data.js');
+const { READING_PLAN, READING_PLAN_V2_LABELS, BOOKS } = require('../reading-plan-data.js');
 const { VERSE_OF_DAY_LIST, VERSE_OF_DAY_EPOCH, verseRefForDate } = require('../verse-of-day-data.js');
 
 const PAGE_SIZE = 2000;
@@ -120,8 +120,9 @@ async function buildContent(kind, localDate, cache, fetchVerseText) {
   let content = null;
   if (kind === 'reading_reminder') {
     const day = planDayFor(localDate);
-    const refs = READING_PLAN[day - 1] || [];
-    content = { title: `Day ${day} of 365`, body: `Today's reading: ${refs.map(refLabel).join(', ')}`, targetUrl: READING_TARGET_URL };
+    // The new readings begin January 1, 2027, when everyone following the calendar starts them.
+    const text = localDate < '2027-01-01' ? (READING_PLAN[day - 1] || []).map(refLabel).join(', ') : READING_PLAN_V2_LABELS[day - 1];
+    content = { title: `Day ${day} of 365`, body: `Today's reading: ${text}`, targetUrl: READING_TARGET_URL };
   } else if (kind === 'verse_of_day') {
     const ref = verseRefFor(localDate);
     const label = refLabel(ref);
