@@ -1,6 +1,6 @@
 /* The page for pastors at /marriage-for-churches. Loads after overview.css and church.css. */
 .over h3{font-family:var(--serif)}
-#over .hero h1{max-width:9em;margin-inline:auto}
+#over .hero h1{max-width:11em;margin-inline:auto}
 #over .hero .alt{background:#fff}
 .board{margin:34px 0 0}
 .board figcaption,.gchat figcaption{margin-top:14px;color:var(--mute);font-size:15px}
@@ -22,7 +22,7 @@
 .ways h3{margin:0 0 8px}.ways p{margin:0;max-width:30em}
 @media(max-width:480px){#over .hero .go.go,#over .last .go.go{flex-wrap:wrap}#over .hero .go .btn,#over .last .go .btn{flex:1 1 100%}}
 @media(min-width:800px){
- #over .hero h1{margin-inline:0;max-width:8em}
+ #over .hero h1{margin-inline:0;max-width:10.5em}
  .gchat{margin:0}
  .kit{grid-template-columns:1fr 1fr}
  .ways{grid-template-columns:repeat(3,1fr);gap:44px}

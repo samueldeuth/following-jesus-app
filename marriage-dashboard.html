@@ -37,7 +37,7 @@ const both=a=>a.map(esc).join(' &amp; ');
 const signupLink=()=>location.origin+COURSE+'?church='+d.church.join_code+(d.me.campus_id?'&campus='+d.me.campus_id:'');
 
 function signIn(inv){
-  show(`<div class="couple" aria-hidden="true"></div><h1>${inv?`Join ${esc(cname(inv))}`:'For your church'}</h1><p>${inv?'Sign in to join the marriage team.':'Walk with every couple you marry and care for. <a href="/marriage-for-churches">See what it does</a>'}</p>
+  show(`<div class="couple" aria-hidden="true"></div><h1>${inv?`Join ${esc(cname(inv))}`:'For your church'}</h1><p>${inv?'Sign in to join the marriage team.':'Prepare couples for a lasting and passionate marriage. <a href="/marriage-for-churches">See what it does</a>'}</p>
   ${inv?'':`<section class="card"><h2>One place for your couples</h2><ol><li>Open a free church account. Add your campuses if you have more than one, and your facilitators.</li><li>Share your church's sign-up link, or send a couple their own. We email you when they connect, and you assign their facilitators.</li><li>See how far along each couple is, and confirm when they finish.</li></ol><p style="margin:14px 0 0"><strong>Couples' answers stay private.</strong> A church admin never sees them. A facilitator sees them only after both partners approve.</p></section>`}
   <section class="card"><h2>Sign in or create your account</h2><p class="mute small">Use your Following Jesus account if you have one.</p>
   <button class="alt wide" id="google">Continue with Google</button><p class="mute small" style="text-align:center;margin:12px 0">or use your email</p>
