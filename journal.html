@@ -173,7 +173,7 @@ async function flush(){
 }
 function label(){var n=waiting(),t=failed&&n?'Not saved yet. We’ll keep trying.':n?'Saving…':'Saved to your profile';document.querySelectorAll('[data-save]').forEach(function(e){if(e.textContent!==t)e.textContent=t});
   var w=$('#warn');if(failed&&n){w.textContent='We can’t reach your profile right now. Your writing is kept on this device and will save when you’re back online.';w.hidden=false}else if(ready)w.hidden=true}
-document.addEventListener('visibilitychange',function(){if(document.hidden){keepNow();flush()}else if(ready&&user){openMark();alPlan();msgReg();fresh();groupsLoad(true)}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){keepNow();flush()}else if(ready&&user){if(openMark()&&!busy())render(true);alPlan();msgReg();fresh();groupsLoad(true)}});
 window.addEventListener('online',function(){flush();fresh()});
 window.addEventListener('beforeunload',function(e){if(failed&&waiting()){e.preventDefault();e.returnValue=''}});
 
@@ -414,16 +414,16 @@ function freshRow(){var f=from();return f>1?'<p style="margin-top:12px">You’re
 function freshClick(v){if(v==='no'){change('settings',{fields:{freshNo:iso()}});flush()}else setFrom(v==='on'?today():0);render(true)}
 
 /* ---------- this week on Today, and days in the Bible on Profile ---------- */
-function isDone(d){return!!(E[dk(d)]&&E[dk(d)].done)}
-/* Sunday to Saturday, one box for each date. Dates outside the person's plan are empty boxes */
+/* Sunday to Saturday. A box is checked only if the app was opened on that date. Catching up on a missed reading never checks one */
 function weekRow(t){var now=new Date(),w=now.getDay(),n=0,h='';
   for(var i=0;i<7;i++){var o=i-w,dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),d=o?custom()?t+o:yday(dt):t,L=dt.toLocaleDateString('en-US',{weekday:'long'}),
-      off=d<1||d>365||(o>0&&d<t),on=!off&&isDone(d);if(on)n++;
-    h+='<button'+(off?' disabled':' data-go="day/'+d+'"')+' class="'+(on?'on':'')+(o?'':' now')+'" aria-label="'+L+(off?'':', Day '+d)+(on?', finished':'')+(o?'':', today')+'"><i aria-hidden="true">'+(on?'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i><span aria-hidden="true">'+L[0]+'</span></button>'}
-  return{h:'<div class="wkr">'+h+'</div>',t:n===7?'Every day this week':n?n+(n===1?' day':' days')+' this week':w?'':'A new week with Jesus'}}
+      off=d<1||d>365||(o>0&&d<t),on=o<=0&&openedOn(dt);if(on)n++;
+    h+='<button'+(off?' disabled':' data-go="day/'+d+'"')+' class="'+(on?'on':'')+(o?'':' now')+'" aria-label="'+L+(off?'':', Day '+d)+(on?', checked':'')+(o?'':', today')+'"><i aria-hidden="true">'+(on?'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i><span aria-hidden="true">'+L[0]+'</span></button>'}
+  return{h:'<div class="wkr">'+h+'</div>',t:!w?'A new week with Jesus':n===7?'Every day this week':n?n+(n===1?' day':' days')+' this week':''}}
+function openedOn(x){return sf()['o'+x.getFullYear()+pad(x.getMonth()+1,2)+pad(x.getDate(),2)]==='1'}
 /* one mark for each date the app is opened. Each date is its own field, so two phones never erase each other */
 var OP=/^o\d{8}$/;
-function openMark(){if(!user||!ready)return;var k='o'+iso().replace(/-/g,'');if(sf()[k]!=='1')change('settings',{fields:{[k]:'1'}})}
+function openMark(){if(!user||!ready)return;var k='o'+iso().replace(/-/g,'');if(sf()[k]==='1')return false;change('settings',{fields:{[k]:'1'}});return true}
 function openCount(){var y='o'+new Date().getFullYear(),f=sf();return Object.keys(f).filter(function(k){return OP.test(k)&&k.indexOf(y)===0&&f[k]==='1'}).length}
 /* a waiting open mark is not writing, so it never brings up the "not saved" message */
 function waiting(){return Object.keys(pend).filter(function(k){var p=pend[k];return!(k==='settings'&&!('favorite'in p)&&!('done'in p)&&Object.keys(p.fields).every(function(f){return OP.test(f)}))}).length}
