@@ -82,8 +82,8 @@ input[type=checkbox]:checked{background:var(--k)}input[type=checkbox]:checked::a
 .dr i{border-radius:50%}.rds{display:grid;grid-template-columns:1fr;border:0}.rd{border-bottom:0;min-height:44px}.rd label{min-height:44px}
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dh h1{font-size:60px;line-height:.86}.dh .dt{padding-top:1px}
 .jl{display:flex;justify-content:space-between;gap:4px;font-size:clamp(9.5px,2.75vw,13px);letter-spacing:.1em;border:0}.jl span+span::before{content:'•';margin-right:clamp(4px,1.6vw,14px);letter-spacing:0}
-.jf label{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#4a4a4a;margin:0}
-textarea.ln{border:0;border-radius:0;padding:0 2px;min-height:108px;line-height:36px;font:400 20px/36px 'EB Garamond',Georgia,serif;resize:none;background:linear-gradient(#0000 35px,#9a9a9a 35px) 0 0/100% 36px}textarea.ln:focus-visible{outline-offset:4px}
+.jf label{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#4a4a4a;margin:0 0 5px}
+textarea.ln{border:0;border-radius:0;padding:0;min-height:108px;font:400 20px/1.5 'EB Garamond',Georgia,serif;resize:none;background:none}textarea.ln:focus-visible{outline:0}
 .out{border:1.5px solid #9a9a9a;border-radius:14px;padding:20px}
 .s5{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;padding:14px 0;border-top:1px solid #8f8f8f}.s5 .L{font-size:42px;line-height:1}.s5 b{display:block}
 .x5{display:grid;grid-template-columns:28px minmax(0,1fr);margin-top:10px;align-items:baseline}.x5 span{font:italic 500 20px/1.28 'EB Garamond',Georgia,serif}
@@ -101,7 +101,9 @@ body{background:var(--bg)}
 .note{background:#fff;border:0;border-radius:22px;padding:16px 18px;margin-top:10px}
 .wk{border-radius:16px;padding:8px 18px;min-height:48px;margin:18px 0 6px}
 .dr{border:0;border-radius:16px;padding:0 14px;min-height:50px}.dr.now{background:#fff;font-weight:600}
-.jf,.fl,.f{background:#fff;border-radius:24px;padding:18px 20px 16px}.out .fl,.out .f{padding:0;border-radius:0}
+.jf,.fl,.f{background:#fff;border-radius:24px;padding:18px 20px 16px}.out .fl,.out .f{background:#f3f3f3;border-radius:18px;padding:16px 16px 12px}
+/* the card is the text field: title at the top, open space to write */
+.jf:focus-within,.fl:focus-within,.f:focus-within{outline:2px solid #c89b3c;outline-offset:0}
 .rds{background:#fff;border-radius:24px;padding:8px 18px}
 .bx.dark .s5{border-color:#6a6a6a}.call{border-color:#c8c8c8}
 .prog,.prog i{border-radius:9px;overflow:hidden}
@@ -494,7 +496,7 @@ function render(still){
   var h=$('h1');if(h&&!still&&render.n++)h.focus({preventScroll:true});
 }
 render.n=0;
-function grow(t){t.style.height='auto';t.style.height=Math.max(108,Math.ceil(t.scrollHeight/36)*36)+'px'}
+function grow(t){t.style.height='auto';t.style.height=Math.max(108,t.scrollHeight)+'px'}
 window.addEventListener('hashchange',function(){flush();render()});
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t)}else if(t.id==='cm'){CD[chAt()]=t.value;chGrow()}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
 document.addEventListener('change',function(e){if(e.target.name==='gs'){$('#gd').hidden=e.target.value!=='date';return}if(e.target.id==='alt'){alPick(e.target);return}if(e.target.id==='pf'){photoPick(e.target);return}var r=e.target.dataset.read;if(r){r=r.split('|');change(dk(+r[0]),{fields:{['read'+(+r[1]+1)]:e.target.checked}})}});
