@@ -43,6 +43,27 @@ https://marriagesafeguards.com/who-is-jesus  https://followingjesus.com/who-is-j
 https://marriagesafeguards.com/courses/*  https://followingjesus.com/courses/:splat  301!
 https://marriagesafeguards.com/*  /marriage.html  404
 
+# The marriage pages moved to marriagesafeguards.com. What follows the ? comes along. /marriage-reminders is not here, because a mail
+# app's own Unsubscribe button can't follow a redirect.
+https://followingjesus.com/marriage  https://marriagesafeguards.com/  301!
+https://followingjesus.com/marriage.html  https://marriagesafeguards.com/  301!
+https://followingjesus.com/marriagesafeguards  https://marriagesafeguards.com/  301!
+https://followingjesus.com/marriagesafeguard  https://marriagesafeguards.com/  301!
+https://followingjesus.com/premarriage  https://marriagesafeguards.com/pre-marriage  301!
+https://followingjesus.com/marriage-dashboard.html  https://marriagesafeguards.com/marriagedashboard  301!
+https://followingjesus.com/pre-marriage  https://marriagesafeguards.com/pre-marriage  301!
+https://followingjesus.com/marriage-checkup  https://marriagesafeguards.com/marriage-checkup  301!
+https://followingjesus.com/marriagedashboard  https://marriagesafeguards.com/marriagedashboard  301!
+https://followingjesus.com/marriage-for-churches  https://marriagesafeguards.com/marriage-for-churches  301!
+https://followingjesus.com/marriage-research  https://marriagesafeguards.com/marriage-research  301!
+https://followingjesus.com/marriage-admin  https://marriagesafeguards.com/marriage-admin  301!
+https://followingjesus.com/dating-guide  https://marriagesafeguards.com/dating-guide  301!
+https://followingjesus.com/marriage-checkup.html  https://marriagesafeguards.com/marriage-checkup  301!
+https://followingjesus.com/marriage-for-churches.html  https://marriagesafeguards.com/marriage-for-churches  301!
+https://followingjesus.com/marriage-research.html  https://marriagesafeguards.com/marriage-research  301!
+https://followingjesus.com/marriage-admin.html  https://marriagesafeguards.com/marriage-admin  301!
+https://followingjesus.com/dating-guide.html  https://marriagesafeguards.com/dating-guide  301!
+
 # followingjesus.com
 /courses/*  /course-player.html  200
 /course  /course-player.html  200

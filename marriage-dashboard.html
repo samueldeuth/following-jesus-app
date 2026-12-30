@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marriage Safeguards for churches</title>
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css"><link rel="stylesheet" href="/assets/marriage/church.css"><link rel="stylesheet" href="/assets/marriage/chat.css"></head><body>
-<header><a class="brand lockup" href="/marriage"><span>Marriage</span><b>Safeguards</b></a><button class="link" id="out" hidden>Sign out</button></header>
-<main id="app"><p class="mute">Loading</p></main><footer><a href="/marriage">About the course</a> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/marriage/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/marriage/touch-icon.png"><link rel="stylesheet" href="/assets/marriage/marriage.css"><link rel="stylesheet" href="/assets/marriage/church.css"><link rel="stylesheet" href="/assets/marriage/chat.css"></head><body>
+<header><a class="brand lockup" href="/"><span>Marriage</span><b>Safeguards</b></a><button class="link" id="out" hidden>Sign out</button></header>
+<main id="app"><p class="mute">Loading</p></main><footer><a href="/">About the course</a> · <a href="/privacy">Privacy</a> · From <a href="https://followingjesus.com/">Following Jesus</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/assets/marriage/chat.js"></script><script src="/assets/marriage/mail.js"></script>
 <script>
 // Church admins see how far along each couple is. They never get answers, results or which sessions: the database does not send them.
 const sb=supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C');
-const COURSE='/marriage';
+const COURSE='/';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(f,a){const{data,error}=await sb.rpc(f,a);if(error)throw new Error(error.message||'Something went wrong. Please try again.');return data}
@@ -163,7 +163,7 @@ async function notes(id){
 function certificate(c){
   const [a,b]=c.partners,g=c.signoff,k=campus(c.campus_id);
   show(`<div class="noprint"><button class="link" id="back">Back</button><h1>Their certificate</h1><form id="nf" class="card"><p>Use their full legal names. We don't save them.</p><label>First person's full name<input name="a" required maxlength="80" value="${esc(a.name)}"></label><label>Second person's full name<input name="b" required maxlength="80" value="${esc(b.name)}"></label><button type="submit">Print or save as PDF</button></form></div>
-  <section class="cert">${g.plan?`<p class="names" style="margin-top:0">${esc(d.church.name)}</p>`:'<div class="lockup"><span>Marriage</span><b>Safeguards</b></div>'}<h2>Certificate of Completion</h2><p>This certifies that</p><p class="names"><span id="ca"></span><br>and<br><span id="cb"></span></p><p>completed ${g.plan?`${by({title:g.plan,author:g.author})}, in ${g.sessions} ${g.sessions===1?'session':'sessions'}, on ${day(g.finished)}`:`the ${TN[g.track]} course on ${day(g.finished)}, including a couples assessment and ${counted(g.total||c.sessions_total,g.unit||c.unit)}`}.</p><p>Confirmed by ${esc(g.by)}<br><strong>${esc(d.church.name)}${k?', '+esc(k):''}</strong></p><div class="sign"><span>For the church</span><span>Date</span></div>${g.plan?'':'<p class="small">Based on 12 Marriage Safeguards by Samuel and Katie Deuth<br>followingjesus.com</p>'}</section>`);
+  <section class="cert">${g.plan?`<p class="names" style="margin-top:0">${esc(d.church.name)}</p>`:'<div class="lockup"><span>Marriage</span><b>Safeguards</b></div>'}<h2>Certificate of Completion</h2><p>This certifies that</p><p class="names"><span id="ca"></span><br>and<br><span id="cb"></span></p><p>completed ${g.plan?`${by({title:g.plan,author:g.author})}, in ${g.sessions} ${g.sessions===1?'session':'sessions'}, on ${day(g.finished)}`:`the ${TN[g.track]} course on ${day(g.finished)}, including a couples assessment and ${counted(g.total||c.sessions_total,g.unit||c.unit)}`}.</p><p>Confirmed by ${esc(g.by)}<br><strong>${esc(d.church.name)}${k?', '+esc(k):''}</strong></p><div class="sign"><span>For the church</span><span>Date</span></div>${g.plan?'':'<p class="small">Based on 12 Marriage Safeguards by Samuel and Katie Deuth<br>marriagesafeguards.com</p>'}</section>`);
   const f=$('#nf'),up=()=>{$('#ca').textContent=f.a.value;$('#cb').textContent=f.b.value};up();f.addEventListener('input',up);
   on('#back',()=>couple(c.id));on('#nf',()=>{up();print()},'submit');
 }

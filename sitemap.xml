@@ -68,12 +68,6 @@
   </url>
 
   <url>
-    <loc>https://followingjesus.com/marriage-for-churches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
     <loc>https://followingjesus.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -83,18 +77,6 @@
     <loc>https://followingjesus.com/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
-  </url>
-
-  <url>
-    <loc>https://followingjesus.com/marriage-checkup</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://followingjesus.com/dating-guide</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 
 </urlset>

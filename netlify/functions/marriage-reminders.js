@@ -6,7 +6,7 @@ const { rpc } = require('./lib/marriage-server');
 const page = (title, body, statusCode = 200) => ({
   statusCode,
   headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' },
-  body: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="/assets/marriage/marriage.css"></head><body><header><a class="brand lockup" href="/marriage"><span>Marriage</span><b>Safeguards</b></a></header><main><h1>${title}</h1>${body}</main></body></html>`
+  body: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/assets/marriage/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/marriage/touch-icon.png"><link rel="stylesheet" href="/assets/marriage/marriage.css"></head><body><header><a class="brand lockup" href="/"><span>Marriage</span><b>Safeguards</b></a></header><main><h1>${title}</h1>${body}</main></body></html>`
 });
 exports.handler = async event => {
   const id = event.queryStringParameters?.id || '';
@@ -18,5 +18,5 @@ exports.handler = async event => {
     console.error('marriage-reminders:', e.message);
     return page('That did not work', '<p>Please try again in a minute. You can also turn reminders off inside your course.</p>', 500);
   }
-  return page('Reminders are off', '<p>You can turn them on again inside your course, under Your church.</p><p><a class="btn" href="/marriage#start">Open your course</a></p>');
+  return page('Reminders are off', '<p>You can turn them on again inside your course, under Your church.</p><p><a class="btn" href="/#start">Open your course</a></p>');
 };

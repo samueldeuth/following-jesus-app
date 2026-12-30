@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marriage Safeguards: Admin</title>
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css"></head><body>
-<header><a class="brand lockup" href="marriage.html"><span>Marriage</span><b>Safeguards</b></a></header>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/marriage/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/marriage/touch-icon.png"><link rel="stylesheet" href="/assets/marriage/marriage.css"></head><body>
+<header><a class="brand lockup" href="/"><span>Marriage</span><b>Safeguards</b></a></header>
 <main id="app"><p class="mute">Loading</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -18,7 +18,7 @@ let d,guide,pays,churches,T='engaged';
 const TN={engaged:'Pre-Marriage',married:'Marriage'};
 async function load(){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session)return show('<h1>Admin</h1><p>Sign in on the <a href="marriage.html">course page</a> with your admin account, then come back here.</p>');
+  if(!session)return show('<h1>Admin</h1><p>Sign in on the <a href="/">course page</a> with your admin account, then come back here.</p>');
   try{[d,guide,pays,churches]=await Promise.all([rpc('mg_admin'),rpc('mg_guide'),rpc('mg_admin_payments'),rpc('mg_admin_churches')])}catch(e){show('<h1>Admin</h1>');return fail(e)}
   draw();
 }

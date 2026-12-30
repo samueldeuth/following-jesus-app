@@ -1,7 +1,7 @@
 // The follow-up emails to couples and their facilitators. One file writes them for both places: the function that sends them
 // (netlify/functions/marriage-church-mails.js) and the preview in the church dashboard, so what a church sees is what goes out.
 (function(root,make){if(typeof module==='object'&&module.exports)module.exports=make();else root.churchMail=make()})(typeof self==='undefined'?this:self,()=>{
-const SITE='https://followingjesus.com',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SITE='https://marriagesafeguards.com',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 // Our wording. A church can replace it. The next steps under it are always worked out for each couple.
 const WORDS={
@@ -19,7 +19,7 @@ const REMIND={
 // a is one row from mg_church_mails_due.
 function write(a){
   const where=a.campus?`${a.church}, ${a.campus}`:a.church,course=a.plan||`the ${a.track==='engaged'?'Pre-Marriage':'Marriage'} course`,leads=a.leads||[],L=list(leads);
-  let subject,intro=(a.text||WORDS[a.kind]).split(/\n+/).map(x=>x.trim()).filter(Boolean),steps=[],after=[],button='Open your course',url=SITE+'/marriage#start';
+  let subject,intro=(a.text||WORDS[a.kind]).split(/\n+/).map(x=>x.trim()).filter(Boolean),steps=[],after=[],button='Open your course',url=SITE+'/#start';
   if(a.leader){
     const pair=list(a.couple||[])||'A couple',mates=leads.filter(n=>n!==a.name),two=(a.couple||[]).length===2;
     subject=`You're walking with ${pair}`;button='Open your dashboard';url=SITE+'/marriagedashboard';

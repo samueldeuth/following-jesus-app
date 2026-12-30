@@ -18,7 +18,7 @@
 const crypto = require('crypto');
 const { rpc, stripe, checkReady } = require('./lib/marriage-server');
 
-const SITE = process.env.MARRIAGE_SITE_URL || 'https://followingjesus.com';
+const SITE = process.env.MARRIAGE_SITE_URL || 'https://marriagesafeguards.com';
 const reply = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 
 async function connect(token, secret) {
@@ -56,8 +56,8 @@ async function pay(token, secret) {
     client_reference_id: p.couple,
     line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: p.price_cents, product_data: { name: `${p.track === 'engaged' ? 'Pre-Marriage' : 'Marriage'} course for two` } } }],
     payment_intent_data: { application_fee_amount: p.fee_cents, description: `Marriage Safeguards course, ${p.church}` },
-    success_url: `${SITE}/marriage?paid=1#start`,
-    cancel_url: `${SITE}/marriage#start`
+    success_url: `${SITE}/?paid=1#start`,
+    cancel_url: `${SITE}/#start`
   };
   // Both partners get the same page for the rest of the hour, so they can't easily pay twice.
   const once = `mg-pay-${Math.floor(Date.now() / 36e5)}-${crypto.createHash('sha256').update(p.account + JSON.stringify(body)).digest('hex')}`;

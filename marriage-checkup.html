@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Marriage Check-Up Quiz for Engaged and Married Couples</title>
-<meta name="description" content="Take the free marriage check-up. Answer 12 short statements in about 3 minutes and get one clear next step for your marriage, by Samuel and Katie Deuth."><link rel="canonical" href="https://followingjesus.com/marriage-checkup"><meta property="og:url" content="https://followingjesus.com/marriage-checkup"><meta property="og:type" content="website">
-<meta property="og:title" content="Free Marriage Check-Up"><meta property="og:description" content="Answer 12 short statements in about 3 minutes and get one clear next step for your marriage."><meta property="og:image" content="https://followingjesus.com/assets/marriage/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/assets/marriage/marriage.css">
+<meta name="description" content="Take the free marriage check-up. Answer 12 short statements in about 3 minutes and get one clear next step for your marriage, by Samuel and Katie Deuth."><link rel="canonical" href="https://marriagesafeguards.com/marriage-checkup"><meta property="og:url" content="https://marriagesafeguards.com/marriage-checkup"><meta property="og:type" content="website">
+<meta property="og:title" content="Free Marriage Check-Up"><meta property="og:description" content="Answer 12 short statements in about 3 minutes and get one clear next step for your marriage."><meta property="og:image" content="https://marriagesafeguards.com/assets/marriage/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/marriage/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/marriage/touch-icon.png"><link rel="stylesheet" href="/assets/marriage/marriage.css">
 <style>
 .panel h1{margin-top:4px}.quote{font:400 25px/1.32 var(--serif);margin:0 0 6px}.quote+p{margin:0 0 22px}
 .first{padding-bottom:26px}.first .research{margin:22px 0 0}.first h2{font-size:20px;font-family:var(--sans);font-weight:700;margin:0 0 6px}
@@ -15,9 +15,9 @@
 @media(max-width:899px){.art{min-height:470px;padding-top:40px}}
 @media(max-width:380px){.step,.sline{gap:8px}.sline .n{width:30px}.sline .mi{width:30px;height:30px}.pill{font-size:13px;padding:4px 9px}.card{padding:20px 16px}}
 </style></head><body>
-<header><a class="brand lockup" href="/marriage"><span>Marriage</span><b>Safeguards</b></a></header>
+<header><a class="brand lockup" href="/"><span>Marriage</span><b>Safeguards</b></a></header>
 <main id="app"><h1>Free marriage check-up</h1><p>Answer 12 short statements in about 3 minutes and get one clear next step for your marriage. For engaged and married couples.</p></main>
-<footer><button class="link" id="help">Private help</button> · <a href="/marriage">About the course</a> · <a href="https://followingjesus.com/privacy">Privacy</a></footer>
+<footer><button class="link" id="help">Private help</button> · <a href="/">About the course</a> · <a href="/privacy">Privacy</a> · From <a href="https://followingjesus.com/">Following Jesus</a></footer>
 <script src="/assets/marriage/research.js"></script>
 <script>
 // The free short assessment: one statement per safeguard. Answers stay in this page until someone makes an account or signs in.
@@ -136,7 +136,7 @@ function bindAccount(create){
   on('#swap',()=>first?mode(!create):(reset(),go(null)));
   const mails=()=>create?$('#mails').checked:null;
   act('[data-with]',async b=>{await db();if(answered()===N)hold(mails());const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.with,options:{redirectTo:location.origin+location.pathname+'?for='+track}});if(error)throw error});
-  act('#forgot',async()=>{if(!f.email.reportValidity())return;await db();const{error}=await sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.origin+'/marriage'});if(error)throw error;tell('Check your email for a link to set a new password. Then come back to this page and sign in.',true)});
+  act('#forgot',async()=>{if(!f.email.reportValidity())return;await db();const{error}=await sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.origin+'/'});if(error)throw error;tell('Check your email for a link to set a new password. Then come back to this page and sign in.',true)});
   act('#f',async()=>{
     await db();const c={email:f.email.value.trim(),password:f.pw.value};
     const{data,error}=create?await sb.auth.signUp({...c,options:{data:{full_name:f.first.value.trim()}}}):await sb.auth.signInWithPassword(c);
@@ -160,7 +160,7 @@ function results(){
   <section class="card"><h2>Your full results</h2><p class="mute small">Tap one for a question to ask each other.</p><ol class="list">${order.map(row).join('')}</ol></section>
   <section class="card"><h2>Your free Marriage Meeting Agenda</h2>${gift('<p>Use it to talk through your next step together.</p>')}<a class="btn alt" id="gift" href="/assets/marriage/marriage-meeting-agenda.pdf" download="Marriage Meeting Agenda.pdf">Download the agenda (PDF)</a></section>
   ${shareCard()}
-  <section class="card">${inCourse?'<h2>Keep going in your course</h2><p>Your sessions are waiting for the two of you.</p><a class="btn" id="course" href="/marriage#start">Open your course</a>':`<h2>Go deeper together</h2><p>These 12 answers are a quick look from one side. ${eng()?'The Pre-Marriage course gives you the full picture before the wedding day:':'The Marriage course gives you both the full picture:'}</p><ul style="padding-left:20px;margin:0 0 16px"><li>The full assessment, about 60 statements each, with more on trust, in-laws, health and children</li><li>Shared results once you have both finished</li><li>Guided sessions in order of what will help you most</li></ul><p><strong>$49 per couple.</strong> One price covers you both.</p><a class="btn" id="course" href="/marriage#start">Start the course</a>`}</section>
+  <section class="card">${inCourse?'<h2>Keep going in your course</h2><p>Your sessions are waiting for the two of you.</p><a class="btn" id="course" href="/#start">Open your course</a>':`<h2>Go deeper together</h2><p>These 12 answers are a quick look from one side. ${eng()?'The Pre-Marriage course gives you the full picture before the wedding day:':'The Marriage course gives you both the full picture:'}</p><ul style="padding-left:20px;margin:0 0 16px"><li>The full assessment, about 60 statements each, with more on trust, in-laws, health and children</li><li>Shared results once you have both finished</li><li>Guided sessions in order of what will help you most</li></ul><p><strong>$49 per couple.</strong> One price covers you both.</p><a class="btn" id="course" href="/#start">Start the course</a>`}</section>
   ${safe()}<div class="row"><button class="link" id="again">Take it again</button><button class="link" id="wipe">Delete my answers</button><button class="link" id="out">Sign out</button></div>`);
   $('h1').focus({preventScroll:true});bindShared();
   on('#course',()=>{try{sessionStorage.setItem('mg_track',track)}catch(e){}});

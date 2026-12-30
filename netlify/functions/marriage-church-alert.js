@@ -13,7 +13,7 @@
 const SUPABASE_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C';
 const FROM_EMAIL = 'Marriage Safeguards <approvals@mail.followingjesus.com>';
-const DASHBOARD = 'https://followingjesus.com/marriagedashboard';
+const DASHBOARD = 'https://marriagesafeguards.com/marriagedashboard';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
