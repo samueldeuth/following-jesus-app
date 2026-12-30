@@ -1,6 +1,9 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+  # Packs /365 for the 365 Days phone app, so phones get every /365 change on their own.
+  # If packing fails, the site still publishes and phones keep the page they have.
+  command = "python3 365-app/pack.py || true"
   # Family Shopper (familyshopper-site) is its own Netlify site. When nothing else changed, skip publishing this one.
   ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)familyshopper-site'"
 
