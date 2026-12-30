@@ -109,6 +109,12 @@ nav{border-radius:26px 26px 0 0}nav button{min-height:70px}
 .err{border-radius:0 0 18px 18px}
 .two .btn{padding:10px 12px;font-size:16px}
 .pro>div:not(.bx):not(:last-of-type){background:#fff;border-radius:26px;padding:20px 22px 14px}.pro .in{background:#f3f3f3;border-color:#d0d0d0}
+body.inch,body.inch #app{padding-bottom:0}body.inch #app{display:flex;flex-direction:column;min-height:100dvh}body.inch .ch{flex:1;width:100%}body.inch .top{width:100%}.ch{padding-top:6px;padding-bottom:16px;}.chd{text-align:center;margin:22px 0 8px}
+.chm{display:flex;gap:10px;margin-top:4px}.chm.fst{margin-top:14px}.chm>div{max-width:82%;min-width:0}.chm.me{justify-content:flex-end}.chm.me>div{display:flex;flex-direction:column;align-items:flex-end}.chm b{display:block;margin:0 0 4px 4px}
+.chx{display:block;text-align:left;background:#fff;border-radius:22px;padding:11px 16px;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}.me .chx{background:var(--k);color:#fff}
+.cho{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:0 6px;font-size:14px}.cho .lnk{padding:0;font-size:14px}
+.chb{position:sticky;bottom:0;z-index:4;background:#f3f3f3;padding:10px 20px calc(12px + env(safe-area-inset-bottom));width:100%}.chb>div{display:flex;gap:10px;align-items:flex-end}.chb p:empty{display:none}.chb p{padding:0 6px 8px}
+.chb .in{flex:1;min-width:0;min-height:50px;height:50px;max-height:150px;resize:none;border-radius:25px;background:#fff;font:400 17px/1.4 Inter,system-ui,sans-serif;padding:12px 18px}.chb .btn{width:50px;min-height:50px;height:50px;padding:0;flex:none}
 </style>
 </head>
 <body>
@@ -138,7 +144,7 @@ var CK=function(){return'fj_journal_copy_'+user.id},UK='fj_journal_user',stale=f
 function keep(){clearTimeout(ct);ct=setTimeout(keepNow,600)}
 function keepNow(){clearTimeout(ct);if(!user||!ready)return;try{localStorage.setItem(CK(),JSON.stringify(E));localStorage.setItem(UK,JSON.stringify({id:user.id,email:user.email||''}))}catch(e){}}
 function kept(){try{var u=JSON.parse(localStorage.getItem(UK)||'null');return u&&u.id?u:null}catch(e){return null}}
-function forget(){msgGone();clearTimeout(ct);try{if(user){localStorage.removeItem(CK());localStorage.removeItem(QK())}localStorage.removeItem(UK)}catch(e){}GR=null;INV=null;ME=null;stale=false;setTimeout(alNow,0)}
+function forget(){msgGone();clearTimeout(ct);try{if(user){localStorage.removeItem(CK());localStorage.removeItem(QK())}localStorage.removeItem(UK)}catch(e){}GR=null;INV=null;ME=null;stale=false;CI={blocked:[],groups:{}};CH={};CD={};chTry={};clearTimeout(chT);setTimeout(alNow,0)}
 function wait(a,b){return!kept()?b:navigator.onLine===false?200:a}
 function late(p,ms){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n(new Error('slow'))},ms)})])}
 async function fresh(){if(!user||!stale)return;try{await load(true);if(!busy())render(true);friendsStart();flush()}catch(e){}}
@@ -173,7 +179,7 @@ async function flush(){
 }
 function label(){var n=waiting(),t=failed&&n?'Not saved yet. We’ll keep trying.':n?'Saving…':'Saved to your profile';document.querySelectorAll('[data-save]').forEach(function(e){if(e.textContent!==t)e.textContent=t});
   var w=$('#warn');if(failed&&n){w.textContent='We can’t reach your profile right now. Your writing is kept on this device and will save when you’re back online.';w.hidden=false}else if(ready)w.hidden=true}
-document.addEventListener('visibilitychange',function(){if(document.hidden){keepNow();flush()}else if(ready&&user){if(openMark()&&!busy())render(true);alPlan();msgReg();fresh();groupsLoad(true)}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){keepNow();flush()}else if(ready&&user){if(openMark()&&!busy())render(true);alPlan();msgReg();fresh();groupsLoad(true);chTick()}});
 window.addEventListener('online',function(){flush();fresh()});
 window.addEventListener('beforeunload',function(e){if(failed&&waiting()){e.preventDefault();e.returnValue=''}});
 
@@ -286,7 +292,7 @@ S.friend=function(gid,uid){var g=mine().find(function(x){return x.id===gid}),m=g
   var d=gday(g),days=(g.progress||{})[uid]||[],from=Math.max(1,Math.min(d,365)-6),w=[];for(var i=from;i<=Math.min(d,365);i++)w.push(i);
   return'<div class="top">'+head('group/'+gid)+'<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">'+face(m.name,m.photo,140)+'<h1 tabindex="-1" style="font-size:42px;overflow-wrap:anywhere">'+esc(m.name)+'</h1>'+(m.church?'<p class="dt" style="overflow-wrap:anywhere">'+esc(m.church)+'</p>':'')+'</div></div><div class="pad stack" style="padding-top:8px"><div class="bx dark" style="text-align:center"><div class="big" style="font-size:54px;margin:0 0 4px">'+days.length+'</div><span class="sm">'+(days.length===1?'day':'days')+' finished out of 365</span><div class="prog"><i style="width:'+days.length/3.65+'%"></i></div></div>'+
   (w.length?'<div><h2>'+(w.length>1?'The last '+w.length+' days':'Today')+'</h2><div style="display:flex;gap:6px;margin-top:10px">'+w.map(function(n){var on=days.indexOf(n)>-1;return'<div style="flex:0 1 46px;display:flex;flex-direction:column;align-items:center;gap:6px" role="img" aria-label="Day '+n+(on?' finished':' not finished')+'">'+tick(on)+'<span class="sm mut">'+n+'</span></div>'}).join('')+'</div></div>':'<p>You start together on '+gstart(g)+'.</p>')+
-  '<div class="bar" style="flex-wrap:wrap;justify-content:flex-start;gap:4px 20px">'+(g.owner_id===user.id?'<button class="lnk" style="padding:0" data-kick="'+esc(uid)+'" data-g="'+esc(gid)+'">Remove from group</button>':'')+'<a class="lnk" style="padding:0;display:flex;align-items:center" href="mailto:info@followingjesusbook.com?subject='+encodeURIComponent('Report a profile in 365 Days with Jesus')+'&body='+encodeURIComponent('Tell us what’s wrong with this name or photo:\n\n\nProfile: '+uid)+'">Report this name or photo</a></div><p id="gerr" class="sm" role="alert"></p></div>'};
+  '<div class="bar" style="flex-wrap:wrap;justify-content:flex-start;gap:4px 20px">'+(g.owner_id===user.id?'<button class="lnk" style="padding:0" data-kick="'+esc(uid)+'" data-g="'+esc(gid)+'">Remove from group</button>':'')+(!CHAT()?'':CI.blocked.indexOf(uid)>-1?'<button class="lnk" style="padding:0" data-cunblock="'+esc(uid)+'">Unblock their messages</button>':'<button class="lnk" style="padding:0" data-cblock2="'+esc(uid)+'">Block their messages</button>')+'<a class="lnk" style="padding:0;display:flex;align-items:center" href="mailto:info@followingjesusbook.com?subject='+encodeURIComponent('Report a profile in 365 Days with Jesus')+'&body='+encodeURIComponent('Tell us what’s wrong with this name or photo:\n\n\nProfile: '+uid)+'">Report this name or photo</a></div><p id="gerr" class="sm" role="alert"></p></div>'};
 
 /* ---------- read with friends ---------- */
 var GR=null,INV=null,JK='fj_365_join',QK=function(){return'fj_365_days_'+user.id},SITE='https://followingjesus.com/365';
@@ -304,7 +310,7 @@ function gname(g){return g.group_name||gpeople(g)}
 function gpeople(g){var o=ppl(g).filter(function(m){return m.user_id!==user.id});return o.length?names(['You'].concat(o.map(function(m){return m.name}))):'Just you so far'}
 async function call(n,a){var r;try{r=await SB.rpc(n,a||{})}catch(e){r={error:e}}if(r.error)throw r.error;return r.data}
 function why(e){var m=String(e&&e.message||'');return/invite link|group is full|Only the person|Group not found/.test(m)?m+(/[.!]$/.test(m)?'':'.'):'That didn’t go through. Check your connection and try again.'}
-async function groupsLoad(show){try{var who=user.id,d=await call('my_reading_groups');if(!user||user.id!==who)return;GR=d||[];if(show&&/^#?\/?(today|friends|friend\/.*|group\/.*)?$/.test(location.hash.replace(/^#\//,''))&&!busy())render(true)}catch(e){console.error('Groups',e)}}
+async function groupsLoad(show){try{var who=user.id,d=await call('my_reading_groups');if(!user||user.id!==who)return;GR=d||[];await chatInfo();if(!user||user.id!==who)return;if(show&&/^#?\/?(today|friends|friend\/.*|group\/.*)?$/.test(location.hash.replace(/^#\//,''))&&!busy())render(true)}catch(e){console.error('Groups',e)}}
 function busy(){var a=document.activeElement;return!!(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName))||$('#reader').open}
 function dq(){try{return JSON.parse(localStorage.getItem(QK())||'{}')}catch(e){return{}}}
 async function dayOut(n,on){var o=dq();if(n)o[n]=on;if(!Object.keys(o).length)return;try{localStorage.setItem(QK(),JSON.stringify(o))}catch(e){}
@@ -317,11 +323,11 @@ async function friendsStart(){meLoad();await groupsLoad();if(!user)return;await 
 function tick(on){return'<span aria-hidden="true" style="width:24px;height:24px;border:1.5px solid var(--k);border-radius:50%;flex:none;display:grid;place-items:center;'+(on?'background:var(--k);color:#fff':'')+'">'+(on?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'}
 function gline(g){var d=gday(g),p=ppl(g);if(d<1)return'Starts '+gstart(g);if(d>365)return'All 365 days';var n=p.filter(function(m){return did(g,m.user_id,d)}).length;return'Day '+d+': '+n+' of '+p.length+' finished'}
 function faces(g){var o=ppl(g).slice().sort(function(a,b){return(b.user_id===user.id)-(a.user_id===user.id)}),s=o.slice(0,6);return'<span style="display:flex;margin:10px 0 2px">'+s.map(function(m,i){return face(m.name,m.photo,40,(i?'margin-left:-9px;':'')+'box-shadow:0 0 0 2.5px #fff;')}).join('')+(o.length>6?'<span class="fc" style="width:40px;height:40px;font-size:13px;margin-left:-9px;box-shadow:0 0 0 2.5px #fff;background:#fff;color:var(--k);border:1.5px solid var(--k)">+'+(o.length-6)+'</span>':'')+'</span>'}
-function friendsCard(){var a=asked(),m=mine();return'<div><h2>Read with friends</h2>'+a.map(function(g){return'<button class="item" data-go="friends"><span><b>'+esc(first(g.invited_by_name))+' invited you</b>'+esc(g.group_name||'Read together this year')+'</span>'+ico2()+'</button>'}).join('')+m.map(function(g){return'<button class="item" data-go="group/'+esc(g.id)+'"><span><b>'+esc(gname(g))+'</b>'+gline(g)+faces(g)+'</span>'+ico2()+'</button>'}).join('')+(m.length?'':'<button class="item" data-go="friends"><span><b>Start a group</b>Read together with up to 20 people</span>'+ico2()+'</button>')+'</div>'}
-var PRIV='<div class="bx grey"><h2>Your journal stays private</h2><p style="font:400 16px/1.5 Inter,sans-serif">Friends see your name, your photo, your church if you add it, and which days you’ve finished. They never see what you write.</p></div>';
+function friendsCard(){var a=asked(),m=mine();return'<div><h2>Read with friends</h2>'+a.map(function(g){return'<button class="item" data-go="friends"><span><b>'+esc(first(g.invited_by_name))+' invited you</b>'+esc(g.group_name||'Read together this year')+'</span>'+ico2()+'</button>'}).join('')+m.map(function(g){return'<button class="item" data-go="group/'+esc(g.id)+'"><span><b>'+esc(gname(g))+'</b>'+gline(g)+faces(g)+chDot(g)+'</span>'+ico2()+'</button>'}).join('')+(m.length?'':'<button class="item" data-go="friends"><span><b>Start a group</b>Read together with up to 20 people</span>'+ico2()+'</button>')+'</div>'}
+var PRIV='<div class="bx grey"><h2>Your journal stays private</h2><p style="font:400 16px/1.5 Inter,sans-serif">Friends see your name, your photo, your church if you add it, and which days you’ve finished. They never see what you write in your journal.</p></div>';
 S.friends=function(){return'<div class="top">'+head('today')+'<h1 tabindex="-1" style="font-size:48px">Read with friends</h1></div><div class="pad stack" style="padding-top:8px"><p style="font-size:18px">Start a group of up to 20 people. Everyone joins with the same link, reads the same plan, and sees who’s finished each day.</p>'+
   asked().map(function(g){return'<div class="out stack" style="gap:12px"><p><b>'+esc(g.invited_by_name)+'</b> invited you to '+(g.group_name?'<b>'+esc(g.group_name)+'</b>':'read together')+'.</p><div class="two"><button class="btn" data-yes="'+esc(g.id)+'">Join</button><button class="btn w" data-no="'+esc(g.id)+'">No thanks</button></div></div>'}).join('')+
-  (mine().length?'<div>'+mine().map(function(g){return'<button class="item" data-go="group/'+esc(g.id)+'"><span><b>'+esc(gname(g))+'</b>'+gline(g)+faces(g)+'</span>'+ico2()+'</button>'}).join('')+'</div>':'')+
+  (mine().length?'<div>'+mine().map(function(g){return'<button class="item" data-go="group/'+esc(g.id)+'"><span><b>'+esc(gname(g))+'</b>'+gline(g)+faces(g)+chDot(g)+'</span>'+ico2()+'</button>'}).join('')+'</div>':'')+
   '<button class="btn'+(mine().length?' w':'')+'" data-go="newgroup">'+(mine().length?'Start another group':'Start a group')+'</button><p id="gerr" class="sm" role="alert"></p>'+PRIV+'</div>'};
 function isoIn(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2)}
 function calStart(){var n=new Date();return(n.getFullYear()+(n.getMonth()===11?1:0))+'-01-01'}
@@ -332,7 +338,7 @@ S.rename=function(id){var g=mine().find(function(x){return x.id===id&&x.owner_id
 S.group=function(id){var g=mine().find(function(x){return x.id===id});if(!g)return GR?S.friends():'<div class="top">'+head('today')+'<h1 tabindex="-1" style="font-size:44px">Read with friends</h1></div><div class="pad"><p>We couldn’t open your group. Check your connection and try again.</p></div>';
   var d=gday(g),dd=Math.min(d,365),own=g.owner_id===user.id,p=ppl(g),same=d<1?custom()&&E.settings.fields.start===g.start_date:today()===dd;
   return'<div class="top">'+head('friends')+'<h1 tabindex="-1" style="font-size:44px">'+esc(gname(g))+'</h1><p class="dt" style="margin-top:12px">'+(g.group_name&&p.length>1?esc(gpeople(g))+'<br>':'')+(d<1?'You start together on '+gstart(g):'Your group is on Day '+dd)+'</p>'+(own?'<button class="lnk" style="padding:0" data-go="rename/'+esc(g.id)+'">'+(g.group_name?'Change group name':'Name your group')+'</button>':'')+'</div><div class="pad stack" style="padding-top:0">'+
-  '<div style="">'+p.map(function(m){var on=d>0&&did(g,m.user_id,dd),n=((g.progress||{})[m.user_id]||[]).length,me=m.user_id===user.id;return'<button class="item" data-go="'+(me?'me':'friend/'+esc(g.id)+'/'+esc(m.user_id))+'"><span style="position:relative;flex:none">'+face(m.name,m.photo,52)+(on?'<span style="position:absolute;right:-4px;bottom:-4px;border-radius:50%;box-shadow:0 0 0 2px #fff;transform:scale(.88)">'+tick(true)+'</span>':'')+'</span><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+(me?'You':esc(m.name))+'</b>'+(d<1?'Ready to start':on?'Finished Day '+dd:'Day '+dd+' not finished yet')+'<span class="mut" style="display:block;font-size:14px">'+n+(n===1?' day':' days')+' total</span></span>'+ico2()+'</button>'}).join('')+'</div>'+
+  (CHAT()?'<div>'+chCard(g)+'</div>':'')+'<div style="">'+p.map(function(m){var on=d>0&&did(g,m.user_id,dd),n=((g.progress||{})[m.user_id]||[]).length,me=m.user_id===user.id;return'<button class="item" data-go="'+(me?'me':'friend/'+esc(g.id)+'/'+esc(m.user_id))+'"><span style="position:relative;flex:none">'+face(m.name,m.photo,52)+(on?'<span style="position:absolute;right:-4px;bottom:-4px;border-radius:50%;box-shadow:0 0 0 2px #fff;transform:scale(.88)">'+tick(true)+'</span>':'')+'</span><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+(me?'You':esc(m.name))+'</b>'+(d<1?'Ready to start':on?'Finished Day '+dd:'Day '+dd+' not finished yet')+'<span class="mut" style="display:block;font-size:14px">'+n+(n===1?' day':' days')+' total</span></span>'+ico2()+'</button>'}).join('')+'</div>'+
   (ME&&!ME.photo_url?'<button class="btn w" data-go="me">Add your photo so friends can see you</button>':'')+(p.length<20?'<button class="btn" data-share="'+esc(g.id)+'">Invite friends</button><p class="sm mut" style="margin-top:-12px">Send the same link to everyone. '+(20-p.length)+(p.length===19?' spot':' spots')+' left.</p>':'<p>Your group is full. A group can have 20 people.</p>')+'<div id="glink" hidden><label for="gl" class="sm" style="font-weight:600">Copy this link and send it to your friends</label><input class="in" id="gl" readonly></div><p id="gerr" class="sm" role="status"></p>'+
   (same||d>365?'':'<div class="out stack" style="gap:12px"><p>'+(d<1?'Your group starts Day 1 on '+gstart(g)+'.':'You’re on Day '+today()+'. Your group is on Day '+dd+'.')+' Want to read the same day? Your notes stay where they are.</p><button class="btn w" data-match="'+esc(g.id)+'">Match my group</button></div>')+
   PRIV+'<button class="lnk" style="padding:0;color:#a4161a" data-leave="'+esc(g.id)+'">Leave this group</button></div>'};
@@ -413,6 +419,44 @@ function freshCard(){var t=today(),no=ago(sf().freshNo);if(openDays()<3||(no>=0&
 function freshRow(){var f=from();return f>1?'<p style="margin-top:12px">You’re counting from Day '+f+'.</p><button class="lnk" data-fresh="off" style="padding:0">Count all 365 days</button>':''}
 function freshClick(v){if(v==='no'){change('settings',{fields:{freshNo:iso()}});flush()}else setFrom(v==='on'?today():0);render(true)}
 
+/* ---------- one running conversation per group ---------- */
+/* Not in phone app 1.0: Apple hasn't been told about it there. The website and app 1.1 and later have it. */
+var CHAT=function(){return!window.V365||window.V365.native>=2},CI={blocked:[],groups:{}},CH={},CD={},chT=null,chBusy=false;
+async function chatInfo(){if(!CHAT()||!user||!mine().length)return;var who=user.id;try{var d=await call('my_group_chats');if(user&&user.id===who&&d)CI=d}catch(e){console.error('Chats',e)}}
+function chNew(g){var c=CI.groups[g.id];return CHAT()&&c?c.new:0}
+function chDot(g){var n=chNew(g);return n?'<span style="display:inline-block;margin-top:8px;background:var(--k);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600">'+(n>99?'99+':n)+(n===1?' new message':' new messages')+'</span>':''}
+function chCard(g){if(!CHAT())return'';var c=CI.groups[g.id],l=c&&c.last;return'<button class="item" data-go="chat/'+esc(g.id)+'"><span style="min-width:0;flex:1"><b>Group conversation</b><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(l?esc((l.mine?'You':first(l.name))+': '+l.body):'Say hello to your group')+'</span>'+chDot(g)+'</span>'+ico2()+'</button>'}
+S.chat=function(id){var g=mine().find(function(x){return x.id===id});if(!g||!CHAT())return S.group(id);
+  return'<div class="top" style="padding-bottom:14px">'+head('group/'+id)+'<h1 tabindex="-1" style="font-size:36px;overflow-wrap:anywhere">'+esc(gname(g))+'</h1><p class="sm mut" style="margin-top:8px">Everyone in this group can read this, including anyone who joins later.</p></div><div class="pad ch"><div id="cl" role="log" aria-label="Messages">'+chList(id)+'</div></div><div class="chb"><p id="cerr" class="sm" role="alert"></p><div><textarea class="in" id="cm" rows="1" maxlength="1000" aria-label="Message to your group" placeholder="Message your group">'+esc(CD[id]||'')+'</textarea><button class="btn" data-csend="'+esc(id)+'" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>'};
+function chDay(d){var n=new Date(),y=new Date();y.setDate(y.getDate()-1);return d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+function chList(id){var c=CH[id];if(!c)return'<p class="mut" style="text-align:center;padding:30px 0">Opening your conversation…</p>';if(!c.messages.length)return'<p style="text-align:center;padding:40px 20px">No messages yet. Share what stood out to you today, or how the group can pray for you.</p>';
+  var h=c.more?'<button class="lnk" data-cmore="'+esc(id)+'" style="display:block;margin:0 auto">See earlier messages</button>':'',day='',who='';
+  c.messages.forEach(function(m){var d=new Date(m.at),k=chDay(d),nu=k!==day;if(nu){h+='<p class="sm mut chd">'+k+'</p>';day=k}var f=nu||who!==m.user_id;who=m.user_id;
+    h+='<div class="chm'+(m.mine?' me':'')+(f?' fst':'')+'">'+(m.mine?'':'<span style="width:36px;flex:none">'+(f?face(m.name,m.photo,36):'')+'</span>')+'<div>'+(f&&!m.mine?'<b class="sm">'+esc(m.name)+'</b>':'')+'<button class="chx" data-cmsg="'+esc(m.id)+'" aria-expanded="'+(c.open===m.id)+'">'+esc(m.body)+'</button>'+
+      (c.open===m.id?'<div class="cho"><span class="mut">'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</span>'+(m.can_delete?'<button class="lnk" data-cdel="'+esc(m.id)+'">Delete</button>':'')+(m.mine?'':'<button class="lnk" data-crep="'+esc(m.id)+'">Report</button><button class="lnk" data-cblock="'+esc(m.user_id)+'">Block '+esc(first(m.name))+'</button>')+'</div>':'')+'</div></div>'});return h}
+function chAt(){var r=location.hash.replace(/^#\/?/,'').split('/');return r[0]==='chat'&&$('#cl')?r[1]:''}
+function chDraw(id,down){var l=$('#cl');if(!l||chAt()!==id)return;var e=document.scrollingElement,near=e.scrollHeight-e.scrollTop-e.clientHeight<160;l.innerHTML=chList(id);if(down||near)window.scrollTo(0,e.scrollHeight)}
+async function chLoad(id,down){if(chBusy&&!down)return;chBusy=true;var who=user.id;try{var d=await call('group_chat',{p_group:id});if(!user||user.id!==who)return;var c=CH[id],a=c?c.messages:[],f=d.messages[0],old=d.more&&f?a.filter(function(m){return m.at<f.at}):[],kept=old.length&&a.some(function(m){return m.id===f.id});
+    var nx={messages:(kept?old:[]).concat(d.messages),more:kept?c.more:d.more,open:c&&c.open};if(CI.groups[id])CI.groups[id].new=0;var same=c&&JSON.stringify(c)===JSON.stringify(nx);CH[id]=nx;if(!same||down)chDraw(id,down||!c)}
+  catch(e){console.error('Chat',e);if(/Group not found/.test(e&&e.message)){delete CH[id];await groupsLoad();if(chAt()===id)go('friends')}else if(!CH[id]&&chAt()===id)$('#cl').innerHTML='<div class="stack" style="text-align:center;padding:30px 0"><p>We couldn’t open your conversation. Check your connection and try again.</p><button class="btn w" data-cretry="'+esc(id)+'">Try again</button></div>'}finally{chBusy=false}}
+function chTick(){clearTimeout(chT);var id=chAt();if(!id||!user)return;if(!document.hidden)chLoad(id);chT=setTimeout(chTick,8000)}
+function chGrow(){var t=$('#cm');if(t){t.style.height='auto';t.style.height=Math.min(150,t.scrollHeight+3)+'px'}}
+function chWhy(e){var m=String(e&&e.message||'');return/^(Please reword|Messages can|That’s a lot|Write something|Group not found)/.test(m)?m+'.':'That didn’t go through. Check your connection and try again.'}
+var chTry={};
+function chId(){var a=crypto.getRandomValues(new Uint8Array(16));a[6]=a[6]&15|64;a[8]=a[8]&63|128;return Array.from(a,function(x){return pad(x.toString(16),2)}).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')}
+async function chatClick(D,b){var id=chAt(),c=CH[id],er=$('#cerr');if(er)er.textContent='';try{
+  if(D.csend){var t=$('#cm'),v=t.value.trim();if(!v)return;b.disabled=true;var p=chTry[id];if(!p||p.v!==v)p=chTry[id]={v:v,k:chId()};
+    await call('post_group_message',{p_group:id,p_body:v,p_id:p.k});delete chTry[id];CD[id]='';if(chAt()===id){$('#cm').value='';chGrow()}await chLoad(id,true)}
+  else if(D.cmsg){c.open=c.open===D.cmsg?null:D.cmsg;chDraw(id)}
+  else if(D.cretry)await chLoad(id,true);
+  else if(D.cmore){b.disabled=true;var e=document.scrollingElement,h=e.scrollHeight,o=await call('group_chat',{p_group:id,p_before:c.messages[0].at});c=CH[id];c.messages=o.messages.concat(c.messages);c.more=o.more;if(chAt()===id){$('#cl').innerHTML=chList(id);window.scrollTo(0,e.scrollTop+e.scrollHeight-h)}}
+  else if(D.cdel){if(confirm('Delete this message for everyone?')){await call('delete_group_message',{p_message:D.cdel});chCut(id,function(m){return m.id!==D.cdel})}}
+  else if(D.crep){if(confirm('Report this message? We’ll read it and decide what to do. You won’t see it anymore.')){await call('report_group_message',{p_message:D.crep});chCut(id,function(m){return m.id!==D.crep});er.textContent='Thank you. We’ll look at that message.'}}
+  else if(D.cblock){if(confirm('Block this person? You won’t see their messages. They won’t be told.')){await call('block_group_member',{p_user:D.cblock,p_on:true});CI.blocked.push(D.cblock);chCut(id,function(m){return m.user_id!==D.cblock});er.textContent='Blocked. You can undo this on their page in the group.'}}
+  else if(D.cunblock||D.cblock2){var on=!!D.cblock2,u=D.cunblock||D.cblock2;if(on&&!confirm('Block this person? You won’t see their messages. They won’t be told.'))return;await call('block_group_member',{p_user:u,p_on:on});CI.blocked=CI.blocked.filter(function(x){return x!==u});if(on)CI.blocked.push(u);CH={};render(true)}
+  }catch(e){console.error(e);er=$('#cerr')||$('#gerr');if(er)er.textContent=chWhy(e)}finally{b.disabled=false}}
+function chCut(id,f){var c=CH[id];if(c)c.messages=c.messages.filter(f);chDraw(id)}
+
 /* ---------- this week on Today, and days in the Bible on Profile ---------- */
 /* Sunday to Saturday, to look at only (not buttons). A box is checked only if the app was opened on that date. Catching up on a missed reading never checks one */
 function weekRow(){var now=new Date(),w=now.getDay(),n=0,h='',names=[];
@@ -439,8 +483,9 @@ function render(still){
   var r=location.hash.replace(/^#\/?/,'').split('/'),s=S.hasOwnProperty(r[0])?r[0]:'today';
   if(joinCode())s='join';else if(!(E.settings&&E.settings.fields.mode))s='pace';
   app.innerHTML=S[s](r[1],r[2]);
-  nav(s==='pace'||s==='join'?null:{day:'today',month:'plan',year:'plan',soap:'today',note:'notes',delete:'profile',friends:'today',group:'today',friend:'today',newgroup:'today',rename:'today',me:'profile'}[s]||s);
-  document.querySelectorAll('textarea').forEach(grow);label();if(!still)window.scrollTo(0,0);
+  document.body.classList.toggle('inch',s==='chat'&&!!$('#cm'));nav(s==='pace'||s==='join'||s==='chat'?null:{day:'today',month:'plan',year:'plan',soap:'today',note:'notes',delete:'profile',friends:'today',group:'today',friend:'today',newgroup:'today',rename:'today',me:'profile'}[s]||s);
+  document.querySelectorAll('textarea[data-k]').forEach(grow);label();if(!still)window.scrollTo(0,0);
+  clearTimeout(chT);if(s==='chat'&&$('#cl')){chGrow();if(!still)window.scrollTo(0,document.scrollingElement.scrollHeight);chTick()}
   if(s==='plan'&&$('#now'))$('#now').scrollIntoView({block:'center'});
   document.title=(($('h1')||{}).textContent||'Journal')+' | 365 Days with Jesus';
   var h=$('h1');if(h&&!still&&render.n++)h.focus({preventScroll:true});
@@ -448,13 +493,14 @@ function render(still){
 render.n=0;
 function grow(t){t.style.height='auto';t.style.height=Math.max(108,Math.ceil(t.scrollHeight/36)*36)+'px'}
 window.addEventListener('hashchange',function(){flush();render()});
-document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t)}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t)}else if(t.id==='cm'){CD[chAt()]=t.value;chGrow()}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
 document.addEventListener('change',function(e){if(e.target.name==='gs'){$('#gd').hidden=e.target.value!=='date';return}if(e.target.id==='alt'){alPick(e.target);return}if(e.target.id==='pf'){photoPick(e.target);return}var r=e.target.dataset.read;if(r){r=r.split('|');change(dk(+r[0]),{fields:{['read'+(+r[1]+1)]:e.target.checked}})}});
 document.addEventListener('click',async function(e){
   var b=e.target.closest('button');if(!b)return;var D=b.dataset;
   if(D.alert)alClick(D.alert);
   else if(D.msgs)msgClick(D.msgs);
   else if(D.fresh)freshClick(D.fresh);
+  else if(D.csend||D.cmsg||D.cretry||D.cmore||D.cdel||D.crep||D.cblock||D.cunblock||D.cblock2)chatClick(D,b);
   else if(D.rename||D.savename||D.nophoto||D.newg||D.share||D.join||D.nojoin||D.rejoin||D.yes||D.no||D.match||D.leave||D.kick)friendsClick(D,b);
   else if(D.go)go(D.go);
   else if(D.done){var n=+D.done,k=dk(n),on=!(E[k]&&E[k].done),f={};if(on)C.days[n-1].readings.forEach(function(_,i){f['read'+(i+1)]=true});change(k,{fields:f,done:on});flush();dayOut(n,on);if(on&&hasText(k))go('note/'+k);else if(on)go('today');else render()}
