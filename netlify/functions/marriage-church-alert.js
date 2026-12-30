@@ -12,7 +12,7 @@
 //   MARRIAGE_PAYMENT_FUNCTION_SECRET  lets the database know it is us (see marriage-stripe-webhook.js)
 const SUPABASE_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C';
-const FROM_EMAIL = 'Marriage Safeguards <approvals@mail.followingjesus.com>';
+const FROM_EMAIL = 'Marriage Safeguards <hello@marriagesafeguards.com>';
 const DASHBOARD = 'https://marriagesafeguards.com/marriagedashboard';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

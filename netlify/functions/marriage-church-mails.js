@@ -16,7 +16,7 @@ async function send(a, key) {
     // The key stops a second copy if we have to try this email again.
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `mgm-${a.id}` },
     body: JSON.stringify({
-      from: `"Marriage Safeguards for ${from || 'your church'}" <approvals@mail.followingjesus.com>`,
+      from: `"Marriage Safeguards for ${from || 'your church'}" <hello@marriagesafeguards.com>`,
       to: a.email, reply_to: a.reply || 'info@followingjesusbook.com', subject: m.subject, html: m.html, text: m.text,
       ...(m.stop && { headers: { 'List-Unsubscribe': `<${m.stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
     })
