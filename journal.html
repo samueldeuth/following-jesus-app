@@ -574,5 +574,25 @@ window.FJ365={back:async function(code){var m=$('#inerr');if(!code){if(m)m.textC
 boot();
 })();
 </script>
+<script>
+/* "Get the app" card for phone browsers. Never in the phone app (V365 is only set there), on a computer, or once
+   it's on the home screen. It waits until that phone's store has the app. "Not now" hides it for 14 days. */
+(function(){try{
+  if(window.V365||window.Capacitor||window.GO365||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);if(!ios&&!/Android/i.test(ua))return;
+  var K='fj_365_getapp',hide=function(){try{localStorage.setItem(K,String(Date.now()+14*864e5))}catch(e){}};
+  try{if(Date.now()<+localStorage.getItem(K))return}catch(e){}
+  fetch('/.netlify/functions/days365-stores').then(function(r){return r.json()}).then(function(s){var url=ios?s.ios:s.android;if(url)setTimeout(function(){show(url)},1500)}).catch(function(){});
+  function show(url){
+    var f=document.activeElement;if((f&&/^(TEXTAREA|INPUT)$/.test(f.tagName))||document.querySelector('dialog[open]'))return setTimeout(function(){show(url)},4000);
+    var d=document.createElement('div');d.id='getapp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Get the 365 Days app');
+    d.innerHTML='<style>#getapp{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:0 12px calc(12px + env(safe-area-inset-bottom));transform:translateY(115%);transition:transform .35s ease}#getapp.up{transform:none}#getapp>div{position:relative;max-width:480px;margin:0 auto;background:#fff;border-radius:28px;padding:20px;box-shadow:0 8px 44px rgba(0,0,0,.34)}#getapp .r{display:flex;gap:14px;align-items:center;padding-right:34px;margin-bottom:16px}#getapp img{width:60px;height:60px;border-radius:15px;flex:none}#getapp b{display:block;font:700 20px/1.1 Arimo,Arial,sans-serif;letter-spacing:-.025em;margin-bottom:4px}#getapp a{text-decoration:none}#getapp .n{display:block;width:100%;min-height:44px;margin:4px 0 -8px;text-align:center;font-size:15px;color:#4a4a4a}#getapp .x{position:absolute;top:8px;right:10px;width:44px;height:44px;text-align:center;font-size:26px;line-height:1;color:#4a4a4a}@media(prefers-reduced-motion:reduce){#getapp{transition:none}}</style>'+
+      '<div><button class="x" aria-label="Close" data-track="365 app card: close">&times;</button><div class="r"><img src="/assets/365-days/icon.png" alt=""><p class="sm"><b>Get the 365 Days app</b>Daily reminders, and it works without internet. Sign in and your notes are there.</p></div><a class="btn" href="'+url+'" data-track="365 app card: open store">'+(ios?'Get it on the App Store':'Get it on Google Play')+'</a><button class="n" data-track="365 app card: not now">Not now</button></div>';
+    document.body.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('up')})});
+    d.addEventListener('click',function(e){var t=e.target;if(t.closest('a'))return hide();if(!t.closest('button'))return;hide();d.classList.remove('up');setTimeout(function(){d.remove()},400)});
+    if(!window.__fjTrack){var j=document.createElement('script');j.src='/fj-track.js';document.head.appendChild(j)}
+  }
+}catch(e){}})();
+</script>
 </body>
 </html>
