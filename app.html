@@ -2285,6 +2285,8 @@
 #discipleModal .prof2 .prof-field input[type=text] { width:100%; box-sizing:border-box; border:0; background:transparent; padding:0; margin:0; font-family:inherit; font-size:17px; font-weight:700; color:var(--black); outline:none; border-radius:0; }
 #discipleModal .prof2 .prof-save { display:block; width:100%; margin-top:16px; padding:17px; border:0; border-radius:20px; background:#0c0c0d; color:#fff; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
 #discipleModal .prof2 .prof-delete { display:block; width:100%; padding:16px; border:0; border-radius:20px; background:#fff; color:#b91c1c; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+#discipleModal .prof-legal { margin:20px 0 8px; text-align:center; font-size:13px; line-height:1.4; color:#6d6b66; }
+#discipleModal .prof-legal a { display:inline-block; padding:10px 6px; color:#6d6b66; text-decoration:underline; }
 #discipleModal .prof2 .prof-note { font-size:13px; line-height:1.45; color:#6d6b66; margin:12px 4px 0; }
 
 /* ---------- Share the Good News: white background, same pattern as
@@ -5468,6 +5470,16 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     await renderDiscipleshipApp();
   }
 
+  // Policy links at the bottom of Profile, signed in or out. Apple requires the
+  // privacy policy to be reachable from inside the app. The phone apps show their
+  // own "< App" back button on these pages.
+  const LEGAL_LINKS_HTML = `
+      <p class="prof-legal">
+        <a href="https://followingjesus.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> &middot;
+        <a href="https://followingjesus.com/terms" target="_blank" rel="noopener">Terms</a> &middot;
+        <a href="https://followingjesus.com/support" target="_blank" rel="noopener">Support</a>
+      </p>`;
+
   function renderAccountStep() {
     if (!skipNextDiscipleHistoryPush && window.location.hash.replace('#', '') !== 'disciple') {
       history.pushState({ discipleHash: 'disciple' }, '', '#disciple');
@@ -5483,6 +5495,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         Continue with Google
       </button>
       <p class="dm-p" style="margin-top:14px; color:rgba(10,10,10,0.72);">Making disciples through the app starts with a quick, secure sign-in — no separate password to create, and it works with any email address you already use (Yahoo, Outlook, iCloud, anything), not just Gmail. Everything else in the app stays free to use with no account needed.</p>
+      ${LEGAL_LINKS_HTML}
     `;
     document.getElementById('appleAuthBtn').onclick = handleAppleAuth;
     document.getElementById('googleAuthBtn').onclick = handleGoogleAuth;
@@ -6006,6 +6019,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       <div style="height:16px;"></div>`;
       })()}
       </div>
+      ${LEGAL_LINKS_HTML}
       </div>
 
     `;
