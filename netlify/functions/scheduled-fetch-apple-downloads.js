@@ -89,6 +89,37 @@ async function getAppleCredentials() {
 // just this app's rows from anyone else's under the same account.
 const OUR_APPLE_ID = '1460179217';
 
+// 365 Days with Jesus is in the same Apple account, so its numbers are in the same
+// report. They go in their own table (days365_downloads, shown on /365-admin) and
+// are never added to the Following Jesus numbers.
+const DAYS365_APPLE_ID = '6853965246';
+const DAYS365_FIRST_DAY = '2026-12-29'; // the day it was sent to Apple
+const UPDATE_TYPES = new Set(['7', '7F', '7T', 'F7']);
+let days365Rows = [];
+function noteDays365(dateStr, n, now) {
+  if (dateStr < DAYS365_FIRST_DAY) return;
+  days365Rows.push({ platform: 'ios', stat_date: dateStr, new_installs: n.first, reinstalls: n.again, updates: n.updates, fetched_at: now });
+}
+// Never throws: a problem here must not stop the Following Jesus numbers.
+async function saveDays365() {
+  if (!days365Rows.length) return;
+  try {
+    const response = await fetch(`${process.env.SUPABASE_URL}/rest/v1/days365_downloads?on_conflict=platform,stat_date`, {
+      method: 'POST',
+      headers: {
+        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify(days365Rows)
+    });
+    if (!response.ok) console.error(`365 Days downloads were not saved (${response.status}): ${await response.text()}`);
+  } catch (e) {
+    console.error('365 Days downloads were not saved:', e.message);
+  }
+}
+
 function base64url(input) {
   return Buffer.from(input).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -180,6 +211,7 @@ async function fetchDay(jwt, vendor, dateStr) {
   // Apple omits the report entirely on days with zero activity, so a 404
   // means zero downloads, not an error.
   if (response.status === 404) {
+    noteDays365(dateStr, { first: 0, again: 0, updates: 0 }, now);
     return { platform: 'ios', stat_date: dateStr, downloads: 0, new_installs: 0, reinstalls: 0, fetched_at: now };
   }
   if (!response.ok) {
@@ -201,8 +233,16 @@ async function fetchDay(jwt, vendor, dateStr) {
   }
 
   let total = 0, firstTime = 0, reDownloads = 0;
+  const n365 = { first: 0, again: 0, updates: 0 };
   for (let i = 1; i < lines.length; i++) {
     const cols = lines[i].split('\t');
+    if (cols[appleIdCol] === DAYS365_APPLE_ID) {
+      const u = parseInt(cols[unitsCol], 10) || 0, t = (cols[typeCol] || '').trim();
+      if (FIRST_TIME_TYPES.has(t)) n365.first += u;
+      else if (REDOWNLOAD_TYPES.has(t)) n365.again += u;
+      else if (UPDATE_TYPES.has(t)) n365.updates += u;
+      continue;
+    }
     if (cols[appleIdCol] !== OUR_APPLE_ID) continue;
     const units = parseInt(cols[unitsCol], 10) || 0;
     const type = (cols[typeCol] || '').trim();
@@ -210,10 +250,12 @@ async function fetchDay(jwt, vendor, dateStr) {
     if (FIRST_TIME_TYPES.has(type)) firstTime += units;
     else if (REDOWNLOAD_TYPES.has(type)) reDownloads += units;
   }
+  noteDays365(dateStr, n365, now);
   return { platform: 'ios', stat_date: dateStr, downloads: total, new_installs: firstTime, reinstalls: reDownloads, fetched_at: now };
 }
 
 exports.handler = async () => {
+  days365Rows = [];
   try {
     const creds = await getAppleCredentials();
     const jwt = buildAppleJwt(creds);
@@ -250,6 +292,7 @@ exports.handler = async () => {
     }
 
     if (rows.length) await upsertDownloadStat(rows);
+    await saveDays365();
 
     // If Apple refused every day we asked for, that is a real failure (for example
     // an agreement that needs signing), not "nothing to update".

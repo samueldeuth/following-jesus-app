@@ -11,7 +11,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 :focus-visible{outline:3px solid #c89b3c;outline-offset:2px}
 header{background:var(--k);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 24px 18px}header>div{max-width:1032px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}header a{font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center}
 main{max-width:1080px;margin:auto;padding:28px 24px 72px}
-.nums{display:grid;grid-template-columns:repeat(5,1fr);border-top:3px solid var(--k);border-bottom:1px solid var(--l)}.nums div{padding:16px 14px 16px 0}.n{font-size:42px;letter-spacing:-.04em;display:block}.sm{font-size:14px}.mut{color:var(--g)}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);border-top:3px solid var(--k);border-bottom:1px solid var(--l)}.nums div{padding:16px 14px 16px 0}.n{font-size:42px;letter-spacing:-.04em;display:block}.sm{font-size:14px}.mut{color:var(--g)}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;margin-top:40px}section>h2{margin-bottom:14px}
 form{display:grid;gap:18px}label.t{font-weight:600;display:block;margin-bottom:6px}
 .in{width:100%;min-height:48px;padding:11px 12px;border:1.5px solid #8a8a8a;border-radius:0;background:#fff;font-size:16px;line-height:1.45;appearance:none;-webkit-appearance:none}textarea.in{min-height:104px;resize:vertical;display:block}
@@ -39,7 +39,7 @@ async function load(){
   if(!s){$('#app').innerHTML='<h2>Sign in first</h2><p style="margin-top:8px">Sign in on the <a href="/admin-dashboard">main dashboard</a>, then come back to this page.</p>';return}
   var r=await sb.rpc('days365_admin');
   if(r.error){$('#app').innerHTML='<h2>'+(/Not authorized/.test(r.error.message)?'This account can’t open the dashboard':'The dashboard didn’t load')+'</h2><p style="margin-top:8px">'+(/Not authorized/.test(r.error.message)?'Sign in on the <a href="/admin-dashboard">main dashboard</a> with your admin account.':'Refresh the page to try again.')+'</p>';return}
-  D=r.data;if(!$('#f'))page();fill();reports();
+  D=r.data;if(!$('#f'))page();fill();reports();downloads();
 }
 // messages someone in a reading group reported. No other group messages can be read here
 async function reports(){
@@ -47,13 +47,21 @@ async function reports(){
   b.innerHTML=r.error?'<p class="msg bad">Reported messages didn’t load. Refresh to try again.</p>':'<h2>Reported messages</h2>'+L.map(function(x){return'<div class="row" style="flex-wrap:wrap"><div style="flex:1 1 300px"><b style="white-space:pre-wrap">'+esc(x.body)+'</b><span class="sm mut">'+esc(x.from||'No name')+(x.group?' in '+esc(x.group):'')+', reported by '+many(x.times,'person','people')+', '+when(x.at)+(x.up?'':'. Already deleted.')+'</span></div><div style="display:flex;gap:18px">'+(x.up?'<button class="lnk" data-rm="'+esc(x.id)+'">Remove it</button>':'')+'<button class="lnk" data-keep="'+esc(x.id)+'">'+(x.up?'Keep it':'Done')+'</button></div></div>'}).join('');
   b.onclick=async function(e){var t=e.target.closest('[data-rm],[data-keep]');if(!t)return;t.disabled=true;var z=await sb.rpc('days365_report_done',{p_message:t.dataset.rm||t.dataset.keep,p_remove:!!t.dataset.rm});if(z.error){t.disabled=false;t.textContent='Try again';return}reports()};
 }
+// App Store downloads. Apple's numbers arrive about two days later
+async function downloads(){
+  var r=await sb.rpc('days365_download_stats'),d=r.data,N=function(x){return Number(x).toLocaleString('en-US')},day=function(s){return new Date(s+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})};
+  if(r.error||!d){console.error(r.error);$('#dl').innerHTML='<p class="msg bad">Downloads didn’t load. Refresh to try again.</p>';return}
+  $('#dn').textContent=N(d.total);var any=d.total+d.again>0;
+  $('#dl').innerHTML=!any?'<p>None yet. Downloads show up here about two days after they happen, once Apple releases the app.</p>':'<p class="sm mut" style="margin-bottom:26px">New people each day. Numbers from Apple through '+day(d.through)+'.</p><div class="ch" role="img" aria-label="'+d.chart.map(function(c){return day(c.d)+': '+c.n}).join(', ')+'">'+(function(m){return d.chart.map(function(c){return'<div style="height:'+(c.n/m*82)+'%">'+(c.n?'<span>'+N(c.n)+'</span>':'')+'</div>'}).join('')})(Math.max.apply(null,d.chart.map(function(c){return c.n}).concat(1)))+'</div><div class="dx" aria-hidden="true">'+d.chart.map(function(c){return'<span>'+new Date(c.d+'T12:00').toLocaleDateString('en-US',{month:'numeric',day:'numeric'})+'</span>'}).join('')+'</div>'+
+    [['Last 7 days',d.week],['Last 30 days',d.month],['All time',d.total],['Downloaded again',d.again]].map(function(x){return'<div class="row"><div>'+x[0]+(x[0]==='Downloaded again'?'<br><span class="sm mut">A new phone, or deleted and put back. Not counted above.</span>':'')+'</div><div><b>'+N(x[1])+'</b></div></div>'}).join('');
+}
 function page(){
   $('#app').innerHTML='<section id="rep" style="margin-bottom:36px" hidden></section><div class="nums" id="nums"></div><div class="cols"><section><h2>Send a message</h2><form id="f" novalidate><div><label class="t" for="ti">Title</label><input class="in" id="ti" maxlength="80" autocomplete="off"></div><div><label class="t" for="bo">Message</label><textarea class="in" id="bo" maxlength="300"></textarea><p class="sm mut" style="margin-top:6px">Phones show about the first 150 characters.</p></div>'+
   '<div><label class="t" for="op">When they tap it, open</label><select class="in" id="op"><option value="#/today">Today’s reading</option><option value="#/week">This week’s devotional</option><option value="#/notes">Their notes</option><option value="link">A web page</option></select><input class="in" id="li" type="url" placeholder="https://" aria-label="Web page link" style="margin-top:10px" hidden></div>'+
   '<div><label class="t" for="wh">When</label><select class="in" id="wh"><option value="now">Now</option><option value="later">Pick a day and time</option></select><div id="lat" style="margin-top:10px" hidden><input class="in" id="at" type="datetime-local" aria-label="Day and time"><p class="sm mut" style="margin-top:6px">Everyone gets it at this time on their own clock. If it’s already past that time where they live, they get it the next day.</p></div></div>'+
   '<div class="two"><button class="btn w" type="button" id="te">Send me a test</button><button class="btn" type="submit" id="go"></button></div><p id="out" role="status" class="msg" hidden></p></form></section>'+
   '<section><h2>How it will look</h2><div class="pv"><div><i aria-hidden="true">365</i><div style="min-width:0"><b id="p1"></b><span id="p2"></span></div></div></div><h2 style="margin-top:34px">Messages</h2><div id="log"></div></section></div>'+
-  '<section class="sec"><h2>Days finished</h2><p class="sm mut" style="margin-bottom:26px">Last 14 days, everyone together</p><div class="ch" id="ch"></div><div class="dx" id="dx" aria-hidden="true"></div></section><section class="sec"><h2>Readers</h2><p class="sm mut">You can see how far people are. You can’t see what they write.</p><div id="ppl"></div></section>';
+  '<section class="sec"><h2>App downloads</h2><div id="dl"></div></section><section class="sec"><h2>Days finished</h2><p class="sm mut" style="margin-bottom:26px">Last 14 days, everyone together</p><div class="ch" id="ch"></div><div class="dx" id="dx" aria-hidden="true"></div></section><section class="sec"><h2>Readers</h2><p class="sm mut">You can see how far people are. You can’t see what they write.</p><div id="ppl"></div></section>';
   $('#f').addEventListener('input',look);$('#f').addEventListener('change',look);$('#f').addEventListener('submit',function(e){e.preventDefault();send(false)});$('#te').addEventListener('click',function(){send(true)});
   $('#log').addEventListener('click',async function(e){var b=e.target.closest('[data-x]');if(!b)return;b.disabled=true;var r=await sb.rpc('days365_cancel',{p_message:b.dataset.x});if(r.error||!r.data)say(r.error?'It wasn’t canceled. Please try again.':'That message already went out.',true);load()});
   look();
@@ -75,7 +83,7 @@ async function send(test){
   say(test?'Test sent. It should reach your phone in a few seconds.':j.scheduled?'Scheduled.':'Sending now.');load();setTimeout(load,6000);setTimeout(load,20000);
 }
 function fill(){
-  $('#nums').innerHTML=[[D.readers,'readers'],[D.today,'here today'],[D.week,'here this week'],[D.days,'days finished'],[D.in_groups,'reading in '+many(D.groups,'group','groups')]].map(function(x){return'<div><span class="n">'+Number(x[0]).toLocaleString('en-US')+'</span><span class="sm">'+x[1]+'</span></div>'}).join('');btn();
+  $('#nums').innerHTML=[[D.readers,'readers'],[D.today,'here today'],[D.week,'here this week'],[D.days,'days finished'],[D.in_groups,'reading in '+many(D.groups,'group','groups')]].map(function(x){return'<div><span class="n">'+Number(x[0]).toLocaleString('en-US')+'</span><span class="sm">'+x[1]+'</span></div>'}).join('')+'<div><span class="n" id="dn">'+(($('#dn')||{}).textContent||'–')+'</span><span class="sm">app downloads</span></div>';btn();
   $('#log').innerHTML=D.messages.map(function(m){var st=m.status==='canceled'?'Canceled':m.status==='scheduled'?(m.sent?'Going out, '+many(m.sent,'phone','phones')+' so far':'Scheduled for '+local(m.local_at)):m.status==='sending'?'Sending':'Reached '+many(m.sent,'phone','phones')+(m.failed?', missed '+m.failed:'');
     return'<div class="row"><div><b>'+esc(m.title)+'</b><span class="sm">'+esc(m.body)+'</span><br><span class="sm mut">'+(m.test?'Test. ':'')+st+(m.status==='sent'?'. '+when(m.created_at):'')+'</span></div><div>'+(m.status==='scheduled'?'<button class="lnk" data-x="'+esc(m.id)+'">Cancel</button>':'')+'</div></div>'}).join('')||'<p class="mut">Nothing sent yet.</p>';
   var mx=Math.max.apply(null,D.chart.map(function(c){return c.n}).concat(1));
