@@ -24,6 +24,11 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
 @media(max-width:480px){#over .hero .btn,#over .last .btn{min-width:0;flex:1 1 0;padding-inline:8px;white-space:nowrap}#over .hero .go,#over .last .go{flex-wrap:nowrap}}
 @media(max-width:359px){.over header{padding-inline:14px}.over header .brand{font-size:20px}#in{padding:8px 14px}#over .hero .btn,#over .last .btn{font-size:15px}}
 
+/* A light haze behind the words, so they stay readable wherever the photo's hills or couple fall. It follows the text at every size. */
+.hero,.last{position:relative;overflow:hidden;isolation:isolate}.hero .w,.last .w{position:relative}
+.hero .w::before,.last .w::before{content:"";position:absolute;z-index:-1;inset:-120px -40px -56px;background:var(--haze);opacity:.86;-webkit-mask:linear-gradient(#000 calc(100% - 100px),transparent);mask:linear-gradient(#000 calc(100% - 100px),transparent)}
+#over .hero p,#over .last .lead{color:var(--ink)}
+
 /* Slanted red panel from the back of the book */
 .promise{background:var(--red);color:#fff;clip-path:polygon(0 clamp(24px,5vw,72px),100% 0,100% 100%,0 100%);margin-top:calc(-1*clamp(24px,5vw,72px));padding:clamp(76px,11vw,150px) 0 clamp(52px,7vw,88px)}
 .promise blockquote{font:400 clamp(31px,4.7vw,54px)/1.13 var(--serif);margin:0;max-width:19em;text-wrap:balance}
@@ -86,6 +91,7 @@ body:not(.over) #over,body:not(.over) #in,.over main{display:none}
  .us blockquote{font-size:26px}
  .pair{grid-template-columns:1fr 1.25fr;gap:80px}
  .last{background:#e4e3de url(wide.jpg) 78% 100%/cover no-repeat;text-align:left;padding:96px 0 230px}
+ .hero .w::before,.last .w::before{inset:-120px 30% -110px -50vw;-webkit-mask:linear-gradient(#000 calc(100% - 150px),transparent),linear-gradient(90deg,#000 calc(100% - 340px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 calc(100% - 150px),transparent) intersect,linear-gradient(90deg,#000 calc(100% - 340px),transparent)}
  .last h2,.last .lead{margin-left:0!important}.last h2{max-width:13em}.last .lead{max-width:25em}.last .go{justify-content:flex-start}
 }
 

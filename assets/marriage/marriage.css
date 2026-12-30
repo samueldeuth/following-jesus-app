@@ -2,7 +2,7 @@
 @font-face{font-family:"EB Garamond";src:url(eb-garamond-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Arimo;src:url(arimo-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Arimo;src:url(arimo-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--ink:#2b2622;--mute:#66564d;--line:#d8d3cb;--bg:#eeefea;--red:#c04126;--redtext:#a63720;--taupe:#84705f;--tint:#e6ddd7;--edge:#a89b91;--serif:"EB Garamond",Garamond,Georgia,serif;--sans:"Helvetica Neue",Helvetica,Arimo,Arial,sans-serif}
+:root{--ink:#2b2622;--mute:#66564d;--line:#d8d3cb;--bg:#eeefea;--red:#c04126;--redtext:#a63720;--taupe:#84705f;--tint:#e6ddd7;--edge:#a89b91;--haze:#f1f0ec;--serif:"EB Garamond",Garamond,Georgia,serif;--sans:"Helvetica Neue",Helvetica,Arimo,Arial,sans-serif}
 [hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans)}
 
@@ -66,17 +66,24 @@ summary{cursor:pointer;font:400 23px var(--serif)}.sub{border-top:1px solid var(
 
 /* Couple's home page: names over the hillside photo */
 .couple{margin:-28px -18px 20px;padding:30px 22px 0;min-height:330px;background:#e2e1dc url(banner.jpg) 28% 100%/cover;text-align:center}
-.couple h1{font-size:42px;margin:0 0 4px}.couple p{color:#4f423a}
+.couple:not(:empty){background:linear-gradient(#f1f0ece0 88px,#f1f0ec00 132px),#e2e1dc url(banner.jpg) 28% 100%/cover}
+.couple h1{font-size:42px;margin:0 0 4px}.couple p{color:var(--ink)}
 
-/* Welcome page: the book cover beside the sign-in form */
+/* Welcome page: the book cover beside the sign-in form. The light haze over the photo keeps the words readable;
+   from 600px the wide photo is used, because the tall one puts the couple behind the words there. */
 .cover header{display:none}.cover main{max-width:none;padding:0}
-.art{position:relative;min-height:max(600px,92svh);padding:52px 20px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#dedcd7 url(hero.jpg) 50% 100%/cover}
+.art{position:relative;min-height:max(600px,92svh);padding:52px 20px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(#f1f0ece0 170px,#f1f0ec00 300px),#dedcd7 url(hero.jpg) 50% 100%/cover}
 .art .lockup{font-size:min(52px,13.4vw)}.art .tagline{font:400 24px/1.25 var(--serif);max-width:15em;margin:20px 0 12px;text-wrap:balance}.art .from{color:var(--redtext);font-size:15px;max-width:18em;margin:0;text-wrap:balance}
 .art .btn{margin-top:auto;width:100%;max-width:420px}
 .panel{max-width:560px;margin:0 auto;padding:36px 18px 48px}
+@media(min-width:600px){.art{background:linear-gradient(#f1f0ece0 34%,#f1f0ec00 60%),#e4e3de url(wide.jpg) 100% 100%/cover}}
+@media(min-width:600px) and (max-width:899px){
+ .cover .art{min-height:470px;padding:56px 40px 32px;align-items:flex-start;text-align:left;background:linear-gradient(90deg,#f1f0ece6 38%,#f1f0ec00 72%),#e4e3de url(wide.jpg) 78% 100%/cover}
+ .art .tagline{font-size:27px;max-width:12em}.art .btn{text-align:center}
+}
 @media(min-width:900px){
  .cover main{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 70px)}
- .art{min-height:0;padding-top:9vh}.art .lockup{font-size:clamp(58px,5.6vw,84px)}.art .tagline{font-size:30px}.art .btn{display:none}
+ .art{min-height:0;padding-top:7vh}.art .lockup{font-size:clamp(50px,min(5.6vw,8.6vh),84px)}.art .tagline{font-size:30px}.art .btn{display:none}
  .panel{align-self:center;width:100%;padding:48px 32px}.cover footer{padding-top:20px}
  .couple{margin:-28px 0 20px;min-height:320px}
 }
