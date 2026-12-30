@@ -59,7 +59,7 @@ textarea,.in{display:block;width:100%;border:1.5px solid #8a8a8a;border-radius:0
 .pre{white-space:pre-line;font-size:17px;overflow-wrap:anywhere}
 .wk{background:var(--k);color:#fff;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 12px;font-weight:700;font-size:14px;margin-top:16px}
 .dr{display:grid;grid-template-columns:24px 40px minmax(0,1fr);align-items:center;width:100%;min-height:48px;border-bottom:1px solid var(--l);font-size:14px;gap:6px}.dr i{width:16px;height:16px;border:1.5px solid var(--k)}.dr.on i{background:var(--k)}.dr.now{background:#ececec}
-.wkr{display:flex;justify-content:space-between;margin:18px -6px 0}.wkr button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;min-height:44px;color:#d0d0d0;font-size:13px;font-weight:600}.wkr i{width:32px;height:32px;border-radius:50%;border:1.5px solid #7d7d7d;display:grid;place-items:center}.wkr .now i{border:2.5px solid #fff}.wkr .now{color:#fff}.wkr .on i{background:#fff;border-color:#fff;color:var(--k)}
+.wkr{display:flex;justify-content:space-between;margin:18px -6px 0}.wkr button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;min-height:44px;color:#d0d0d0;font-size:13px;font-weight:600}.wkr button:disabled{opacity:.45}.wkr i{width:32px;height:32px;border-radius:10px;border:1.5px solid #7d7d7d;display:grid;place-items:center}.wkr .now i{border:2.5px solid #fff}.wkr .now{color:#fff}.wkr .on i{background:#fff;border-color:#fff;color:var(--k)}
 .st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st .big{font-size:40px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#050505;color:#c9c9c9;padding-bottom:env(safe-area-inset-bottom);z-index:5}nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}nav button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}nav svg{stroke-width:1.6;width:22px;height:22px}nav [aria-current]{color:#d8ac4e}
 dialog{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;height:100%;max-height:100%;background:#fff;color:var(--k)}dialog::backdrop{background:rgba(0,0,0,.6)}.rb{font-size:19px;line-height:1.7}.rb sup{font-size:12px;font-weight:700;margin-right:4px}.rb h2{margin:26px 0 8px}
@@ -182,8 +182,9 @@ function dnum(y,m,d){return Math.round(Date.UTC(y,m,d)/864e5)}
 function today(){
   var n=new Date(),y=n.getFullYear(),s=E.settings&&E.settings.fields||{},t=dnum(y,n.getMonth(),n.getDate());
   if(s.mode==='custom'&&/^\d{4}-\d\d-\d\d$/.test(s.start||'')){var a=s.start.split('-').map(Number);return Math.max(1,Math.min(365,t-dnum(a[0],a[1]-1,a[2])+1))}
-  var d=t-dnum(y,0,1)+1,leap=new Date(y,1,29).getMonth()===1;if(leap&&d>=60)d--;return d;
+  return yday(n);
 }
+function yday(n){var y=n.getFullYear(),d=dnum(y,n.getMonth(),n.getDate())-dnum(y,0,1)+1;return new Date(y,1,29).getMonth()===1&&d>=60?d-1:d}
 function iso(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1,2)+'-'+pad(n.getDate(),2)}
 function custom(){return E.settings&&E.settings.fields.mode==='custom'}
 function dateOf(d){
@@ -414,10 +415,12 @@ function freshClick(v){if(v==='no'){change('settings',{fields:{freshNo:iso()}});
 
 /* ---------- this week on Today, and days in the Bible on Profile ---------- */
 function isDone(d){return!!(E[dk(d)]&&E[dk(d)].done)}
-function weekRow(t){var w=C.days[t-1].week,ds=C.weeks[w-1].days,a=ds[0],b=ds[ds.length-1],n=0,h='',now=new Date();
-  for(var d=a;d<=b;d++){var on=isDone(d),dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d-t),L=dt.toLocaleDateString('en-US',{weekday:'long'});if(on)n++;
-    h+='<button data-go="day/'+d+'" class="'+(on?'on':'')+(d===t?' now':'')+'" aria-label="'+L+', Day '+d+(on?', finished':d===t?', today':'')+'"><i aria-hidden="true">'+(on?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i><span aria-hidden="true">'+L[0]+'</span></button>'}
-  return{h:'<div class="wkr">'+h+'</div>',t:n===b-a+1?'Every day this week':n?n+(n===1?' day':' days')+' this week':t===a?'A new week with Jesus':''}}
+/* Sunday to Saturday, one box for each date. Dates outside the person's plan are empty boxes */
+function weekRow(t){var now=new Date(),w=now.getDay(),n=0,h='';
+  for(var i=0;i<7;i++){var o=i-w,dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),d=o?custom()?t+o:yday(dt):t,L=dt.toLocaleDateString('en-US',{weekday:'long'}),
+      off=d<1||d>365||(o>0&&d<t),on=!off&&isDone(d);if(on)n++;
+    h+='<button'+(off?' disabled':' data-go="day/'+d+'"')+' class="'+(on?'on':'')+(o?'':' now')+'" aria-label="'+L+(off?'':', Day '+d)+(on?', finished':'')+(o?'':', today')+'"><i aria-hidden="true">'+(on?'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i><span aria-hidden="true">'+L[0]+'</span></button>'}
+  return{h:'<div class="wkr">'+h+'</div>',t:n===7?'Every day this week':n?n+(n===1?' day':' days')+' this week':w?'':'A new week with Jesus'}}
 /* one mark for each date the app is opened. Each date is its own field, so two phones never erase each other */
 var OP=/^o\d{8}$/;
 function openMark(){if(!user||!ready)return;var k='o'+iso().replace(/-/g,'');if(sf()[k]!=='1')change('settings',{fields:{[k]:'1'}})}
