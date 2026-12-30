@@ -17,6 +17,7 @@ const crypto = require('crypto');
 const fcm = require('./lib/fcm');
 const store = require('./lib/push-store');
 const { runSlot, runCampaignNow } = require('./lib/push-dispatch');
+const { run365 } = require('./lib/days365-push');
 
 function secretOk(headers, expected) {
   if (!expected) return false;
@@ -31,6 +32,17 @@ exports.handler = async (event) => {
 
   let body = {};
   try { body = JSON.parse(event.body || '{}'); } catch (e) { /* treat as empty */ }
+
+  // The 365 Days with Jesus app: its own messages and phones
+  if (body.days365MessageId) {
+    try { console.log('[365 push]', JSON.stringify(await run365({ onlyId: body.days365MessageId, store, fcm }))); }
+    catch (e) { console.error('[365 push] failed:', e); }
+    return { statusCode: 202, body: 'accepted' };
+  }
+  if (!body.campaignId) {
+    try { const r = await run365({ store, fcm, budgetMs: 2 * 60 * 1000 }); if (r.length) console.log('[365 push]', JSON.stringify(r)); }
+    catch (e) { console.error('[365 push] failed:', e); }
+  }
 
   try {
     const result = body.campaignId

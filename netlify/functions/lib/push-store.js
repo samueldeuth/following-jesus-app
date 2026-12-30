@@ -47,6 +47,11 @@ async function patch(pathWithFilter, values, { fetchImpl } = {}) {
   return parse(res, `patch ${pathWithFilter}`);
 }
 
+async function remove(pathWithFilter, { fetchImpl } = {}) {
+  const res = await (fetchImpl || fetch)(`${SUPABASE_URL}/rest/v1/${pathWithFilter}`, { method: 'DELETE', headers: headers() });
+  return parse(res, `delete ${pathWithFilter.split('?')[0]}`);
+}
+
 // Exact row count without downloading rows.
 async function count(pathWithFilter, { fetchImpl, col = 'id' } = {}) {
   const res = await (fetchImpl || fetch)(`${SUPABASE_URL}/rest/v1/${pathWithFilter}${pathWithFilter.includes('?') ? '&' : '?'}select=${col}`, {
@@ -58,4 +63,4 @@ async function count(pathWithFilter, { fetchImpl, col = 'id' } = {}) {
   return Number.isFinite(total) ? total : 0;
 }
 
-module.exports = { rpc, select, insert, patch, count, SUPABASE_URL };
+module.exports = { rpc, select, insert, patch, remove, count, SUPABASE_URL };
