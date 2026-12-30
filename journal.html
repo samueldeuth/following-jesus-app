@@ -59,7 +59,7 @@ textarea,.in{display:block;width:100%;border:1.5px solid #8a8a8a;border-radius:0
 .pre{white-space:pre-line;font-size:17px;overflow-wrap:anywhere}
 .wk{background:var(--k);color:#fff;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 12px;font-weight:700;font-size:14px;margin-top:16px}
 .dr{display:grid;grid-template-columns:24px 40px minmax(0,1fr);align-items:center;width:100%;min-height:48px;border-bottom:1px solid var(--l);font-size:14px;gap:6px}.dr i{width:16px;height:16px;border:1.5px solid var(--k)}.dr.on i{background:var(--k)}.dr.now{background:#ececec}
-.wkr{display:flex;justify-content:space-between;margin:18px -6px 0}.wkr button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;min-height:44px;color:#d0d0d0;font-size:13px;font-weight:600}.wkr button:disabled{opacity:.45}.wkr i{width:32px;height:32px;border-radius:10px;border:1.5px solid #7d7d7d;display:grid;place-items:center}.wkr .now i{border:2.5px solid #fff}.wkr .now{color:#fff}.wkr .on i{background:#fff;border-color:#fff;color:var(--k)}
+.wkr{display:flex;justify-content:space-between;margin:18px -6px 0}.wkr div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;min-height:44px;color:#d0d0d0;font-size:13px;font-weight:600}.wkr i{width:32px;height:32px;border-radius:10px;border:1.5px solid #7d7d7d;display:grid;place-items:center}.wkr .now i{border:2.5px solid #fff}.wkr .now{color:#fff}.wkr .on i{background:#fff;border-color:#fff;color:var(--k)}
 .st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st .big{font-size:40px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#050505;color:#c9c9c9;padding-bottom:env(safe-area-inset-bottom);z-index:5}nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}nav button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}nav svg{stroke-width:1.6;width:22px;height:22px}nav [aria-current]{color:#d8ac4e}
 dialog{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;height:100%;max-height:100%;background:#fff;color:var(--k)}dialog::backdrop{background:rgba(0,0,0,.6)}.rb{font-size:19px;line-height:1.7}.rb sup{font-size:12px;font-weight:700;margin-right:4px}.rb h2{margin:26px 0 8px}
@@ -213,7 +213,7 @@ var noteKeys=function(){return Object.keys(E).filter(hasText)};
 
 /* ---------- screens ---------- */
 var S={};
-S.today=function(){var d=today(),x=C.days[d-1],w=x.week,wr=weekRow(d),k=dk(d);
+S.today=function(){var d=today(),x=C.days[d-1],w=x.week,wr=weekRow(),k=dk(d);
   var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=!isLook(m+1)||d>=mo.first_day+mo.days-3;
   return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+wr.t+'</span></div>'+wr.h+'</div>'+
   '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
@@ -414,12 +414,11 @@ function freshRow(){var f=from();return f>1?'<p style="margin-top:12px">You’re
 function freshClick(v){if(v==='no'){change('settings',{fields:{freshNo:iso()}});flush()}else setFrom(v==='on'?today():0);render(true)}
 
 /* ---------- this week on Today, and days in the Bible on Profile ---------- */
-/* Sunday to Saturday. A box is checked only if the app was opened on that date. Catching up on a missed reading never checks one */
-function weekRow(t){var now=new Date(),w=now.getDay(),n=0,h='';
-  for(var i=0;i<7;i++){var o=i-w,dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),d=o?custom()?t+o:yday(dt):t,L=dt.toLocaleDateString('en-US',{weekday:'long'}),
-      off=d<1||d>365||(o>0&&d<t),on=o<=0&&openedOn(dt);if(on)n++;
-    h+='<button'+(off?' disabled':' data-go="day/'+d+'"')+' class="'+(on?'on':'')+(o?'':' now')+'" aria-label="'+L+(off?'':', Day '+d)+(on?', checked':'')+(o?'':', today')+'"><i aria-hidden="true">'+(on?'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i><span aria-hidden="true">'+L[0]+'</span></button>'}
-  return{h:'<div class="wkr">'+h+'</div>',t:!w?'A new week with Jesus':n===7?'Every day this week':n?n+(n===1?' day':' days')+' this week':''}}
+/* Sunday to Saturday, to look at only (not buttons). A box is checked only if the app was opened on that date. Catching up on a missed reading never checks one */
+function weekRow(){var now=new Date(),w=now.getDay(),n=0,h='',names=[];
+  for(var i=0;i<7;i++){var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i-w),L=dt.toLocaleDateString('en-US',{weekday:'long'}),on=i<=w&&openedOn(dt);if(on){n++;names.push(L)}
+    h+='<div class="'+(on?'on':'')+(i===w?' now':'')+'"><i>'+(on?'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i><span>'+L[0]+'</span></div>'}
+  return{h:'<div class="wkr" role="img" aria-label="In the Word this week: '+(names.join(', ')||'no days yet')+'">'+h+'</div>',t:!w?'A new week with Jesus':n===7?'In the Word every day this week':n?n+(n===1?' day':' days')+' in the Word this week':''}}
 function openedOn(x){return sf()['o'+x.getFullYear()+pad(x.getMonth()+1,2)+pad(x.getDate(),2)]==='1'}
 /* one mark for each date the app is opened. Each date is its own field, so two phones never erase each other */
 var OP=/^o\d{8}$/;
