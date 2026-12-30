@@ -380,7 +380,7 @@ function dayOn(n){var y=n.getFullYear(),s=E.settings&&E.settings.fields||{},t=dn
   if(s.mode==='custom'){var a=s.start.split('-').map(Number),x=t-dnum(a[0],a[1]-1,a[2])+1;return x>365?0:x}
   var d=t-dnum(y,0,1)+1;if(new Date(y,1,29).getMonth()===1&&d>=60)d--;return d}
 function alList(a){var L=[],now=Date.now();for(var i=0;i<60;i++){var w=new Date();w.setDate(w.getDate()+i);w.setHours(a.h,a.m,0,0);var d=dayOn(w);if(w.getTime()<=now||d<1||(E[dk(d)]&&E[dk(d)].done))continue;
-  L.push({id:36500+i,title:'Day '+d+' with Jesus',body:'Today’s reading: '+C.days[d-1].readings.join(', '),schedule:{at:w,allowWhileIdle:true},extra:{day:d}})}return L}
+  L.push({id:36500+i,title:'Day '+d+' with Jesus',body:'Today’s reading: '+C.days[d-1].readings.join(', '),schedule:{at:w,allowWhileIdle:true},isExactNotification:false,extra:{day:d}})}return L}
 function alPlan(){clearTimeout(alT);alT=setTimeout(alNow,1200)}
 async function alNow(){var N=LN();if(!N)return;if(alBusy){alAgain=true;return}alBusy=true;try{
   var p=await N.getPending(),old=p.notifications.filter(function(x){return x.id>=36500&&x.id<36600}).map(function(x){return{id:x.id}});if(old.length)await N.cancel({notifications:old});
