@@ -1064,6 +1064,12 @@ async function renderProfile(){
       alert(`Your account couldn't be deleted.\n\nDetails: ${error.message || 'unknown error'}`);
       return;
     }
+    // Take their profile photo files down too, while this session still works (same as the app).
+    try {
+      const { data: files } = await supabaseClient.storage.from('avatars').list('', { limit: 100, search: currentUser.id });
+      const names = (files || []).map(f => f.name).filter(n => n.startsWith(currentUser.id + '-'));
+      if (names.length) await supabaseClient.storage.from('avatars').remove(names);
+    } catch (e) { /* best effort */ }
     try { await supabaseClient.auth.signOut(); } catch (e) { /* best effort — account is already gone either way */ }
     alert('Your account has been permanently deleted.');
     window.location.href = '/course';
