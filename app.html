@@ -5499,11 +5499,14 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
     if (!supabaseConfigured) return null;
     try {
       const path = `${id}-${Date.now()}.${extFromMime(file.type)}`;
+      // Uploads are for signed-in people only, so this sends their own session, not the public key.
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return null;
       const res = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${path}`, {
         method: 'POST',
         headers: {
           apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
           'Content-Type': file.type || 'image/jpeg'
         },
         body: file
@@ -5835,6 +5838,12 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
           await showAppAlert(`Your account couldn't be deleted.\n\nDetails: ${error.message || 'unknown error'}`);
           return;
         }
+        // Take their profile photo files down too, while this session still works.
+        try {
+          const { data: files } = await supabaseClient.storage.from('avatars').list('', { limit: 100, search: account.id });
+          const names = (files || []).map(f => f.name).filter(n => n.startsWith(account.id + '-'));
+          if (names.length) await supabaseClient.storage.from('avatars').remove(names);
+        } catch (e) { /* best effort */ }
         // The account row (and the auth session tied to it) no longer
         // exist server-side at this point — clear everything local too,
         // same as a normal sign-out, then drop back to a clean slate.

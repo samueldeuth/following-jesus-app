@@ -74,7 +74,7 @@ function start(){
   show(`<section class="art"><div class="lockup stack"><span>Marriage</span><b>Safeguards</b></div><p class="tagline">${TAG[track]}</p></section>
   <div class="panel"><div class="tabs" role="group" aria-label="Choose one"><button data-t="engaged" aria-pressed="${eng()}">We're engaged</button><button data-t="married" aria-pressed="${!eng()}">We're married</button></div>
   <h1>Free marriage check-up</h1><p>Answer 12 short statements, one for each safeguard. You'll get one clear next step right away.</p>
-  <p>It takes about 3 minutes. Answer on your own, and be honest.${user?'':' When you finish, you can create a free account to see your full results.'}</p><button class="wide" id="go">Start the free check-up</button>
+  <p>It takes about 3 minutes. Answer on your own, and be honest.${user?'':' When you finish, you can create a free account to see your full results.'}</p><button class="wide" id="go"><svg class="mi" aria-hidden="true"><use href="/assets/marriage/icons.svg#checkup-btn"/></svg>Start the free check-up</button>
   <p class="mute small" style="margin:16px 0 0">${user?"You're signed in, so we'll save your results to your account.":"We save your answers only if you create an account or sign in."} We don't show them to your ${mate()} or your church.</p>${user?'':'<button class="link small" id="in" style="padding-left:0">Already took it? Sign in to see your results</button>'}<p class="mute small" style="margin:10px 0 0">Based on the book 12 Marriage Safeguards by Samuel and Katie Deuth.</p></div>`,'cover');
   on('[data-t]',b=>{const y=scrollY;if(b.dataset.t!==track)reset();track=b.dataset.t;start();scrollTo(0,y);$(`[data-t=${track}]`).focus({preventScroll:true})});
   on('#go',()=>{reset();go(0)});on('#in',()=>go('in'));

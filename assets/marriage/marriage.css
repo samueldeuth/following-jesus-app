@@ -47,6 +47,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(-
 .sess{padding:4px 0;min-height:0;text-align:left;font-weight:700}
 /* Icons, all in icons.svg. The page sets the size. */
 .mi{display:block;flex:none;width:46px;height:46px}
+.go .btn .mi,.wide>.mi{display:inline-block;width:25px;height:25px;margin:-3px 9px -3px 0;vertical-align:middle}
 .sline{display:flex;align-items:center;gap:14px}.sline .n{width:34px;flex:none}.sline .mi{width:34px;height:34px}
 .pill{font-size:14px;font-weight:700;border-radius:99px;padding:4px 12px;white-space:nowrap;height:max-content}.strong{background:#d7dfcd;color:#34452b}.talk{background:#f0dfc0;color:#6a4414}.build{background:var(--red);color:#fff}.done{color:#44573a}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}th{border:0}td.n,th.n{text-align:center;width:76px;overflow-wrap:anywhere}.flag{background:#f0dfc0;font-weight:700}
