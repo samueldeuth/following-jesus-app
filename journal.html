@@ -16,6 +16,10 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap">
+<script>
+if(/[?&]app=1(&|$)/.test(location.search)&&/[?&](code|error)=/.test(location.search)){var back365='com.followingjesus.days365://signin'+location.search;window.GO365=1;
+document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div class="pad stack" style="max-width:480px;margin:60px auto"><h1 style="font-size:40px">You’re signed in</h1><a class="btn" style="text-decoration:none" id="b365">Go back to the app</a></div>';document.getElementById('b365').href=back365;setTimeout(function(){location.href=back365},30)})}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:light;--k:#1c1c1c;--dk:#3b3b3b;--lt:#ededed;--g:#555;--l:#d9d9d9}
@@ -93,6 +97,7 @@ textarea.ln{border:0;border-radius:0;padding:0 2px;min-height:108px;line-height:
 <script>
 (function(){
 'use strict';
+if(window.GO365)return;
 var SB=window.supabase.createClient('https://onflrmiifjjjboeimnva.supabase.co','sb_publishable_b0UyXTrDU7auO-eJHZEQmQ_fs2uZM-C');
 var C=null,user=null,E={},pend={},ready=false,saving=false,timer=null,failed=false,q='',filt='All',lastMain='today';
 var $=function(s,r){return(r||document).querySelector(s)},app=$('#app');
