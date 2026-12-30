@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /marriage-admin
+
+Sitemap: https://marriagesafeguards.com/sitemap.xml

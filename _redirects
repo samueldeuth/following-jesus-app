@@ -1,3 +1,49 @@
+# marriagesafeguards.com: the marriage pages as their own site, in this same project.
+# These lines must stay first. The home page there is marriage.html, and anything that is not a marriage page shows it with a "not found" status.
+https://www.marriagesafeguards.com/*  https://marriagesafeguards.com/:splat  301!
+https://marriagesafeguard.com/*  https://marriagesafeguards.com/:splat  301!
+https://www.marriagesafeguard.com/*  https://marriagesafeguards.com/:splat  301!
+https://marriagesafeguards.com/  /marriage.html  200!
+https://marriagesafeguards.com/marriage  /  301!
+https://marriagesafeguards.com/marriage.html  /  301!
+https://marriagesafeguards.com/index.html  /  301!
+https://marriagesafeguards.com/course  /  301!
+https://marriagesafeguards.com/marriagesafeguards  /  301!
+https://marriagesafeguards.com/marriagesafeguard  /  301!
+https://marriagesafeguards.com/premarriage  /pre-marriage  301!
+https://marriagesafeguards.com/engaged  /pre-marriage  301!
+https://marriagesafeguards.com/checkup  /marriage-checkup  301!
+https://marriagesafeguards.com/check-up  /marriage-checkup  301!
+https://marriagesafeguards.com/churches  /marriage-for-churches  301!
+https://marriagesafeguards.com/church  /marriage-for-churches  301!
+https://marriagesafeguards.com/dashboard  /marriagedashboard  301!
+https://marriagesafeguards.com/login  /marriagedashboard  301!
+https://marriagesafeguards.com/admin  /marriage-admin  301!
+https://marriagesafeguards.com/research  /marriage-research  301!
+https://marriagesafeguards.com/robots.txt  /marriage-robots.txt  200!
+https://marriagesafeguards.com/sitemap.xml  /marriage-sitemap.xml  200!
+https://marriagesafeguards.com/favicon.ico  /assets/marriage/favicon.ico  200!
+https://marriagesafeguards.com/pre-marriage  /marriage.html  200!
+https://marriagesafeguards.com/marriage-checkup  /marriage-checkup.html  200!
+https://marriagesafeguards.com/marriagedashboard  /marriage-dashboard.html  200!
+https://marriagesafeguards.com/marriage-for-churches  /marriage-for-churches.html  200!
+https://marriagesafeguards.com/marriage-research  /marriage-research.html  200!
+https://marriagesafeguards.com/marriage-admin  /marriage-admin.html  200!
+https://marriagesafeguards.com/dating-guide  /dating-guide.html  200!
+https://marriagesafeguards.com/privacy  /privacy-policy.html  200!
+https://marriagesafeguards.com/terms  /terms-of-service.html  200!
+https://marriagesafeguards.com/marriage-reminders  /.netlify/functions/marriage-reminders  200!
+https://marriagesafeguards.com/app  https://followingjesus.com/app  301!
+https://marriagesafeguards.com/app.html  https://followingjesus.com/app.html  301!
+https://marriagesafeguards.com/leader  https://followingjesus.com/leader  301!
+https://marriagesafeguards.com/leader-approval  https://followingjesus.com/leader-approval  301!
+https://marriagesafeguards.com/journal  https://followingjesus.com/journal  301!
+https://marriagesafeguards.com/365  https://followingjesus.com/365  301!
+https://marriagesafeguards.com/who-is-jesus  https://followingjesus.com/who-is-jesus  301!
+https://marriagesafeguards.com/courses/*  https://followingjesus.com/courses/:splat  301!
+https://marriagesafeguards.com/*  /marriage.html  404
+
+# followingjesus.com
 /courses/*  /course-player.html  200
 /course  /course-player.html  200
 /theprocessofpromotion  /course-player.html  200
