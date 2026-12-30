@@ -190,11 +190,11 @@ var noteKeys=function(){return Object.keys(E).filter(hasText)};
 
 /* ---------- screens ---------- */
 var S={};
-S.today=function(){var d=today(),x=C.days[d-1],w=x.week,n=doneCount(),k=dk(d);
+S.today=function(){var d=today(),x=C.days[d-1],w=x.week,pg=prog(),k=dk(d);
   var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=!isLook(m+1)||d>=mo.first_day+mo.days-3;
-  return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+n+' of 365 days finished</span></div><div class="prog"><i style="width:'+n/3.65+'%"></i></div></div>'+
+  return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+pg.t+'</span></div><div class="prog"><i style="width:'+pg.n/pg.of*100+'%"></i></div></div>'+
   '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
-  alCard()+msgCard()+friendsCard()+'<div><h2>This week</h2><button class="item" data-go="week/'+w+'"><span><b>'+esc(C.weeks[w-1].title)+'</b>Week '+w+' devotional and questions</span>'+ico2()+'</button>'+
+  freshCard()+alCard()+msgCard()+friendsCard()+'<div><h2>This week</h2><button class="item" data-go="week/'+w+'"><span><b>'+esc(C.weeks[w-1].title)+'</b>Week '+w+' devotional and questions</span>'+ico2()+'</button>'+
   (last?'<button class="item" data-go="month/'+(m+1)+'"><span>'+mlab(m+1)+'</span>'+ico2()+'</button>':'')+(d>=363?'<button class="item" data-go="year"><span><b>My year with Jesus</b>Look back at the whole year</span>'+ico2()+'</button>':'')+
   '<button class="item" data-go="notes"><span><b>My notes</b>Look back at what God has said</span>'+ico2()+'</button></div></div>'};
 function mlab(n){return isLook(n)?'<b>Look back at what God did</b>'+span3(n):'<b>'+C.months[n-1].month+' prayer list</b>Pray, and watch what God does'}
@@ -222,7 +222,7 @@ function look(k,title,qs,sub,foot){return'<div class="top">'+head('plan')+'<h1 t
 S.month=function(n){n=clamp(n,12);if(isLook(n))return look(mk(n),'Look back at what God did',LQ,span3(n));
   return'<div class="top">'+head('plan')+'<p class="dt">'+C.months[n-1].month+'</p></div><div class="pad stack" style="padding-top:0"><div class="out stack"><h1 tabindex="-1" style="font-size:44px">Pray, and watch what God does</h1>'+PQ.map(function(x,i){return'<div class="fl"><label for="l'+i+'"><b>'+esc(x[1])+'</b></label>'+ta(mk(n),x[0],'','l'+i)+'</div>'}).join('')+'</div>'+saveNote+'</div>'};
 S.year=function(){return look('year','My year with Jesus',YQ,'','<div class="bx dark stack" style="gap:14px"><h2 style="font-size:38px;margin:0">Keep growing</h2><p>Your year is done, but following Jesus isn’t. Take the next step with the Following Jesus app: the Bible, daily reading plans, and devotionals, all in one place.</p><a class="btn w" href="/app" style="text-decoration:none">Open the app</a></div>')};
-S.plan=function(){var t=today(),h='<div class="top"><h1 tabindex="-1">365 days</h1><p style="margin-top:10px">'+(custom()?'Your own pace':'Following the calendar')+'. Today is Day '+t+'.</p></div><div class="pad" style="padding-top:0">';
+S.plan=function(){var t=today(),h='<div class="top"><h1 tabindex="-1">365 days</h1><p style="margin-top:10px">'+(custom()?'Your own pace':'Following the calendar')+'. Today is Day '+t+'.'+(from()>1?' You’re counting from Day '+from()+'. Earlier days are here whenever you want them.':'')+'</p></div><div class="pad" style="padding-top:0">';
   C.months.forEach(function(m,mi){h+='<h2 style="font-size:34px;margin:30px 0 0">'+(custom()?'Month '+(mi+1):m.month)+'</h2>';
     for(var i=0;i<m.days;i++){var d=m.first_day+i,x=C.days[d-1];if((d-1)%7===0&&d<365)h+='<button class="wk" data-go="week/'+x.week+'"><span>Week '+x.week+': '+esc(C.weeks[x.week-1].title)+'</span><span>Open</span></button>';
       var on=E[dk(d)]&&E[dk(d)].done;h+='<button class="dr'+(on?' on':'')+(d===t?' now':'')+'" data-go="day/'+d+'"'+(d===t?' id="now"':'')+'><i aria-hidden="true"></i><b>'+d+'</b><span>'+esc(x.readings.join(', '))+(on?'<span class="sr"> Finished</span>':'')+'</span></button>'}
@@ -239,7 +239,7 @@ S.note=function(k){if(!E[k]||k==='settings')return S.notes();var m=meta(k);
   '<div class="two"><button class="btn" data-go="'+m.go+'">Edit</button><button class="btn w" data-fav="'+k+'" aria-pressed="'+!!E[k].favorite+'">'+(E[k].favorite?'Favorited':'Add to favorites')+'</button></div></div>'};
 S.profile=function(){var fav=Object.keys(E).filter(function(k){return E[k].favorite&&hasText(k)}).length;
   return'<div class="top"><h1 tabindex="-1">Profile</h1>'+meCard()+'</div><div class="pad stack" style="padding-top:8px"><div class="bx dark stack"><h2 style="margin:0;font-size:28px">My 365 days</h2><div class="st"><div><div class="big">'+doneCount()+'</div><span class="sm">days finished</span></div><div><div class="big">'+noteKeys().length+'</div><span class="sm">saved notes</span></div><div><div class="big">'+fav+'</div><span class="sm">favorites</span></div></div><button class="btn w" data-go="notes">Review my notes</button></div>'+
-  '<div><h2>My pace</h2><p>'+(custom()?'You started Day 1 on '+esc(dateOf(1))+'.':'You’re following the calendar, so January 1 is Day 1.')+'</p><button class="lnk" data-pace="1" style="padding:0">Change my pace</button></div>'+
+  '<div><h2>My pace</h2><p>'+(custom()?'You started Day 1 on '+esc(dateOf(1))+'.':'You’re following the calendar, so January 1 is Day 1.')+'</p><button class="lnk" data-pace="1" style="padding:0">Change my pace</button>'+freshRow()+'</div>'+
   alRow()+msgRow()+'<div><h2>Private to you</h2><p>Your notes are saved to your Following Jesus account. Your friends, your church, and your group leaders can’t see them in the app. If you read with friends, they only see which days you’ve finished.</p></div>'+
   '<button class="btn w" data-go="soap">How to write your SOAP</button><a class="btn w" href="/app" style="text-decoration:none">Open the Following Jesus app</a><button class="btn w" data-out="1">Sign out</button><div class="bar" style="flex-wrap:wrap;justify-content:flex-start;gap:4px 18px"><a class="lnk" style="display:flex;align-items:center;padding:0" href="/support.html">Help</a><a class="lnk" style="display:flex;align-items:center;padding:0" href="/privacy-policy.html">Privacy</a><a class="lnk" style="display:flex;align-items:center;padding:0" href="/terms-of-service.html">Terms</a><button class="lnk" style="padding:0;color:#a4161a" data-go="delete">Delete my account</button></div><p class="sm mut">Scripture quotations are from The Holy Bible, Berean Standard Bible, BSB, which is dedicated to the public domain.</p></div>'};
 S.delete=function(){return'<div class="top">'+head('profile')+'<h1 tabindex="-1" style="font-size:44px">Delete my account</h1></div><div class="pad stack" style="padding-top:8px"><p>This permanently deletes your whole <b>Following Jesus</b> account, not just this journal. You’ll lose your journal, and your profile, courses and groups in the Following Jesus app.</p><p><b>We can’t undo this or get it back.</b></p><p>To keep your account and only leave this device, use Sign out instead.</p><div><label for="dw" style="display:block;font-weight:600;margin-bottom:8px">Type DELETE to confirm</label><input class="in" id="dw" autocomplete="off" autocapitalize="characters"></div><button class="btn" style="background:#a4161a;border-color:#a4161a" data-del="1">Delete my account</button><p id="derr" class="sm" role="alert"></p><button class="btn w" data-go="profile">Keep it</button></div>'};
@@ -315,9 +315,9 @@ S.group=function(id){var g=mine().find(function(x){return x.id===id});if(!g)retu
   PRIV+'<button class="lnk" style="padding:0;color:#a4161a" data-leave="'+esc(g.id)+'">Leave this group</button></div>'};
 S.join=function(){var x=INV;if(!x)return'<div class="top"><h1 tabindex="-1" style="font-size:44px">Read with friends</h1></div><div class="pad"><p>Opening your invitation…</p></div>';
   if(x.bad)return'<div class="top"><h1 tabindex="-1" style="font-size:44px">'+(x.net?'We couldn’t open your invitation':'This invite isn’t working')+'</h1></div><div class="pad stack"><p>'+(x.net?'Check your connection and try again.':'Ask your friend to send you a new link.')+'</p>'+(x.net?'<button class="btn" data-rejoin="1">Try again</button>':'')+'<button class="btn w" data-nojoin="1">Go to my journal</button></div>';
-  return'<div class="dark top" style="padding-bottom:30px"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="margin-top:22px;font-size:46px;overflow-wrap:anywhere">'+esc(first(x.owner_name))+(x.group_name?' invited you to '+esc(x.group_name):' invited you to read together')+'</h1></div><div class="pad stack"><p style="font-size:18px">Read the Bible in a year with '+esc(x.names.length?names(x.names):first(x.owner_name))+'. '+(gday(x)<1?'You’ll start together on '+gstart(x)+'.':'The group is on Day '+Math.min(gday(x),365)+'.')+'</p>'+(x.full?'<p><b>This group is full right now.</b></p>':'<button class="btn" data-join="1">Join</button>')+'<button class="btn w" data-nojoin="1">Not now</button><p id="gerr" class="sm" role="alert"></p>'+PRIV+'</div>'};
+  return'<div class="dark top" style="padding-bottom:30px"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="margin-top:22px;font-size:46px;overflow-wrap:anywhere">'+esc(first(x.owner_name))+(x.group_name?' invited you to '+esc(x.group_name):' invited you to read together')+'</h1></div><div class="pad stack"><p style="font-size:18px">Read the Bible in a year with '+esc(x.names.length?names(x.names):first(x.owner_name))+'. '+(gday(x)<1?'You’ll start together on '+gstart(x)+'.':'The group is on Day '+Math.min(gday(x),365)+'.'+(gday(x)>1&&!doneCount()?' You’ll start there too, so you won’t be behind.':''))+'</p>'+(x.full?'<p><b>This group is full right now.</b></p>':'<button class="btn" data-join="1">Join</button>')+'<button class="btn w" data-nojoin="1">Not now</button><p id="gerr" class="sm" role="alert"></p>'+PRIV+'</div>'};
 async function invLoad(){var c=joinCode();INV=null;try{var d=await call('preview_group_invite',{p_code:c});if(!d)INV={bad:1};else if(d.joined){setJoin('');await groupsLoad();return go('group/'+d.id)}else INV=d}catch(e){INV={bad:1,net:1}}if(user)render()}
-function match(g){var y=new Date().getFullYear();if(g.start_date===y+'-01-01')change('settings',{fields:{mode:'calendar',start:''}});else change('settings',{fields:{mode:'custom',start:g.start_date}});flush()}
+function match(g){var y=new Date().getFullYear();if(g.start_date===y+'-01-01')change('settings',{fields:{mode:'calendar',start:''}});else change('settings',{fields:{mode:'custom',start:g.start_date}});lateStart()}
 function newStart(){var c=document.querySelector('[name=gs]:checked');return c&&c.value==='date'?$('#gd').value:calStart()}
 function GN(id){var g=mine().find(function(x){return x.id===id});return g&&g.group_name}
 async function share(id){var c=await call('get_group_invite_code',{p_group:id}),u=SITE+'?join='+c,t='Read the Bible with us this year! Join '+(GN(id)||'our group')+' in 365 Days with Jesus:';
@@ -373,6 +373,22 @@ async function msgClick(v){if(v==='on'){if(!await msgAsk()){$('#mgm').textConten
 function msgOpen(u){if(typeof u!=='string')return;if(/^https:\/\//.test(u)){if(window.D365)D365.open(u);return}var m=/^#\/([a-z]+(?:\/[a-z0-9]+)?)$/.exec(u);if(!m)return;if(ready&&user)go(m[1]);else location.hash='/'+m[1]}
 if(FM()){FM().addListener('tokenReceived',function(x){msgReg(x&&x.token)});FM().addListener('notificationActionPerformed',function(x){var n=x&&x.notification;msgOpen(n&&n.data&&n.data.targetUrl)})}
 
+/* ---------- start fresh: a new starting line, never a pretend check mark ---------- */
+function sf(){return E.settings&&E.settings.fields||{}}
+function ago(s){var a=String(s||'').split('-').map(Number),n=new Date();return a.length===3&&a[0]?dnum(n.getFullYear(),n.getMonth(),n.getDate())-dnum(a[0],a[1]-1,a[2]):-1}
+/* the day they started counting from. Only good for the year it was set in */
+function from(){var f=parseInt(sf().from,10),t=today(),a=ago(sf().fromOn);if(!(f>1&&f<=t)||a<0||a>364)return 1;return t===365||Math.abs(a-(t-f))<=1?f:1}
+function doneSince(f){var n=0;for(var d=f;d<=365;d++)if(E[dk(d)]&&E[dk(d)].done)n++;return n}
+function openDays(){var n=0,t=today();for(var d=from();d<t;d++)if(!(E[dk(d)]&&E[dk(d)].done))n++;return n}
+function setFrom(n){if(!(n>1)&&!sf().from&&!sf().freshNo)return;change('settings',{fields:{from:n>1?String(n):'',fromOn:n>1?iso():'',freshNo:''}});flush()}
+/* new here partway through the year: begin on today's day, with the group */
+function lateStart(){setFrom(doneCount()?0:today())}
+function prog(){var f=from(),n=doneSince(f);return{n:n,of:366-f,t:f>1?(!n&&f===today()?'Starting fresh today':n+' finished since Day '+f):n+' of 365 days finished'}}
+function freshCard(){var t=today(),no=ago(sf().freshNo);if(openDays()<3||(no>=0&&no<7))return'';
+  return'<div class="out stack" style="gap:12px"><div><h2>Pick up right here</h2><p>Missed some days? That’s okay. Start fresh with Day '+t+'. Everything you’ve finished stays saved, and you can go back to any day you want.</p></div><div class="two"><button class="btn" data-fresh="on">Start fresh</button><button class="btn w" data-fresh="no">Not now</button></div></div>'}
+function freshRow(){var f=from();return f>1?'<p style="margin-top:12px">You’re counting from Day '+f+'.</p><button class="lnk" data-fresh="off" style="padding:0">Count all 365 days</button>':''}
+function freshClick(v){if(v==='no'){change('settings',{fields:{freshNo:iso()}});flush()}else setFrom(v==='on'?today():0);render(true)}
+
 /* ---------- moving around ---------- */
 var TABS=[['today','Today','M3 11l9-8 9 8M5 10v10h14V10'],['week','This week','M3 5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0V5zM21 5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0V5z'],['plan','Plan','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4'],['notes','My notes','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'],['profile','Profile','M12 3a9 9 0 100 18 9 9 0 000-18zM12 6.500a3 3 0 100 6 3 3 0 000-6zM6 18.500c1.200-2.600 3.400-4 6-4s4.800 1.400 6 4']];
 function nav(a){var n=$('#nav');n.hidden=!a;if(a)n.firstChild.innerHTML=TABS.map(function(t){return'<button data-go="'+(t[0]==='week'?'week/'+C.days[today()-1].week:t[0])+'"'+(t[0]===a?' aria-current="page"':'')+'>'+ico(t[2])+t[1]+'</button>'}).join('')}
@@ -397,6 +413,7 @@ document.addEventListener('click',async function(e){
   var b=e.target.closest('button');if(!b)return;var D=b.dataset;
   if(D.alert)alClick(D.alert);
   else if(D.msgs)msgClick(D.msgs);
+  else if(D.fresh)freshClick(D.fresh);
   else if(D.rename||D.savename||D.nophoto||D.newg||D.share||D.join||D.nojoin||D.rejoin||D.yes||D.no||D.match||D.leave||D.kick)friendsClick(D,b);
   else if(D.go)go(D.go);
   else if(D.done){var n=+D.done,k=dk(n),on=!(E[k]&&E[k].done),f={};if(on)C.days[n-1].readings.forEach(function(_,i){f['read'+(i+1)]=true});change(k,{fields:f,done:on});flush();dayOut(n,on);if(on&&hasText(k))go('note/'+k);else if(on)go('today');else render()}
@@ -406,8 +423,8 @@ document.addEventListener('click',async function(e){
   else if(D.close)$('#reader').close();
   else if(D.pace)go('pace');
   else if(D.pick){$('#pdw').hidden=false;b.hidden=true;$('#pd').focus()}
-  else if(D.mode==='date'){var pv=$('#pd').value;if(!/^\d{4}-\d\d-\d\d$/.test(pv)||pv<isoIn(-364)||pv>isoIn(365)){$('#perr').textContent='Pick a date within a year of today.';return}change('settings',{fields:{mode:'custom',start:pv}});flush();go('today')}
-  else if(D.mode){change('settings',{fields:{mode:D.mode,start:D.mode==='custom'?iso():''}});flush();go('today')}
+  else if(D.mode==='date'){var pv=$('#pd').value;if(!/^\d{4}-\d\d-\d\d$/.test(pv)||pv<isoIn(-364)||pv>isoIn(365)){$('#perr').textContent='Pick a date within a year of today.';return}change('settings',{fields:{mode:'custom',start:pv}});setFrom(0);go('today')}
+  else if(D.mode){change('settings',{fields:{mode:D.mode,start:D.mode==='custom'?iso():''}});lateStart();go('today')}
   else if(D.in){b.disabled=true;try{sessionStorage.setItem('fj_journal_return',location.hash)}catch(x){}
     var o={redirectTo:location.origin+location.pathname};if(D.in==='google')o.queryParams={prompt:'select_account'};
     var r=await SB.auth.signInWithOAuth({provider:D.in,options:o});if(r.error){b.disabled=false;$('#inerr').textContent='Sign-in didn’t open. Please try again.'}}
