@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/familyshopper.webmanifest"><link rel="apple-touch-icon" href="/familyshopper-icon-180.png?v=4"><link rel="icon" type="image/png" href="/familyshopper-icon-192.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Shopper"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f7a46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-99O4ZGhEz6gYwbxu3eYTOPoYyzVuc62AVv88YUA26n4=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0driB+o9DFDJgSWAboHAlv95edfDd+rOzqp1aRgXUec=' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://lohvoovzzbkcmcvryhxu.supabase.co https://onflrmiifjjjboeimnva.supabase.co https://images.openfoodfacts.org; media-src blob:; connect-src 'self' https://lohvoovzzbkcmcvryhxu.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/440x956-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/402x874-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/420x912-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/430x932-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/393x852-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/428x926-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/390x844-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/414x896-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/start/414x896-2.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/375x812-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/start/414x736-3.png?v=4"><link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/start/375x667-2.png?v=4">
 <style>
@@ -381,7 +381,7 @@ async function checkAlerts(){                           // is the notifications 
   alertsOK=!!mem.get('alertsOK',0);if(alertsOK||Date.now()-mem.get('alertsAsk',0)<6e4)return;mem.set('alertsAsk',Date.now());
   try{if((await alertApi({key:1})).key){mem.set('alertsOK',1);alertsOK=true;if(got.lists)render()}}catch{}
 }
-const tell=(k,i,to='')=>{if(!alertsOK)return;mem.set('tell',[...mem.get('tell',[]),{k,i,to,t:Date.now()}].slice(-20))};
+let runDone=0;const tell=(k,i,to='')=>{if(k==='finished')runDone=Date.now();if(!alertsOK)return;mem.set('tell',[...mem.get('tell',[]),{k,i,to,t:Date.now()}].slice(-20))};
 let quietAdd=false;
 function tellAdd(d){                                     // waits for a pause, so five things in a row make one alert
   if(!alertsOK||quietAdd||role!=='make'||!here.some(h=>h.list===d.list&&h.doing==='shopping'&&h.ago<10800))return;
@@ -1130,6 +1130,7 @@ function renderYou(){
     <h2 class="sec">Help</h2>
     ${line1('feedback','Send feedback','Tell us what would make it better')}
     ${line1('askstore','Ask for a store','Don’t see yours? Let us know')}
+    ${window.FSStore?`<a class="it rw" data-rate href="${FSStore==='android'?APPAT.android:APPAT.ios+'?action=write-review'}" target="_blank" rel="noopener"><span class="grow"><b>Rate Family Shopper</b><br><span class="mute one">It helps other families find it</span></span>${NEXT}</a>`:''}
     <a class="it rw" href="mailto:info@followingjesusbook.com?subject=Family%20Shopper"><span class="grow"><b>Contact us</b></span>${NEXT}</a>
     <p class="mute legal" style="margin-top:22px">${LEGAL}${a?'<br><button type="button" class="text" data-a="delacct">Delete my account</button>':''}</p>`);
 }
@@ -1979,7 +1980,7 @@ if(!NAT)getApp(()=>role!=='shop'&&!dlg.open&&!/^#[ms]-[^~]+~gath/.test(location.
 /* ---------- start ---------- */
 let prev='';
 function landing(t,p,ask){loadErr='';warn.hidden=true;foot.hidden=true;tabbed(false);setHTML(head,'<h1 class="logo"><svg class="cart" viewBox="136 170 752 752" aria-hidden="true"><path d="M178 262h84c22 0 40 15 45 36l77 342" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="62"/><path d="M322 365H818c30 0 51 29 41 57l-72 214c-7 21-27 35-49 35H384z" fill="currentColor"/><path class="ck" d="M474 515l74 72 134-146" fill="none" stroke="#1f7a46" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/><circle cx="446" cy="806" r="56" fill="currentColor"/><circle cx="700" cy="806" r="56" fill="currentColor"/></svg>Family Shopper</h1><p>Send anyone to the store. Get exactly what you wanted.</p>');main._h=null;main.innerHTML=`<div class="empty"><h2>${t}</h2><p>${p}</p></div>${ask?'<form id="lk" class="sh" style="padding:0"><label>Have the link? Paste it here<input id="lkt" autocomplete="off" autocapitalize="none"></label><button class="main">Open</button></form>':''}`}
-const VER=()=>NAT&&window.FSBUILD?`<p class="mute" style="margin-top:26px;font-size:14px">Version 1.0 (${window.FSBUILD})</p>`:'';
+const VER=()=>NAT&&window.FSBUILD?`<p class="mute" style="margin-top:26px;font-size:14px">Version ${window.FSVER||"1.0"} (${window.FSBUILD})</p>`:'';
 function welcome(){main.innerHTML='<div class="empty"><h2>Shop as a family</h2><p>Make a list, send it to whoever’s at the store, and see it get done. Create your family’s account, or sign back in.</p>'+(refOf()?'<p class="tryit"><b>A friend gave you a free month.</b> Your free trial is 30 days instead of 14.</p>':'')+'<div class="ways">'+socials()+'<button class="'+(socials()?'':'main')+'" data-a="signin">Continue with email</button></div><p class="mute legal">By continuing, you agree to the '+LEGAL+'.</p><p style="margin-top:6px"><button class="text" data-a="havelink">I have a link</button></p>'+VER()+'</div><form id="lk" class="sh" style="padding:0" hidden><label>Paste your link<input id="lkt" autocomplete="off" autocapitalize="none"></label><button class="main">Open</button></form>'}
 async function gone(){if(role==='make'&&mem.get('sess',''))try{return newKey((await acctApi({do:'relink'})).token)}catch(e){if(e.code!=='signed_out'){store.dead=false;setTimeout(()=>store.sync(),8000);return}mem.set('sess','')}
   if(dlg.open)dlg.close();if(mem.get('mkey','')===base)mem.set('mkey','');landing('This link is turned off','Ask whoever sent it for a new one.')}
@@ -2037,8 +2038,17 @@ function adTick(){if(document.hidden)return;if(mode==='shop'&&cur&&Date.now()-me
   if(pg!==adPg){adPg=pg;adWait=0;adT=''}if(adT===pg)return;if(++adWait<3)return;
   if(!adQ){adQ=[];call('fs_ads_on',{}).then(v=>{adQ=Array.isArray(v)?v:[];if(!adQ.length)adDone=true}).catch(()=>{adDone=true});return}
   const sn=mem.get('adseen',{}),a=adQ.filter(x=>x.pages.includes(pg)).map(x=>[sn[x.id]||0,Math.random(),x]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]);if(a.length)pln.kind==='free'&&!mem.get('adnote',0)?adNote():adShow(a[0][2])}
+// Asks on the 3rd open (not all in one day), a month later, then about every four months. Never on a run, never with an ad.
+const DAY=864e5;let rateNow=false,rateWait=0;
+function rateOpen(){const n=mem.get('opens',0)+1,at=mem.get('rateAt',0),k=mem.get('rateN',0);mem.set('opens',n);if(!mem.get('open1',0))mem.set('open1',Date.now());
+  rateNow=!!window.FSRate&&n>=(k?mem.get('rateO',0)+3:3)&&Date.now()-mem.get('open1',0)>DAY*.5&&Date.now()-at>DAY*(k>1?120:30)&&k<9;if(rateNow)adDone=true}
+function rateTick(){if(!rateNow||document.hidden)return;if(runDone&&runDone<Date.now()-9e4)runDone=0;
+  if(mode!=='make'||cur||view!==''||role!=='make'||!got.lists||!me()||!lists.length||adBusy()||ad||!runDone&&Date.now()-mem.get('adshop',0)<18e5){rateWait=0;return}
+  if(++rateWait<4)return;rateNow=false;mem.set('rateAt',Date.now());mem.set('rateN',mem.get('rateN',0)+1);mem.set('rateO',mem.get('opens',0));window.FSRate().catch(()=>{})}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-rate]')){rateNow=false;mem.set('rateAt',Date.now()+DAY*240);mem.set('rateN',Math.max(2,mem.get('rateN',0)))}});      // they went to rate it, so leave them be for a year
+rateOpen();setInterval(rateTick,1000);
 setInterval(adTick,1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)adHid=Date.now();else if(adHid&&(Date.now()-adHid>18e5||adT)&&!ad){adDone=false;adQ=null;adWait=0;adT=''}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)adHid=Date.now();else if(adHid&&(Date.now()-adHid>18e5||adT)&&!ad){adDone=false;adQ=null;adWait=0;adT='';if(Date.now()-adHid>18e5)rateOpen()}});
 start();window.FSUP=1;
 }
 </script></body></html>
