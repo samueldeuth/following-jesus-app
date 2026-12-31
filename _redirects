@@ -41,6 +41,8 @@ https://marriagesafeguards.com/journal  https://followingjesus.com/journal  301!
 https://marriagesafeguards.com/365  https://followingjesus.com/365  301!
 https://marriagesafeguards.com/who-is-jesus  https://followingjesus.com/who-is-jesus  301!
 https://marriagesafeguards.com/courses/*  https://followingjesus.com/courses/:splat  301!
+# A church's own address, such as /awaken. Must stay below every page above. No church can take a name in mg_church_link_reserved, so add new pages there too.
+https://marriagesafeguards.com/:church  /.netlify/functions/marriage-church-link  200
 https://marriagesafeguards.com/*  /marriage.html  404
 
 # The marriage pages moved to marriagesafeguards.com. What follows the ? comes along. /marriage-reminders is not here, because a mail

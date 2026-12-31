@@ -36,8 +36,9 @@ const job=x=>[x.is_admin&&(!multi()?'Church admin':x.campus_id?'Campus admin':'A
 const progress=c=>`${c.sessions_done} of ${c.sessions_total} ${c.unit==='meeting'?'meetings':'sessions'}`;
 const counted=(n,u)=>`${['','one','two','three','four'][n]||n} guided ${u==='meeting'?'meeting':'session'}${n===1?'':'s'}`;
 const both=a=>a.map(esc).join(' &amp; ');
-// The church's own sign-up link works for any couple. A campus admin's copy starts on their campus.
-const signupLink=()=>location.origin+COURSE+'?church='+d.church.join_code+(d.me.campus_id?'&campus='+d.me.campus_id:'');
+// The church's own sign-up link works for any couple: its name, such as /awaken, or a code. A campus admin's copy starts on their campus.
+const codeLink=()=>location.origin+COURSE+'?church='+d.church.join_code+(d.me.campus_id?'&campus='+d.me.campus_id:'');
+const signupLink=()=>d.church.link_name?location.origin+'/'+d.church.link_name+(d.me.campus_id?'?campus='+d.me.campus_id:''):codeLink();
 
 function signIn(inv){
   show(`<div class="couple" aria-hidden="true"></div><h1>${inv?`Join ${esc(cname(inv))}`:'For your church'}</h1><p>${inv?'Sign in to join the marriage team.':'Prepare couples for a lasting and passionate marriage. <a href="/marriage-for-churches">See what it does</a>'}</p>
@@ -136,13 +137,25 @@ const cv=f=>f.campus?.value||null;
 const pair=(a,b,k)=>`<label>Facilitator<select name="lead">${leaders(a,'Choose later',k)}</select></label><label>Second facilitator, such as their spouse (optional)<select name="lead2">${leaders(b,'No one',k)}</select></label>`;
 function inviteCouple(){
   const A=d.me.is_admin;
-  show(`<button class="link" id="back">Back</button><h1>Invite couples</h1>${A?`<section class="card"><h2>Your sign-up link</h2><p>Any couple can use it, so you can put it on your website or in an email. ${!multi()?'':d.me.campus_id?`It starts on ${esc(campus(d.me.campus_id))}, and they can change it.`:'They choose their campus when they sign up.'} We email ${multi()?'you and their campus admin':'your church admins'} when a couple connects.</p><p class="linkbox" id="open">${esc(signupLink())}</p><div class="row"><button id="copyopen">Copy link</button>${d.me.central?'<button class="link" id="newlink">Make a new link</button>':''}</div></section>`:''}<form id="f" class="card">${A?'<h2>A private link for one couple</h2><p>You can choose their facilitators ahead of time.</p>':''}<label>Their names<input name="label" maxlength="120" placeholder="Hannah and Daniel" required></label>
+  show(`<button class="link" id="back">Back</button><h1>Invite couples</h1>${A?`<section class="card"><h2>Your sign-up link</h2><p>Any couple can use it, so you can put it on your website or in an email. ${!multi()?'':d.me.campus_id?`It starts on ${esc(campus(d.me.campus_id))}, and they can change it.`:'They choose their campus when they sign up.'} We email ${multi()?'you and their campus admin':'your church admins'} when a couple connects.</p><p class="linkbox" id="open">${esc(signupLink())}</p><div class="row"><button id="copyopen">Copy link</button>${d.me.central?'<button class="link" id="address">Change the address</button>':''}</div></section>`:''}<form id="f" class="card">${A?'<h2>A private link for one couple</h2><p>You can choose their facilitators ahead of time.</p>':''}<label>Their names<input name="label" maxlength="120" placeholder="Hannah and Daniel" required></label>
   ${campusPick(pickC)}${A?pair('','',d.me.campus_id||pickC):''}
   ${d.church.plan?`<p class="mute small">${d.church.plan.married?'Couples':'Engaged couples'} follow ${esc(d.church.plan.title)}, which is free here.${d.church.plan.married?'':' Married couples take Marriage Safeguards.'}</p>`:''}${d.church.plan?.married?'':`<p class="mute small">${d.church.who_pays==='church'?`Your church pays ${price()} for each couple. You pay after they connect, so an unused invite costs nothing.`:d.church.who_pays==='price'?`The couple pays your church ${usd(d.church.price_cents)} when they start.`:`The couple pays ${price()} when they start.`}</p>`}<button type="submit" class="wide">Make their link</button></form>`);
   on('#back',couples);on('[name=campus]',e=>{$('[name=lead]').innerHTML=leaders('','Choose later',e.value);$('[name=lead2]').innerHTML=leaders('','No one',e.value)},'change');
   on('#copyopen',()=>copy(signupLink()));
-  sure('#newlink','The old link stops working everywhere you shared it. Tap again to replace it.',async()=>{await rpc('mg_church_new_link');d=await rpc('mg_church_portal');inviteCouple();note('This is your new sign-up link.')});
+  on('#address',()=>address(inviteCouple));
   on('#f',async f=>{const label=f.label.value.trim(),c=await rpc('mg_church_add',{p_kind:'couple',p_label:label,p_lead:f.lead?.value||null,p_lead2:f.lead2?.value||null,p_campus:cv(f)});d=await rpc('mg_church_portal');sendLink({kind:'couple',code:c,label},couples)},'submit');
+}
+// The church's address, such as /awaken. The database keeps names unique and holds back our own pages.
+function address(back){
+  const h=d.church;
+  show(`<button class="link" id="back">Back</button><h1>Your sign-up address</h1><form id="f" class="card"><label>Your church's name in the address<input name="nm" maxlength="30" required autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(h.link_name)}"></label><p class="linkbox" id="see" aria-live="polite"></p><p class="mute small">Use letters, numbers and dashes.${h.link_name?' If you change it, the old address stops working, so update it anywhere you shared or printed it.':''}</p><button type="submit" class="wide">Save</button></form>
+  <section class="card"><h2>Your link with a code</h2><p>This opens the same sign-up${h.link_name?', and works alongside your address':''}.</p><p class="linkbox">${esc(codeLink())}</p><div class="row"><button class="alt" id="copycode">Copy link</button><button class="link" id="newlink">Make a new code</button></div></section>${h.link_name?'<p><button class="link small" id="off">Turn off the address and only use the code</button></p>':''}`);
+  const see=()=>$('#see').textContent=location.host+'/'+($('[name=nm]').value.trim().toLowerCase().replace(/[\s_-]+/g,'-')||'yourchurch');see();
+  const save=async(n,t)=>{await rpc('mg_church_set_name',{p_name:n});d=await rpc('mg_church_portal');back();note(t)};
+  on('#back',back);$('[name=nm]').addEventListener('input',see);on('#copycode',()=>copy(codeLink()));
+  on('#f',async f=>save(f.nm.value,'Saved. This is your sign-up link now.'),'submit');
+  sure('#off','The address stops working everywhere you shared it. Tap again to turn it off.',()=>save('','Your address is off. Your link with a code still works.'));
+  sure('#newlink','The old code stops working everywhere you shared it. Tap again to replace it.',async()=>{await rpc('mg_church_new_link');d=await rpc('mg_church_portal');address(back);note('This is your new code.')});
 }
 function sendLink(i,back){
   const url=inviteLink(i),cp=i.kind==='couple',text=cp?`${d.church.name} would like to walk with you through ${d.church.plan?'your marriage preparation':'the Marriage Safeguards course'}. Start here, then invite your partner from inside the course:`:`Join the ${d.church.name} marriage team:`;
@@ -349,8 +362,8 @@ function setup(){
   }else if(k==='share'){
     const t=`${d.church.name} would like to walk with you. Start here, then invite your partner:`;
     show(`${stepHead(k,'Invite your couples',`Any couple can use this link, so you can put it on your website or in an email.${multi()?' They choose their campus when they sign up.':''} We email you when a couple connects.`)}
-    <section class="card" style="max-width:640px"><p class="linkbox">${esc(signupLink())}</p><div class="row"><button class="alt" id="copyopen">Copy link</button><a class="btn alt" href="mailto:?subject=${encodeURIComponent('Your marriage course')}&body=${encodeURIComponent(t+'\n\n'+signupLink())}">Write an email</a></div></section>${next(true,'Finish')}`);
-    on('#copyopen',()=>copy(signupLink()));
+    <section class="card" style="max-width:640px"><p class="linkbox">${esc(signupLink())}</p><div class="row"><button class="alt" id="copyopen">Copy link</button><button type="button" class="link" id="address">Change the address</button><a class="btn alt" href="mailto:?subject=${encodeURIComponent('Your marriage course')}&body=${encodeURIComponent(t+'\n\n'+signupLink())}">Write an email</a></div></section>${next(true,'Finish')}`);
+    on('#copyopen',()=>copy(signupLink()));on('#address',()=>address(setup));
   }else{
     show(`<h1>${L.length?'You can finish the rest later':'Your church is set up'}</h1><p>${L.length?'These steps are still open. You can come back to them from Settings.':'Couples can start with your sign-up link. You can change anything here in Settings.'}</p>
     <ul class="list">${STEPS.map(([s,l])=>`<li class="p"><h3>${l}</h3><p>${d.church.setup.includes(s)?'Done':'<span class="mute">Not done yet</span>'}</p><div><button class="link" data-step="${s}" aria-label="${d.church.setup.includes(s)?'Change':'Do this now'}: ${l}">${d.church.setup.includes(s)?'Change':'Do this now'}</button></div></li>`).join('')}</ul><p style="margin-top:20px"><button id="later">Go to your dashboard</button></p>`,'dash');
