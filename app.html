@@ -9423,6 +9423,10 @@ async function maybeTriggerReviewPrompt(milestoneKey) {
   const lastShown = await dSafeGet('reviewPromptLastShown');
   const daysSinceLastShown = lastShown ? (Date.now() - new Date(lastShown).getTime()) / 86400000 : Infinity;
   if (daysSinceLastShown < REVIEW_MIN_INTERVAL_DAYS) return;
+  // The every-~3-months reminder only follows an earlier ask. Without this,
+  // someone who had never been asked counted as overdue and was prompted
+  // the very first time they opened the app.
+  if (milestoneKey === 'recurring' && !lastShown) return;
 
   if (milestoneKey !== 'recurring') {
     const fired = new Set((await dSafeGet('reviewMilestonesFired')) || []);
@@ -9442,8 +9446,11 @@ async function maybeTriggerReviewPrompt(milestoneKey) {
 (async function checkOpenCountReviewTrigger() {
   const count = ((await dSafeGet('appOpenCount')) || 0) + 1;
   await dSafeSet('appOpenCount', count);
-  if (count === 3) maybeTriggerReviewPrompt('open3');
-  maybeTriggerReviewPrompt('recurring');
+  // >= 3, not === 3: people already past their 3rd open before the prompt
+  // worked still get their one ask ('open3' can only ever fire once).
+  // Awaited in order so the two can't both prompt on the same open.
+  if (count >= 3) await maybeTriggerReviewPrompt('open3');
+  await maybeTriggerReviewPrompt('recurring');
 })();
 
 // Fires when this specific push (the one-click "Rate & Review Reminder"
