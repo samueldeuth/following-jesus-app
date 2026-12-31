@@ -119,12 +119,25 @@ body.inch,body.inch #app{padding-bottom:0}body.inch #app{display:flex;flex-direc
 .cho{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:0 6px;font-size:14px}.cho .lnk{padding:0;font-size:14px}
 .chb{position:sticky;bottom:0;z-index:4;background:#f3f3f3;padding:10px 20px calc(12px + env(safe-area-inset-bottom));width:100%}.chb>div{display:flex;gap:10px;align-items:flex-end}.chb p:empty{display:none}.chb p{padding:0 6px 8px}
 .chb .in{flex:1;min-width:0;min-height:50px;height:50px;max-height:150px;resize:none;border-radius:25px;background:#fff;font:400 17px/1.4 Inter,system-ui,sans-serif;padding:12px 18px}.chb .btn{width:50px;min-height:50px;height:50px;padding:0;flex:none}
+/* tap a verse: highlight, share, copy (same colors as the Following Jesus app) */
+.rb .vs{cursor:pointer;-webkit-tap-highlight-color:transparent;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:3px}
+.rb .hl-gold{background:rgba(200,155,60,.36)}.rb .hl-green{background:rgba(110,200,140,.38)}.rb .hl-blue{background:rgba(90,170,232,.34)}.rb .hl-pink{background:rgba(236,130,180,.34)}
+.rb .vs.sel{box-shadow:0 2px 0 var(--k)}.rb .vs.sel:not([class*="hl-"]){background:rgba(10,10,10,.12)}
+#vb{position:fixed;left:50%;transform:translateX(-50%);width:min(656px,calc(100% - 20px));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;background:#0a0a0a;color:#fff;border-radius:24px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#vb b{display:block;font-size:14px;margin:0 0 8px 4px}#vb>div,#vb>div>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#vb .dot{width:42px;height:44px;display:grid;place-items:center}#vb .dot i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}#vb .dot[aria-pressed=true] i{box-shadow:0 0 0 2px #0a0a0a,0 0 0 4px #fff}
+#vb .dot[aria-pressed=true] i::after{content:'';width:6px;height:11px;border:solid #0a0a0a;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+#vb .ic{margin:0;width:42px}#vb .ic svg{stroke-linecap:round;stroke-linejoin:round}
+.bx{position:relative}.shr{position:absolute;right:12px;bottom:11px;margin:0}.shr svg,.shi svg{stroke-linecap:round;stroke-linejoin:round}.hero .shr~b,.bx.hero>b{padding-right:48px}
+#sheet{background:var(--bg)}#sp{display:block;height:min(50vh,520px);width:auto;max-width:100%;margin:0 auto;border-radius:18px;box-shadow:0 6px 26px rgba(0,0,0,.2)}#sheet .stack{gap:16px}
+.bgs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.bgs button{width:46px;height:62px;border-radius:12px;background:#0a0a0a center/cover;border:1px solid #b5b5b5}.bgs [aria-pressed=true]{outline:3px solid var(--k);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="err" id="warn" role="status" hidden></div>
 <main id="app"><div class="pad"><p>Loading…</p></div></main>
 <nav id="nav" aria-label="Journal" hidden><div></div></nav>
+<dialog id="sheet" aria-label="Share this verse"></dialog>
 <dialog id="reader" aria-label="Bible reading"></dialog>
 <script>
 (function(){
@@ -148,7 +161,7 @@ var CK=function(){return'fj_journal_copy_'+user.id},UK='fj_journal_user',stale=f
 function keep(){clearTimeout(ct);ct=setTimeout(keepNow,600)}
 function keepNow(){clearTimeout(ct);if(!user||!ready)return;try{localStorage.setItem(CK(),JSON.stringify(E));localStorage.setItem(UK,JSON.stringify({id:user.id,email:user.email||''}))}catch(e){}}
 function kept(){try{var u=JSON.parse(localStorage.getItem(UK)||'null');return u&&u.id?u:null}catch(e){return null}}
-function forget(){msgGone();clearTimeout(ct);try{if(user){localStorage.removeItem(CK());localStorage.removeItem(QK())}localStorage.removeItem(UK)}catch(e){}GR=null;INV=null;ME=null;stale=false;CI={blocked:[],groups:{}};CH={};CD={};chTry={};clearTimeout(chT);setTimeout(alNow,0)}
+function forget(){msgGone();clearTimeout(ct);try{if(user){localStorage.removeItem(CK());localStorage.removeItem(QK());if(!Object.keys(hlGet().q).length)localStorage.removeItem(HK())}localStorage.removeItem(UK)}catch(e){}GR=null;INV=null;ME=null;stale=false;CI={blocked:[],groups:{}};CH={};CD={};chTry={};clearTimeout(chT);HL=null;sel=[];setTimeout(alNow,0)}
 function wait(a,b){return!kept()?b:navigator.onLine===false?200:a}
 function late(p,ms){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n(new Error('slow'))},ms)})])}
 async function fresh(){if(!user||!stale)return;try{await load(true);if(!busy())render(true);friendsStart();flush()}catch(e){}}
@@ -216,8 +229,8 @@ var order=function(k){var n=+k.slice(1);return k==='year'?999:k[0]==='d'?n:k[0]=
 var ta=function(k,f,lab,id,ph){return'<textarea class="ln" id="'+id+'" data-k="'+k+'" data-f="'+f+'" maxlength="8000"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(val(k,f))+'</textarea>'};
 var saveNote='<p class="sm mut" data-save role="status"></p>';
 var head=function(back,extra){return'<div class="bar"><button class="ic" data-go="'+back+'" aria-label="Back">'+ico(BACK)+'</button>'+(extra||'')+'</div>'};
-function verse(v){var t=v.text,i=t.indexOf(v.callout),a=i<0?'':t.slice(0,i).trim(),b=v.callout,c=i<0?t:t.slice(i+b.length).trim(),m=c.match(/^([,.;:?!’”—]+)([\s\S]*)$/);if(m){b+=m[1];c=m[2].trim()}m=a.match(/^([\s\S]*?)([“‘]+)$/);if(m){b=m[2]+b;a=m[1].trim()}
-  return(a?'<p>'+esc(a)+'</p>':'')+'<div class="big">'+esc(b)+'</div>'+(c?'<p>'+esc(c)+'</p>':'')+'<b>'+esc(v.ref)+'</b>'}
+function vparts(v){var t=v.text,i=t.indexOf(v.callout),a=i<0?'':t.slice(0,i).trim(),b=v.callout,c=i<0?t:t.slice(i+b.length).trim(),m=c.match(/^([,.;:?!’”—]+)([\s\S]*)$/);if(m){b+=m[1];c=m[2].trim()}m=a.match(/^([\s\S]*?)([“‘]+)$/);if(m){b=m[2]+b;a=m[1].trim()}return[a,b,c]}
+function verse(v){var p=vparts(v),a=p[0],b=p[1],c=p[2];return(a?'<p>'+esc(a)+'</p>':'')+'<div class="big">'+esc(b)+'</div>'+(c?'<p>'+esc(c)+'</p>':'')+'<b>'+esc(v.ref)+'</b>'}
 var doneCount=function(){return Object.keys(E).filter(function(k){return k[0]==='d'&&E[k].done}).length};
 var noteKeys=function(){return Object.keys(E).filter(hasText)};
 
@@ -226,7 +239,7 @@ var S={};
 S.today=function(){var d=today(),x=C.days[d-1],w=x.week,wr=weekRow(),k=dk(d);
   var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=!isLook(m+1)||d>=mo.first_day+mo.days-3;
   return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+wr.t+'</span></div>'+wr.h+'</div>'+
-  '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
+  '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><div class="bar" style="margin:-10px 0"><b class="sm">'+esc(x.verse.ref)+'</b>'+shBtn(d,'shi',' style="margin:0 -10px 0 0"')+'</div><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Start today')+'</button></div>'+
   freshCard()+alCard()+msgCard()+friendsCard()+'<div><h2>This week</h2><button class="item" data-go="week/'+w+'"><span><b>'+esc(C.weeks[w-1].title)+'</b>Week '+w+' devotional and questions</span>'+ico2()+'</button>'+
   (last?'<button class="item" data-go="month/'+(m+1)+'"><span>'+mlab(m+1)+'</span>'+ico2()+'</button>':'')+(d>=363?'<button class="item" data-go="year"><span><b>My year with Jesus</b>Look back at the whole year</span>'+ico2()+'</button>':'')+
   '<button class="item" data-go="notes"><span><b>My notes</b>Look back at what God has said</span>'+ico2()+'</button></div></div>'};
@@ -235,7 +248,7 @@ function ico2(){return'<span class="ic" style="margin:0 -10px 0 0" aria-hidden="
 S.day=function(n){n=clamp(n,365);var x=C.days[n-1],k=dk(n),dn=E[k]&&E[k].done;
   return'<div class="top">'+head('today','<span class="bar" style="gap:0"><button class="ic" style="margin:0" data-go="day/'+(n-1)+'" aria-label="Previous day"'+(n<2?' disabled':'')+'>'+ico(BACK)+'</button><button class="ic" style="margin:0 -12px 0 0" data-go="day/'+(n+1)+'" aria-label="Next day"'+(n>364?' disabled':'')+'>'+ico(FWD)+'</button></span>')+'<div class="dh" style="margin:6px 0 16px"><h1 tabindex="-1">Day '+n+'</h1><span class="dt">'+esc(dateOf(n))+'</span></div>'+
   x.readings.map(function(r,i){return'<div class="rd"><label><input type="checkbox" data-read="'+n+'|'+i+'"'+(isRead(n,i)?' checked':'')+'>'+esc(r)+'</label><button class="lnk" data-open="'+n+'|'+i+'" aria-label="Read '+esc(r)+'">Read</button></div>'}).join('')+'</div>'+
-  '<div class="pad stack" style="padding-top:0"><div class="bx hero '+(n%2?'dark':'grey')+'">'+verse(x.verse)+'</div>'+
+  '<div class="pad stack" style="padding-top:0"><div class="bx hero '+(n%2?'dark':'grey')+'">'+verse(x.verse)+shBtn(n,'shr')+'</div>'+
   SOAP.map(function(s){return'<div class="jf"><label for="f_'+s[0]+'">'+s[2]+'</label>'+ta(k,s[0],'','f_'+s[0])+'</div>'}).join('')+
   '<div class="row" style="align-items:center">'+saveNote+'<button class="lnk" data-go="soap">How to write your SOAP</button></div>'+
   '<button class="btn'+(dn?' w':'')+'" data-done="'+n+'">'+(dn?'Day '+n+' finished. Tap to undo':'Finish Day '+n)+'</button></div>'};
@@ -502,7 +515,11 @@ document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){cha
 document.addEventListener('change',function(e){if(e.target.name==='gs'){$('#gd').hidden=e.target.value!=='date';return}if(e.target.id==='alt'){alPick(e.target);return}if(e.target.id==='pf'){photoPick(e.target);return}var r=e.target.dataset.read;if(r){r=r.split('|');change(dk(+r[0]),{fields:{['read'+(+r[1]+1)]:e.target.checked}})}});
 document.addEventListener('click',async function(e){
   var b=e.target.closest('button');if(!b)return;var D=b.dataset;
-  if(D.alert)alClick(D.alert);
+  if(D.sv)shOpen(Object.assign({week:C.days[D.sv-1].week},C.days[D.sv-1].verse));
+  else if(D.hc||D.vb)vbClick(D,b);
+  else if(D.sbg||D.sfm||D.ssend||D.stext||D.scopy)shClick(D,b);
+  else if(D.sclose)$('#sheet').close();
+  else if(D.alert)alClick(D.alert);
   else if(D.msgs)msgClick(D.msgs);
   else if(D.fresh)freshClick(D.fresh);
   else if(D.csend||D.cmsg||D.cretry||D.cmore||D.cdel||D.crep||D.cblock||D.cunblock||D.cblock2)chatClick(D,b);
@@ -525,7 +542,7 @@ document.addEventListener('click',async function(e){
     if(dr.error){console.error('Delete failed',dr.error);b.disabled=false;er.textContent='Your account wasn’t deleted. Check your connection and try again.';return}
     try{localStorage.removeItem(pkey())}catch(x){}await dropPhotos();forget();user=null;try{await SB.auth.signOut({scope:'local'})}catch(x){}
     E={};pend={};failed=false;$('#warn').hidden=true;history.replaceState(null,'',location.pathname);render()}
-  else if(D.out){await flush();if(waiting()&&!confirm('Some of your writing hasn’t saved yet. It will stay on this device until you sign back in here. Sign out anyway?'))return;
+  else if(D.out){await flush();await hlFlush();if(waiting()&&!confirm('Some of your writing hasn’t saved yet. It will stay on this device until you sign back in here. Sign out anyway?'))return;
     forget();await SB.auth.signOut({scope:'local'});user=null;E={};pend={};failed=false;$('#warn').hidden=true;history.replaceState(null,'',location.pathname);render()}
 });
 
@@ -535,17 +552,120 @@ var BK=Object.keys({GEN:1,EXO:1,LEV:1,NUM:1,DEU:1,JOS:1,JDG:1,RUT:1,'1SA':1,'2SA
 function onPhone(b,c){return(whole||(whole=fetch(window.V365?'/bible.json':'/assets/bible/bsb-search.json').then(function(r){return r.json()}))).then(function(B){return{chapter:{content:B[BK.indexOf(b)][c-1].map(function(t,i){return{type:'verse',number:i+1,content:[t]}}).filter(function(v){return v.content[0]})}}})}
 function chapter(b,c){var k=b+c;if(cache[k])return cache[k];var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},5000);
   return cache[k]=fetch('https://bible.helloao.org/api/BSB/'+b+'/'+c+'.json',{signal:ctl.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){delete cache[k];return onPhone(b,c)}).finally(function(){clearTimeout(t)})}
-function chHtml(j,lo,hi){return j.chapter.content.map(function(x){if(x.type==='heading')return lo?'':'<h2>'+esc(x.content.join(' '))+'</h2>';if(x.type!=='verse'||(lo&&(x.number<lo||x.number>hi)))return'';
-  return'<span><sup>'+x.number+'</sup>'+esc(x.content.map(function(c){return typeof c==='string'?c:c&&c.text?c.text:c&&c.heading?c.heading:''}).filter(Boolean).join(' '))+'</span> '}).join('')}
+function chHtml(j,lo,hi,bk,cn){return j.chapter.content.map(function(x){if(x.type==='heading')return lo?'':'<h2>'+esc(x.content.join(' '))+'</h2>';if(x.type!=='verse'||(lo&&(x.number<lo||x.number>hi)))return'';
+  return'<span class="vs" data-v="'+bk+'.'+cn+'.'+x.number+'"><sup>'+x.number+'</sup>'+esc(x.content.map(function(c){return typeof c==='string'?c:c&&c.text?c.text:c&&c.heading?c.heading:''}).filter(Boolean).join(' '))+'</span> '}).join('')}
 async function read(a){
   var d=+a[0],i=+a[1],g=groups(d)[i],box=$('#reader'),title=C.days[d-1].readings[i];
-  box.innerHTML='<div class="top"><div class="bar"><b>Day '+d+'</b><button class="lnk" data-close="1">Close</button></div><h1 style="font-size:44px">'+esc(title)+'</h1></div><div class="pad rb" id="rt" aria-live="polite">Opening your reading…</div>';
+  box.innerHTML='<div class="top"><div class="bar"><b>Day '+d+'</b><button class="lnk" data-close="1">Close</button></div><h1 style="font-size:44px">'+esc(title)+'</h1></div><div class="pad rb" id="rt" aria-live="polite">Opening your reading…</div><div id="vb" role="toolbar" aria-label="Verse options" hidden></div>';sel=[];hlSync();
   if(!box.open)box.showModal();box.scrollTop=0;
   try{var js=await Promise.all(g.refs.map(function(r){return chapter(r.slice(0,3),r.slice(4).split(':')[0])}));if(!$('#rt'))return;
-    $('#rt').innerHTML=js.map(function(j,n){var r=g.refs[n],p=r.slice(4).split(':'),v=(p[1]||'').split('-').map(Number);return'<section>'+(g.refs.length>1?'<h1 style="font-size:34px;margin:28px 0 12px">'+NAMES[r.slice(0,3)]+' '+p[0]+'</h1>':'')+chHtml(j,p[1]?v[0]:0,v[1]||v[0])+'</section>'}).join('')+'<button class="btn" id="rdone" style="margin-top:28px">Done reading</button>';
+    $('#rt').innerHTML=js.map(function(j,n){var r=g.refs[n],p=r.slice(4).split(':'),v=(p[1]||'').split('-').map(Number);return'<section>'+(g.refs.length>1?'<h1 style="font-size:34px;margin:28px 0 12px">'+NAMES[r.slice(0,3)]+' '+p[0]+'</h1>':'')+chHtml(j,p[1]?v[0]:0,v[1]||v[0],r.slice(0,3),p[0])+'</section>'}).join('')+'<button class="btn" id="rdone" style="margin-top:28px">Done reading</button>';
+    var hint=ls('fj_365_vhint')?'':'<p class="sm mut" id="vh" style="margin:0 0 14px">Tap a verse to highlight or share it.</p>';$('#rt').insertAdjacentHTML('afterbegin',hint);hlPaint();
     $('#rdone').onclick=function(){change(dk(d),{fields:{['read'+(i+1)]:true}});box.close();var c=$('[data-read="'+d+'|'+i+'"]');if(c)c.checked=true};
   }catch(e){if($('#rt'))$('#rt').innerHTML='<p>We couldn’t open this reading. Check your connection and try again, or read it in your own Bible.</p><button class="btn" data-open="'+d+'|'+i+'" style="margin-top:20px">Try again</button>'}
 }
+
+/* ---------- highlights: kept on this device right away and saved to the person's account.
+   Same table as the Following Jesus app (bible_highlights), so they show in both. ---------- */
+var HK=function(){return'fj_365_hl_'+user.id},HL=null,hlBusy=false,sel=[],HC={gold:'#c89b3c',green:'#6fcf8f',blue:'#5aaee8',pink:'#ec82b4'};
+/* m = what the person sees, q = changes not on the account yet (a color, or '' to remove) */
+function hlGet(){if(!HL){try{HL=JSON.parse(localStorage.getItem(HK())||'null')}catch(e){}if(!HL||!HL.m||!HL.q)HL={m:{},q:{}}}return HL}
+function hlKeep(){try{localStorage.setItem(HK(),JSON.stringify(HL))}catch(e){}}
+function hlPaint(){if(!user)return;var m=hlGet().m;document.querySelectorAll('#rt .vs').forEach(function(e){Object.keys(HC).forEach(function(c){e.classList.toggle('hl-'+c,m[e.dataset.v]===c)});e.classList.toggle('sel',sel.indexOf(e.dataset.v)>=0)})}
+function hlSet(keys,color){var h=hlGet();keys.forEach(function(k){if(color)h.m[k]=color;else delete h.m[k];h.q[k]=color||''});hlKeep();hlPaint();hlFlush()}
+async function hlFlush(){
+  if(hlBusy||!user||!Object.keys(hlGet().q).length)return;hlBusy=true;var who=user.id,again=false;
+  try{var h=HL,sent=Object.assign({},h.q),by={};
+    Object.keys(sent).forEach(function(k){var p=k.split('.'),g=p[0]+'.'+p[1];(by[g]=by[g]||{b:p[0],c:+p[1],v:[]}).v.push(+p[2])});
+    /* a new color is a delete, then an insert; a failed step stays in q and is sent again */
+    for(var g of Object.values(by)){
+      var d=await SB.from('bible_highlights').delete().eq('user_id',who).eq('book',g.b).eq('chapter',g.c).in('verse',g.v);if(d.error)throw d.error;
+      var add=g.v.filter(function(v){return sent[g.b+'.'+g.c+'.'+v]}).map(function(v){return{user_id:who,book:g.b,chapter:g.c,verse:v,color:sent[g.b+'.'+g.c+'.'+v]}});
+      if(add.length){var i=await SB.from('bible_highlights').upsert(add,{onConflict:'user_id,book,chapter,verse',ignoreDuplicates:true});if(i.error)throw i.error}
+      if(!user||user.id!==who||HL!==h)return;
+      g.v.forEach(function(v){var k=g.b+'.'+g.c+'.'+v;if(h.q[k]===sent[k])delete h.q[k]});hlKeep()}
+    again=Object.keys(h.q).length>0;
+  }catch(e){console.error('Highlights',e&&e.message)}finally{hlBusy=false}
+  if(again)hlFlush()}
+async function hlSync(){
+  if(!user)return;var who=user.id;await hlFlush();
+  try{var m={},n=0,r;do{r=await SB.from('bible_highlights').select('book,chapter,verse,color').order('book').order('chapter').order('verse').range(n,n+999);if(r.error)throw r.error;r.data.forEach(function(x){m[x.book+'.'+x.chapter+'.'+x.verse]=x.color||'gold'});n+=1000}while(r.data.length===1000);
+    if(!user||user.id!==who)return;var h=hlGet();Object.keys(h.q).forEach(function(k){if(h.q[k])m[k]=h.q[k];else delete m[k]});h.m=m;hlKeep();hlPaint()}catch(e){/* offline: this device's copy still works */}}
+window.addEventListener('online',function(){if(user&&ready)hlSync()});
+
+/* ---------- the bar that opens when a verse is tapped ---------- */
+var SHR=['M12 15V3M7.5 7.5L12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8','M9 9h12v12H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1','M6 6l12 12M18 6L6 18','M5 13l4 4L19 7'];
+function shBtn(n,cls,x){return'<button class="ic '+cls+'" data-sv="'+n+'" aria-label="Share this verse"'+(x||'')+'>'+ico(SHR[0])+'</button>'}
+/* in reading order, as they stand on the page */
+function vOrder(){return Array.from(document.querySelectorAll('#rt .vs')).filter(function(e){return sel.indexOf(e.dataset.v)>=0})}
+function vRef(L){var out=[];L.forEach(function(e){var p=e.dataset.v.split('.'),v=+p[2],g=out[out.length-1];if(!g||g.b!==p[0]||g.c!==p[1])out.push(g={b:p[0],c:p[1],r:[]});var l=g.r[g.r.length-1];if(l&&v===l[1]+1)l[1]=v;else g.r.push([v,v])});
+  return out.map(function(g,i){return(i&&out[i-1].b===g.b?'':NAMES[g.b]+' ')+g.c+':'+g.r.map(function(r){return r[0]===r[1]?r[0]:r[0]+'–'+r[1]}).join(', ')}).join('; ')}
+function vPicked(){var L=vOrder();return{text:L.map(function(e){var c=e.cloneNode(true),s=c.querySelector('sup');if(s)s.remove();return c.textContent.replace(/\s+/g,' ').trim()}).join(' '),ref:vRef(L)}}
+function vbShow(){var v=$('#vb');if(!v)return;v.hidden=!sel.length;$('#rt').style.paddingBottom=sel.length?'150px':'';if(!sel.length)return;var m=hlGet().m,c=m[sel[0]],same=sel.every(function(k){return m[k]===c})?c:'';
+  v.innerHTML='<b>'+esc(vRef(vOrder()))+'</b><div><span>'+Object.keys(HC).map(function(k){return'<button class="dot" data-hc="'+k+'" aria-pressed="'+(k===same)+'" aria-label="'+(k===same?'Remove '+k+' highlight':'Highlight '+k)+'"><i style="background:'+HC[k]+'"></i></button>'}).join('')+'</span><span>'+
+    '<button class="ic" data-vb="share" aria-label="Share verse">'+ico(SHR[0])+'</button><button class="ic" data-vb="copy" aria-label="Copy verse">'+ico(SHR[1])+'</button><button class="ic" data-vb="x" aria-label="Clear selection">'+ico(SHR[2])+'</button></span></div>'}
+function vClear(){sel=[];hlPaint();vbShow()}
+async function vbClick(D,b){
+  if(D.hc){var k=sel.slice(),m=hlGet().m,off=k.every(function(x){return m[x]===D.hc});vClear();hlSet(k,off?'':D.hc)}
+  else if(D.vb==='x')vClear();
+  else if(D.vb==='share')shOpen(vPicked());
+  else{var ok=await copy(shText(vPicked()));b.innerHTML=ico(SHR[ok?3:2]);b.setAttribute('aria-label',ok?'Copied':'Could not copy');setTimeout(function(){if(b.isConnected){b.innerHTML=ico(SHR[1]);b.setAttribute('aria-label','Copy verse')}},1400)}}
+$('#reader').addEventListener('click',function(e){var v=e.target.closest('.vs');if(!v||String(window.getSelection()||''))return;var i=sel.indexOf(v.dataset.v);if(i>=0)sel.splice(i,1);else sel.push(v.dataset.v);
+  if($('#vh')){$('#vh').remove();ls('fj_365_vhint','1')}hlPaint();vbShow()});
+$('#reader').addEventListener('close',function(){sel=[]});
+
+/* ---------- share a verse as a picture or as words ---------- */
+var SH=null,shN=0,PAGE='https://followingjesus.com/365-days-with-jesus';
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+function shText(v){return(/[“”]/.test(v.text)?v.text:'“'+v.text+'”')+'\n'+v.ref+' (BSB)\n\nRead the Bible with me this year: '+PAGE}
+function shCan(){try{return!!(window.D365&&window.D365.picture)||!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch(e){return false}}
+async function shWords(v){var t=shText(v);
+  if(window.D365)try{await window.D365.share({text:t,title:'Share this verse'});return'ok'}catch(e){if(/cancel/i.test(e&&e.message||''))return'ok'}
+  else if(navigator.share)try{await navigator.share({text:t});return'ok'}catch(e){if(e&&e.name==='AbortError')return'ok'}
+  return await copy(t)?'copied':'no'}
+function shOpen(v){
+  /* an app version that can't hand over a picture yet shares the words */
+  if(window.D365&&!shCan()){shWords(v);return}
+  var w='w'+pad(v.week||C.days[today()-1].week,2);SH={v:v,bgs:[w].concat(['w02','w35','w19','w41','m09'].filter(function(x){return x!==w})).slice(0,5).concat('black'),bg:w,fm:'story',blob:null};
+  $('#sheet').innerHTML='<div class="top"><div class="bar"><b>Share this verse</b><button class="lnk" data-sclose="1">Close</button></div></div><div class="pad stack" style="padding-top:0"><img id="sp" alt="">'+
+    '<div class="chips" style="justify-content:center">'+[['story','Story'],['post','Post']].map(function(f){return'<button style="flex:0 1 120px" data-sfm="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>'+
+    '<div class="bgs" role="group" aria-label="Background">'+SH.bgs.map(function(b,i){return'<button data-sbg="'+b+'" aria-label="'+(b==='black'?'Black background':'Photo '+(i+1))+'"'+(b==='black'?'':' style="background-image:url(/assets/journal/'+b+'.jpg)"')+'></button>'}).join('')+'</div>'+
+    '<button class="btn" data-ssend="1">'+(shCan()?'Share picture':'Save picture')+'</button><div class="two"><button class="btn w" data-stext="1">Share words</button><button class="btn w" data-scopy="1">Copy words</button></div><p class="sm" id="sm" role="status" style="text-align:center"></p></div>';
+  $('#sheet').showModal();$('#sheet').scrollTop=0;shDraw()}
+$('#sheet').addEventListener('close',function(){shN++;SH=null;var i=$('#sp');if(i&&/^blob:/.test(i.src))URL.revokeObjectURL(i.src);this.innerHTML=''});
+/* the picture is ready before the person taps Share, because phones only open the share window right on a tap */
+async function shDraw(){var n=++shN,s=SH,go=$('[data-ssend]');s.blob=null;go.disabled=true;
+  document.querySelectorAll('[data-sfm]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.sfm===s.fm)});document.querySelectorAll('[data-sbg]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.sbg===s.bg)});
+  try{var c=await shPic(s.v,s.bg,s.fm),b=await new Promise(function(ok){c.toBlob(ok,'image/png')});if(n!==shN)return;if(!b)throw new Error('no picture');s.blob=b;var i=$('#sp');if(/^blob:/.test(i.src))URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(b);i.alt='Picture of '+s.v.ref+': '+s.v.text;go.disabled=false}
+  catch(e){if(n===shN){console.error('Picture',e);$('#sm').textContent='The picture didn’t work this time. You can still share the words.'}}}
+async function shClick(D,b){var s=SH,m=$('#sm');if(!s)return;m.textContent='';
+  if(D.sbg){s.bg=D.sbg;return shDraw()}if(D.sfm){s.fm=D.sfm;return shDraw()}
+  if(D.scopy){m.textContent=await copy(shText(s.v))?'Copied. Paste it anywhere.':'It didn’t copy. Try Share words.';return}
+  if(D.stext){var r=await shWords(s.v);if($('#sm'))$('#sm').textContent=r==='copied'?'Copied. Paste it anywhere.':r==='no'?'That didn’t open. Please try again.':'';return}
+  if(!s.blob)return;var name='365-'+s.v.ref.replace(/[^A-Za-z0-9]+/g,'-').toLowerCase()+'-'+s.fm+'.png';
+  try{
+    if(window.D365&&window.D365.picture){var u=await new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(s.blob)});await window.D365.picture(u.split(',')[1],name)}
+    else if(shCan())await navigator.share({files:[new File([s.blob],name,{type:'image/png'})]});
+    else{var a=document.createElement('a'),o=URL.createObjectURL(s.blob);a.href=o;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(o)},3000);m.textContent='Saved to your downloads.'}
+  }catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(e.message||'')))return;console.error('Share picture',e);if($('#sm'))$('#sm').textContent='That didn’t open. Press and hold the picture to save it.'}}
+function shWrap(x,t,w){var L=[],l='';t.split(/\s+/).forEach(function(k){var n=l?l+' '+k:k;if(l&&x.measureText(n).width>w){L.push(l);l=k}else l=n});if(l)L.push(l);return L}
+async function shPic(v,bg,fm){
+  var W=1080,H=fm==='story'?1920:1350,X=104,TW=W-X*2,TOP=fm==='story'?260:104,BOT=fm==='story'?1560:1120,c=document.createElement('canvas'),x=c.getContext('2d'),ink=bg==='black'?'#fff':'#1c1c1c',G='"EB Garamond",Georgia,serif',A='Arimo,Arial,sans-serif';c.width=W;c.height=H;
+  try{await late(Promise.all(['italic 500 90px "EB Garamond"','400 50px "EB Garamond"','700 34px Arimo'].map(function(f){return document.fonts.load(f)})),3000)}catch(e){}
+  x.fillStyle=bg==='black'?'#0a0a0a':'#dedede';x.fillRect(0,0,W,H);
+  if(bg!=='black')try{var im=await late(new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src='/assets/journal/'+bg+'.jpg'}),5000),k=Math.max(W/im.width,H/im.height);x.imageSmoothingQuality='high';x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k)}catch(e){}
+  /* the big line is the day's callout; verses picked in the reader are set large as one piece */
+  var p=v.callout?vparts(v):['',/[“”]/.test(v.text)?v.text:'“'+v.text+'”',''],words=p[1].split(/\s+/),big=v.callout?220:136,L;
+  function fit(){var sm=v.callout?Math.max(40,Math.min(70,Math.round(big*.46))):0,o={sm:sm,big:big};x.font='400 '+sm+'px '+G;o.a=p[0]?shWrap(x,p[0],TW):[];o.c=p[2]?shWrap(x,p[2],TW):[];x.font='italic 500 '+big+'px '+G;o.b=shWrap(x,p[1],TW);
+    o.wide=words.some(function(w){return x.measureText(w).width>TW});o.h=o.a.length*sm*1.32+(o.a.length?26:0)+o.b.length*big*1.06+(o.c.length?30:0)+o.c.length*sm*1.32+86;return o}
+  L=fit();while((L.h>BOT-TOP||L.wide)&&big>40){big-=4;L=fit()}
+  while(L.h>BOT-TOP&&words.length>20){words=words.slice(0,-6);p[1]=words.join(' ').replace(/[,;:\s]+$/,'')+'…”';p[2]='';L=fit()}
+  var y=TOP+Math.max(0,(BOT-TOP-L.h)*(fm==='story'?.38:.3));x.fillStyle=ink;x.textBaseline='alphabetic';
+  function put(T,f,s,h){x.font=f;T.forEach(function(t){y+=h;x.fillText(t,X,y-(h-s)-s*.22)})}
+  put(L.a,'400 '+L.sm+'px '+G,L.sm,L.sm*1.32);if(L.a.length)y+=26;put(L.b,'italic 500 '+L.big+'px '+G,L.big,L.big*1.06);if(L.c.length)y+=30;put(L.c,'400 '+L.sm+'px '+G,L.sm,L.sm*1.32);
+  x.font='700 40px '+A;x.fillText(v.ref,X,y+66);
+  var f=fm==='story'?1700:1262;x.font='700 36px '+A;x.fillText('365 Days with Jesus',X,f);x.textAlign='right';x.font='400 34px '+G;x.fillText('followingjesus.com/365',W-X,f);
+  return c}
 
 /* ---------- start ---------- */
 async function load(again){
@@ -565,7 +685,7 @@ async function boot(){
     var back='';try{back=sessionStorage.getItem('fj_journal_return')||'';sessionStorage.removeItem('fj_journal_return')}catch(e){}
     if(/access_token|error=/.test(location.hash)||/[?&](code|error)=/.test(location.search))history.replaceState(null,'',location.pathname+(user?back:''));
     if(user)await load();
-    ready=true;if(user)keepNow();if(user)openMark();if(user&&joinCode())invLoad();render();if(user){flush();alPlan();msgReg();friendsStart();if(stale)setTimeout(fresh,12000)}
+    ready=true;if(user)keepNow();if(user)openMark();if(user&&joinCode())invLoad();render();if(user){flush();alPlan();msgReg();friendsStart();hlSync();if(stale)setTimeout(fresh,12000)}
   }catch(e){console.error(e);app.innerHTML='<div class="pad stack"><h1 style="font-size:40px">We couldn’t open your journal</h1><p>Check your connection and try again. Nothing you’ve written is lost.</p><button class="btn" onclick="location.reload()">Try again</button></div>'}
 }
 SB.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&user){forget();user=null;E={};pend={};render()}});

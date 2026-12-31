@@ -8,7 +8,10 @@ if(C.isPluginAvailable('FirebaseMessaging')){C.Plugins.FirebaseMessaging=C.Plugi
 var SITE='https://followingjesus.com/365',SCHEME='com.followingjesus.days365:',last='';
 window.D365={back:SITE+'?app=1',
   open:function(u){return Browser.open({url:u,presentationStyle:'popover'})},
-  share:function(o){return Share.share({text:o.text,url:o.url,dialogTitle:'Invite friends'})}};
+  share:function(o){return Share.share({text:o.text,url:o.url,dialogTitle:o.title||'Invite friends'})}};
+/* Verse pictures through the phone's own share window. Needs the Filesystem plugin (not in 1.0 or 1.1).
+   Without it iPhones use the web share and Android shares the words. */
+if(C.isPluginAvailable('Filesystem')){var FS=reg('Filesystem');window.D365.picture=async function(b64,name){var f=await FS.writeFile({path:name,data:b64,directory:'CACHE'});return Share.share({files:[f.uri],dialogTitle:'Share this verse'})}}
 function took(u){var x;try{x=new URL(u)}catch(e){return}
   if(x.protocol!==SCHEME&&!(x.protocol==='https:'&&x.host==='followingjesus.com'&&/^\/365\/?$/.test(x.pathname)))return;
   var q=x.searchParams;
