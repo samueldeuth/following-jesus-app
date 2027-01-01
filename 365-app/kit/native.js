@@ -23,12 +23,13 @@ function when(f){window.FJ365?f():window.addEventListener('load',function(){setT
 App.addListener('appUrlOpen',function(e){took(e.url)});
 App.getLaunchUrl().then(function(e){var s='';try{s=sessionStorage.getItem('launch')}catch(x){}if(e&&e.url&&s!==e.url){try{sessionStorage.setItem('launch',e.url)}catch(x){}took(e.url)}}).catch(function(){});
 if(C.getPlatform()==='android')App.addListener('backButton',function(){var d=document.querySelector('dialog[open]');if(d){if(!(window.FJ365&&window.FJ365.back1&&window.FJ365.back1()))d.close()}else if(window.FJ365&&window.FJ365.tourEnd&&window.FJ365.tourEnd())return;else if(/^#\/(?!today$)/.test(location.hash))history.back();else App.minimizeApp()});
+/* iPhone has only one bar setting and ignores which bar is named, so a style for the bottom one would overwrite the clock's */
 /* the clock and battery at the top (and Android's bar at the bottom) turn white over dark and dark over light */
 if(C.isPluginAvailable('SystemBars')){var Bars=reg('SystemBars'),was={},bt=null;
   var dark=function(y){var e=document.elementFromPoint(innerWidth/2,y);for(;e;e=e.parentElement){var m=/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(getComputedStyle(e).backgroundColor);if(m&&(m[4]===undefined||+m[4]>.5))return +m[1]*.3+ +m[2]*.59+ +m[3]*.11<128}return false};
   /* older Android phones keep the page out from under the bars, where the strip behind them is always black */
   var strip=function(){if(C.getPlatform()!=='android')return false;var p=document.createElement('div');p.style.cssText='position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top)';document.documentElement.appendChild(p);var h=p.offsetHeight;p.remove();return h===0};
-  var paint=function(){bt=null;var k=strip();[['StatusBar',3],['NavigationBar',innerHeight-3]].forEach(function(b){var s=k||dark(b[1])?'DARK':'LIGHT';if(was[b[0]]!==s){was[b[0]]=s;Bars.setStyle({style:s,bar:b[0]}).catch(function(){})}})};
+  var paint=function(){bt=null;var k=strip();(C.getPlatform()==='android'?[['StatusBar',3],['NavigationBar',innerHeight-3]]:[['StatusBar',3]]).forEach(function(b){var s=k||dark(b[1])?'DARK':'LIGHT';if(was[b[0]]!==s){was[b[0]]=s;Bars.setStyle({style:s,bar:b[0]}).catch(function(){})}})};
   var soon=function(){if(!bt)bt=setTimeout(paint,80)};
   window.addEventListener('load',function(){new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class']});soon()});
   window.addEventListener('scroll',soon,{passive:true});window.addEventListener('hashchange',soon);App.addListener('resume',function(){was={};soon()})}
