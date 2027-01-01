@@ -10,7 +10,7 @@ const Together = (() => {
   const P = {
     ch: '<path d="M9 6l6 6-6 6"/>', ok: '<path d="M5 13l4 4L19 7"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
     people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.3 5 5"/>',
-    book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>', drop: '<path d="M12 3c3.5 4.5 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.5 12 3z"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>'
+    book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>', drop: '<path d="M12 3c3.5 4.5 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.5 12 3z"/>', gear: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>'
   };
   const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -64,7 +64,7 @@ const Together = (() => {
   function hash() { return page === 'join' ? 'disciple/join' : page === 'baptism' && !gid ? 'disciple/baptism' : 'disciple/together' + (page === 'pick' ? '' : `/${gid}${page === 'group' ? '' : '/' + page}`); }
   function fromHash(parts) {
     if (parts[1] === 'join' || parts[1] === 'baptism') { page = parts[1]; gid = null; return; }
-    gid = parts[2] || null; page = !gid ? 'pick' : ['chat', 'people', 'ready', 'baptism'].includes(parts[3]) ? parts[3] : 'group';
+    gid = parts[2] || null; page = !gid ? 'pick' : ['chat', 'people', 'ready', 'settings', 'baptism'].includes(parts[3]) ? parts[3] : 'group';
   }
   function go(p, id) {
     if (p === 'hub') { topView = 'hub'; view = 'home'; top(); return render(); }
@@ -77,8 +77,8 @@ const Together = (() => {
       if (page === 'pick') return pick();
       if (page === 'baptism') return await renderBaptismCourse(() => gid ? go('group', gid) : go('hub'), gid ? 'Group' : 'My Journey', group(gid) ? where(group(gid)).n - 1 : null);
       await load();
-      if (!group(gid)) { await showAppAlert("You're not in that group anymore."); return go('hub'); }
-      return await ({ ready, chat: chatPage, people, group: groupPage }[page] || groupPage)(group(gid));
+      if (!group(gid)) { await showAppAlert("That group was closed, or you're not in it anymore."); return go('hub'); }
+      return await ({ ready, chat: chatPage, people, settings, group: groupPage }[page] || groupPage)(group(gid));
     } catch (e) {
       console.error('Together', e);
       title('Grow Together');
@@ -159,17 +159,42 @@ const Together = (() => {
     const line = x => `<div class="tg-st${x.n === w.n && !w.over ? ' now' : ''}">${esc(x.short)}<span>${count(x.n)}</span></div>`;
     const near = c ? ss.filter(x => x.n <= Math.max(4, w.n + 1) && x.n >= Math.min(w.n - 2, ss.length - 3)) : [];
     const heading = w.over ? (c ? 'You finished the course together!' : 'You finished the plan!') : c ? (s?.long || '') : `Day ${w.n} of ${g.total}`;
-    put(`${back('hub', 'My Journey')}<h1 tabindex="-1">${esc(g.name)}</h1><p class="lead" style="margin-bottom:16px">${esc(g.title)}</p>
+    put(`<div class="tg-head">${back('hub', 'My Journey')}${g.host === myId ? '<button type="button" class="tg-link" data-go="settings">Settings</button>' : ''}</div><h1 tabindex="-1">${esc(g.name)}</h1><p class="lead" style="margin-bottom:16px">${esc(g.title)}</p>
       <div class="tg-c">${w.over ? '' : `<div class="lab" style="margin:2px 0 6px">${w.label}</div>`}<span class="t" style="font-size:22px">${esc(heading)}</span>
         <div class="tg-ppl">${g.members.map(m => { const d = w.over ? m.done.length >= g.total : m.done.includes(w.n); return `<span>${face(m, '', d)}${m.id === myId ? 'You' : esc(first(m.name))}${d ? '<span class="sr" style="position:absolute;clip-path:inset(50%)"> finished</span>' : ''}</span>`; }).join('')}</div>
         ${w.over ? '' : bap ? `<button type="button" class="tg-btn" data-go="baptism">Open ${sName(g, w.n)}</button>` : c ? `<a class="tg-btn" href="https://followingjesus.com/course${s?.item ? '?item=' + s.item : ''}" target="_blank" rel="noopener">Open ${w.n === 1 ? 'the Introduction' : 'Session ' + (w.n - 1)}</a>` : `<button type="button" class="tg-btn" id="tg-open">Open Day ${w.n}</button>`}</div>
       ${row(`data-go="chat"`, 'chat', 'Chat', `<span class="one" style="display:block">${lastLine(g)}</span>`, '', badge(g))}
       ${c ? `<div class="tg-c" style="padding:6px 18px" id="tg-list">${near.map(line).join('')}${near.length < ss.length ? `<button type="button" class="tg-link" id="tg-all" style="padding:0">See all ${ss.length} sessions</button>` : ''}</div>` : ''}
       <div class="tg-two"><button type="button" class="tg-btn b2" id="tg-send">Invite Friends</button><button type="button" class="tg-btn b2" data-go="people">People</button></div>
-      <p class="tg-err" id="tg-err" role="alert"></p>`);
+      <p class="tg-err" id="tg-err" role="alert"></p>
+      ${g.host === myId ? row('data-go="settings"', 'gear', 'Group Settings', `Change the name${c ? ' or pace' : ''}, or close the group`) : '<button type="button" class="tg-link bad" id="tg-leave" style="margin-top:10px">Leave this group</button>'}`);
+    wireEnd(g);
     $('#tg-send').onclick = e => share(g, e.currentTarget);
     if ($('#tg-open')) $('#tg-open').onclick = () => { if (window.fjRTOpenDay) window.fjRTOpenDay(g.plan_key, w.n); };
     if ($('#tg-all')) $('#tg-all').onclick = () => { $('#tg-list').innerHTML = ss.map(line).join(''); };
+  }
+
+  // ---- settings (host only): name, pace, close, or hand it over ----
+  function settings(g) {
+    if (g.host !== myId) return go('group', g.id);
+    title('Together');
+    put(`${back('group', 'Group')}<h1 tabindex="-1">Group Settings</h1><p class="lead" data-gname>${esc(g.name)}</p>
+      ${nameField(g)}${paceField(g)}<button type="button" class="tg-btn" id="tg-save" style="margin-top:20px">Save</button><p class="tg-err" id="tg-err" role="alert"></p>
+      <div class="lab">Finished with this group?</div>
+      <div class="tg-c"><span class="t">Close the group</span><span class="s">It ends for everyone, and the chat and invite link stop working. Everyone keeps their own progress.</span><button type="button" class="tg-btn b2 bad" id="tg-close">Close Group</button></div>
+      ${g.members.length > 1 ? '<button type="button" class="tg-link" id="tg-leave">Leave, and let someone else host</button>' : ''}`);
+    wireFields(g); wireEnd(g);
+    // The fields save on their own as they change. Save is there so nobody has to wonder.
+    $('#tg-save').onclick = async e => {
+      const n = $('#tg-name'), v = n.value.trim(); if (!v) return err('Give the group a name.');
+      const un = busy(e.currentTarget); err();
+      try { if (v !== g.name) g.name = await call('rename_reading_group', { p_group: g.id, p_name: v }) || v; go('group', g.id); } catch (x) { un(); err(why(x)); }
+    };
+  }
+  function wireEnd(g) {
+    const end = async (q, yes, f) => { if (!(await showAppConfirm(q, { yesLabel: yes }))) return; err(); try { await call(f, { p_group: g.id }); go('hub'); } catch (e) { err(why(e)); } };
+    if ($('#tg-close')) $('#tg-close').onclick = () => end(`Close ${g.name}?${g.members.length > 1 ? ` It ends for all ${g.members.length} of you, and the chat goes away.` : ''} This can't be undone.`, 'Close Group', 'together_close');
+    if ($('#tg-leave')) $('#tg-leave').onclick = () => end(`Leave ${g.name}?${g.host === myId ? ' Someone else in the group will become the host.' : ''}`, 'Leave', 'together_leave');
   }
 
   // ---- people ----
@@ -181,16 +206,12 @@ const Together = (() => {
     put(`${back('group', 'Group')}<h1 tabindex="-1">People</h1><p class="lead" data-gname>${esc(g.name)}</p>
       ${g.members.map(m => `<div class="tg-c"><div class="tg-r">${face(m)}<span><span class="t">${m.id === myId ? 'You' : esc(m.name)}</span><span class="s">${m.id === g.host ? 'Host. ' : ''}${m.done.length ? `${m.done.length} ${unit}${m.done.length > 1 ? 's' : ''} finished` : 'Just getting started'}</span></span></div>
         ${m.id === myId ? '' : `<div class="tg-acts" style="padding:4px 0 0 56px"><button type="button" class="tg-link" data-block="${m.id}" data-on="${blocked.has(m.id) ? '' : 1}">${blocked.has(m.id) ? 'Unblock' : 'Block'}</button>${host ? `<button type="button" class="tg-link bad" data-kick="${m.id}">Remove</button>` : ''}</div>`}</div>`).join('')}
-      <button type="button" class="tg-btn b2" id="tg-send">Invite Friends</button><p class="tg-err" id="tg-err" role="alert"></p>
-      ${host ? `<div class="lab">Group settings</div>${nameField(g)}${paceField(g)}` : ''}
-      <button type="button" class="tg-link bad" id="tg-leave" style="margin-top:22px">Leave this group</button>`);
+      <button type="button" class="tg-btn b2" id="tg-send">Invite Friends</button><p class="tg-err" id="tg-err" role="alert"></p>`);
     $('#tg-send').onclick = e => share(g, e.currentTarget);
-    wireFields(g);
     const act = async (q, yes, f) => { if (q && !(await showAppConfirm(q, { yesLabel: yes }))) return; err(); try { await f(); } catch (e) { err(why(e)); } };
     const nm = id => first(g.members.find(m => m.id === id)?.name);
     all('[data-block]', b => b.onclick = () => act(b.dataset.on ? `Block ${nm(b.dataset.block)}? You won't see their messages. They won't be told.` : '', 'Block', async () => { await call('block_group_member', { p_user: b.dataset.block, p_on: !!b.dataset.on }); await draw(); }));
     all('[data-kick]', b => b.onclick = () => act(`Remove ${nm(b.dataset.kick)} from the group? They won't see the chat anymore. Your old invite link will stop working too.`, 'Remove', async () => { await call('remove_from_reading_group', { p_group: g.id, p_user: b.dataset.kick }); await draw(); }));
-    $('#tg-leave').onclick = () => act(`Leave ${g.name}?${host && g.members.length > 1 ? ' Someone else in the group will become the host.' : g.members.length === 1 ? ' The group will close, since you are the only one in it.' : ''}`, 'Leave', async () => { await call('together_leave', { p_group: g.id }); go('hub'); });
   }
 
   // ---- chat ----
