@@ -31,6 +31,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Do It Together: small groups going through the course or a reading plan, and the My Journey page -->
+<link rel="stylesheet" href="/assets/together.css">
+<script src="/assets/together.js"></script>
 <style>
   :root {
     --black: #0a0a0a;
@@ -3066,8 +3069,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       <button type="button" class="disciple-banner" id="discipleBannerBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M14.5 15.2c2.6.2 4.5 2.2 4.5 4.8"/></svg>
         <span>
-          <span class="disciple-banner-title">Make Disciples</span>
-          <span class="disciple-banner-sub">Walk a friend or a group through the essentials of Faith</span>
+          <span class="disciple-banner-title">Do It Together</span>
+          <span class="disciple-banner-sub">Take the course or a reading plan with friends</span>
         </span>
         <span class="disciple-banner-arrow">→</span>
       </button>
@@ -3696,14 +3699,16 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 
   document.getElementById('discipleBannerBtn').addEventListener('click', () => {
     hideMainScreens();
-    showPageHeader('Make Disciples');
+    showPageHeader('Do It Together');
     discipleModal.classList.add('open');
     updateSyncStatusBadge();
+    topView = 'together'; view = 'home'; Together.fromHash(['disciple', 'together']);
     renderDiscipleStep();
   });
   function openBecomeDiscipleFlow() {
+    topView = 'hub'; view = 'home';
     hideMainScreens();
-    showPageHeader('Make Disciples');
+    showPageHeader('My Discipleship');
     discipleModal.classList.add('open');
     updateSyncStatusBadge();
     renderDiscipleStep();
@@ -5383,11 +5388,24 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   // back on the join form, and "Become a Disciple" asking to sign in
   // again every time afterward (completeOAuthIfPending, which
   // actually finishes saving the account, never got the chance to run).
+  // An invitation to a group (?together=CODE). Kept until they've joined, so it
+  // survives signing in.
+  const togetherCode = (new URLSearchParams(window.location.search).get('together') || '').replace(/[^a-z0-9]/gi, '');
+  if (togetherCode) {
+    Together.setPending(togetherCode);
+    // After every script on the page has run, since this uses functions from the later ones.
+    document.addEventListener('DOMContentLoaded', () => {
+      hideMainScreens();
+      discipleModal.classList.add('open');
+      history.replaceState({}, '', window.location.pathname + '#disciple/join');
+      restoreDiscipleStateFromHash('disciple/join');
+    });
+  }
   window.pendingJoinCode = new URLSearchParams(window.location.search).get('join');
   if (window.pendingJoinCode) {
-    setTimeout(() => {
+    document.addEventListener('DOMContentLoaded', () => {
       hideMainScreens();
-      showPageHeader('Make Disciples');
+      showPageHeader('My Discipleship');
       discipleModal.classList.add('open');
       updateSyncStatusBadge();
       // Set the hash immediately, synchronously (within this deferred
@@ -5400,7 +5418,11 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       // state, not a new navigation step.
       history.replaceState({}, '', '#disciple');
       renderDiscipleStep();
-    }, 0);
+      if (LEADER_TOOLS_ARCHIVED) {
+        window.pendingJoinCode = null;
+        showAppAlert('Groups work a new way now, so this invite no longer opens. Ask the person who sent it for a new link, or start a group of your own with Do It Together.');
+      }
+    });
   }
 
   // If someone just came back from the Google sign-in redirect, finish
@@ -5438,7 +5460,11 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         const returnTo = localStorage.getItem('fj_oauth_return_to') || 'disciple';
         localStorage.removeItem('fj_oauth_return_to');
         hideMainScreens();
-        if (returnTo === 'profile') {
+        if (returnTo === 'together') {
+          discipleModal.classList.add('open');
+          history.replaceState({}, '', window.location.pathname + '#disciple/join');
+          restoreDiscipleStateFromHash('disciple/join');
+        } else if (returnTo === 'profile') {
           showPageHeader('Profile');
           discipleModal.classList.add('open');
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -5446,7 +5472,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
           if (profileBtn) profileBtn.classList.add('active');
           renderProfileSettings(false);
         } else {
-          showPageHeader('Make Disciples');
+          showPageHeader('My Discipleship');
           discipleModal.classList.add('open');
           updateSyncStatusBadge();
           renderDiscipleStep();
@@ -5496,7 +5522,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
         <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.09-1.8 2.73v2.27h2.92c1.7-1.57 2.68-3.88 2.68-6.64z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.27c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34C2.44 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.11-.28-1.71s.1-1.17.28-1.71V4.95H.96C.35 6.17 0 7.55 0 9s.35 2.83.96 4.05l3.01-2.34z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.59-2.59C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.95l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
         Continue with Google
       </button>
-      <p class="dm-p" style="margin-top:14px; color:rgba(10,10,10,0.72);">Making disciples through the app starts with a quick, secure sign-in — no separate password to create, and it works with any email address you already use (Yahoo, Outlook, iCloud, anything), not just Gmail. Everything else in the app stays free to use with no account needed.</p>
+      <p class="dm-p" style="margin-top:14px; color:rgba(10,10,10,0.72);">Your journey starts with a quick, secure sign-in, so your steps and groups are saved — no separate password to create, and it works with any email address you already use (Yahoo, Outlook, iCloud, anything), not just Gmail. Everything else in the app stays free to use with no account needed.</p>
       ${LEGAL_LINKS_HTML}
     `;
     document.getElementById('appleAuthBtn').onclick = handleAppleAuth;
@@ -5966,7 +5992,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       </div>
 
       <button type="button" class="prof-hero" id="goToDiscipleshipBtn">
-        <span class="prof-hero-tx"><span class="prof-hero-k">For leaders</span><span class="prof-hero-h">Discipleship Dashboard</span></span>
+        <span class="prof-hero-tx"><span class="prof-hero-k">${LEADER_TOOLS_ARCHIVED ? 'Your walk with Jesus' : 'For leaders'}</span><span class="prof-hero-h">${LEADER_TOOLS_ARCHIVED ? 'My Journey' : 'Discipleship Dashboard'}</span></span>
         <span class="prof-hero-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
 
@@ -5978,7 +6004,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 
       <div class="prof-lbl">Notifications</div>
       <div class="prof-grp">
-        <button type="button" class="prof-row prof-sw-row notif-toggle ${chatNotifsEnabled ? 'on' : ''}" id="chatNotifToggle">
+        <button type="button" class="prof-row prof-sw-row notif-toggle ${chatNotifsEnabled ? 'on' : ''}" id="chatNotifToggle"${LEADER_TOOLS_ARCHIVED ? ' hidden style="display:none"' : ''}>
           <svg class="prof-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
           <span class="prof-tx"><span class="prof-t">Chat Notifications</span></span>
           <span class="notif-toggle-state">${chatNotifsEnabled ? 'On' : 'Off'}</span>
@@ -8644,6 +8670,11 @@ async function hasAppliedToLead(discipleId) {
 async function isAutoMilestoneDone(autoSource, discipleId) {
   if (autoSource === 'course_completion') return hasCompletedFreeCourse(discipleId);
   if (autoSource === 'leader_application') return hasAppliedToLead(discipleId);
+  if (autoSource === 'hosted_course') {
+    if (discipleId !== myId) return false;
+    const { data } = await supabaseClient.rpc('together_hosted_course');
+    return data === true;
+  }
   return false;
 }
 
@@ -8804,12 +8835,16 @@ function milestonesChecklistHtml(data, interactive) {
     </div>`;
   };
 
-  const stagesHtml = (data.stageGroups || []).map(stage => `
-    <div class="milestone-stage">
-      <div class="milestone-stage-title">${escapeHtml(stage.title)}</div>
-      <p class="milestone-stage-overview">${escapeHtml(stage.overview)}</p>
+  // On someone's own page only the stage they're on starts open.
+  const nowStage = (data.stageGroups || []).find(g => g.items.some(i => !i.done));
+  const stagesHtml = (data.stageGroups || []).map(stage => {
+    const stageDone = stage.items.filter(i => i.done).length, open = !interactive || stage === nowStage;
+    return `
+    <details class="milestone-stage"${open ? ' open' : ''}>
+      <summary class="milestone-stage-title">${escapeHtml(stage.title)}<small>${stageDone} of ${stage.items.length}</small></summary>
+      <p class="milestone-stage-overview">${escapeHtml(stage.overview).replace(/ -- /g, ': ')}</p>
       <div class="walk-it-out-list">${stage.items.map(itemRowHtml).join('')}</div>
-    </div>`).join('');
+    </details>`; }).join('');
 
   const ungroupedHtml = (data.ungrouped && data.ungrouped.length)
     ? `<div class="walk-it-out-list">${data.ungrouped.map(itemRowHtml).join('')}</div>` : '';
@@ -9626,7 +9661,13 @@ async function safeDelete(key, shared) {
   localStorage.removeItem('fj_proto_' + key);
 }
 
-let topView = 'hub'; // 'hub' | 'leader' | 'disciple'
+let topView = 'hub'; // 'hub' | 'together' | 'leader' | 'disciple'
+
+// The older way of discipling through the app (leader applications, pastor
+// approval, discipleship groups, disciple lists and private messages) is
+// archived: hidden, with all of its code and data kept. Groups now live in
+// assets/together.js. Set this to false to bring the old tools back.
+const LEADER_TOOLS_ARCHIVED = true;
 
 // Set to true right before restoring state FROM the URL (initial load,
 // or the back/forward buttons) so render()'s own URL-sync below doesn't
@@ -9638,6 +9679,7 @@ let skipNextDiscipleHistoryPush = false;
 // Encodes the modal's current nested state into a single hash string —
 // which top-level screen, and which group or disciple if any.
 function discipleStateToHash() {
+  if (topView === 'together') return Together.hash();
   if (view === 'groupDetail' && activeGroupCode) return `disciple/group/${activeGroupCode}`;
   if (view === 'memberDetail' && activeMemberId) return `disciple/member/${activeMemberId}`;
   if (topView === 'leader') return 'disciple/leader';
@@ -9666,10 +9708,17 @@ async function restoreDiscipleStateFromHash(hash) {
   if (parts[0] !== 'disciple') return false;
 
   discipleModal.classList.add('open');
-  showPageHeader('Make Disciples');
+  showPageHeader('My Discipleship');
   updateSyncStatusBadge();
 
-  if (parts[1] === 'group' && parts[2]) {
+  if (parts[1] === 'together' || parts[1] === 'join') {
+    topView = 'together'; view = 'home'; activeGroupCode = null; activeMemberId = null;
+    Together.fromHash(parts);
+    // An invitation can be read before signing in.
+    if (parts[1] === 'join') { skipNextDiscipleHistoryPush = true; await render(); return true; }
+  } else if (LEADER_TOOLS_ARCHIVED) {
+    topView = 'hub'; view = 'home'; activeGroupCode = null; activeMemberId = null;
+  } else if (parts[1] === 'group' && parts[2]) {
     topView = 'hub'; view = 'groupDetail'; activeGroupCode = parts[2]; activeMemberId = null;
   } else if (parts[1] === 'member' && parts[2]) {
     topView = 'hub'; view = 'memberDetail'; activeMemberId = parts[2]; activeGroupCode = null;
@@ -9687,14 +9736,18 @@ async function restoreDiscipleStateFromHash(hash) {
 }
 
 async function render(skipLoadingFlash) {
+  Together.stop();
+  if (LEADER_TOOLS_ARCHIVED && topView !== 'together') { topView = 'hub'; view = 'home'; }
   updateDiscipleUrlHash();
   if (!skipLoadingFlash) main.innerHTML = '<div class="empty-state"><p>Loading…</p></div>';
   const isChatView = (view === 'groupDetail' && activeGroupCode) || (view === 'memberDetail' && activeMemberId) || topView === 'disciple';
   if (!isChatView) unsubscribeFromChatUpdates();
-  if (view === 'groupDetail' && activeGroupCode) { await renderGroupDetail(activeGroupCode); }
+  if (topView === 'together') { await Together.draw(); }
+  else if (view === 'groupDetail' && activeGroupCode) { await renderGroupDetail(activeGroupCode); }
   else if (view === 'memberDetail' && activeMemberId) { await renderMemberDetail(activeMemberId); }
   else if (topView === 'leader') { await renderMentor(); }
   else if (topView === 'disciple') { await renderDisciple(); }
+  else if (LEADER_TOOLS_ARCHIVED) { await renderMyJourney(); }
   else { await renderDiscipleshipHub(); }
   if (isChatView) subscribeToChatUpdates();
 }
@@ -10804,7 +10857,58 @@ function showShareModal(code, label) {
 
 
 
+// ---------- My Journey: a person's own walk, plus the groups they're in ----------
+async function renderMyJourney() {
+  const [pathway, wbData, finished, course, globalCount, groups] = await Promise.all([
+    getDiscipleshipMilestonesData(myId),
+    getCourseProgressData(myId, 'waterBaptism'),
+    hasCompletedFreeCourse(myId),
+    getFreeCourseProgress(myId),
+    getGlobalDiscipleCount(),
+    Together.hub()
+  ]);
+  if (topView !== 'hub') return; // they've already tapped somewhere else
+  const { progress: wbProgress, walkoutProgress: wbWalkoutProgress } = wbData;
+  checkAndCelebrateMilestones(myId, pathway.allDone);
+
+  let wbStepsHtml = '';
+  WB_STEPS.forEach((title, i) => {
+    const status = displayStepStatus(i, wbProgress, wbWalkoutProgress, WB_WALK_IT_OUT);
+    wbStepsHtml += stepBlockHtml(i, title, status, { clickable: true, prefix: 'HubWaterBaptism', walkoutChecked: wbWalkoutProgress[i], interactive: true }, WB_WALK_IT_OUT);
+  });
+  const courseLine = finished ? 'Finished. See your certificate' : course.pct ? `${course.pct}% done. Keep going` : 'Free videos, memory verses and a certificate';
+
+  showPageHeader('My Discipleship');
+  main.innerHTML = `
+    <div class="tg">
+      ${groups ? groups.top : ''}
+      <h1${groups && groups.top ? ' style="margin-top:24px"' : ''}>My Journey</h1>
+      <p class="lead">Your own walk with Jesus, one step at a time.</p>
+      <div class="card" id="hubMilestonesCard">${milestonesChecklistHtml(pathway, true)}</div>
+      <a class="tg-c tg-r" href="https://followingjesus.com/course" target="_blank" rel="noopener" data-track="My Journey: Course">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>
+        <span><span class="t">Following Jesus Course</span><span class="s">${courseLine}</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    ${courseCardHtml('waterBaptism', COURSES.waterBaptism.title, COURSES.waterBaptism.subtitle, wbStepsHtml, wbWalkoutProgress, wbProgress, WB_STEPS, WB_WALK_IT_OUT)}
+    <div class="tg">${groups ? groups.bottom : ''}</div>
+    <div class="global-count-banner">Disciples Made ${globalCount.toLocaleString()} 📣</div>
+  `;
+  Together.wireHub();
+  const redraw = () => renderPreservingScroll(() => render(true));
+  wireMilestoneToggles(document.getElementById('hubMilestonesCard'), myId, redraw);
+  wireCourseToggle('waterBaptism', redraw);
+  const wbBody = document.getElementById('courseCardBody-waterBaptism');
+  wireWalkoutToggles(wbBody, 'HubWaterBaptism');
+  wireWalkoutItemToggles(wbBody, myId, async (stepIdx, newStatus) => {
+    wbProgress[stepIdx] = newStatus;
+    await updateProgressRow(myId, 'waterBaptism', stepIdx, { status: newStatus });
+  }, WB_WALK_IT_OUT, 'waterBaptism');
+}
+
 // ---------- Solo (self-guided, no leader needed) ----------
+// Archived along with the leader tools above: see LEADER_TOOLS_ARCHIVED.
 async function renderDiscipleshipHub() {
   // These 8 lookups are all independent of each other -- none needs a
   // result from any of the others, they all just need myId, which is
@@ -11813,7 +11917,9 @@ async function renderDiscipleshipApp() {
   if (typeof initPush === 'function' && myId) {
     initPush().catch(() => {});
   }
-  if (window.pendingJoinCode) { topView = 'disciple'; }
+  if (window.pendingJoinCode && !LEADER_TOOLS_ARCHIVED) { topView = 'disciple'; }
+  // Signed in from an invitation but landed somewhere else: finish joining.
+  if (localStorage.getItem('fj_together_go') && Together.pending()) { topView = 'together'; Together.fromHash(['disciple', 'join']); }
   await render();
 }
 
@@ -16237,6 +16343,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return '<div class="rt-face">' + rtAv(m, joined && started && rtDoneOn(g, m.user_id, day), joined ? '' : 'pending') + '<em>' + esc(m.user_id === rt.me ? 'You' : rtFirst(m.name)) + '</em></div>';
     }).join('') + '</div>';
   }
+  // Opens the group page (assets/together.js), making the group first if there isn't one.
+  async function rtTogether(page, id, planKey, btn) {
+    if (!(await session())) { if (window.fjFriendsOpen) window.fjFriendsOpen(); return; }
+    rtSheetClose(); closeAllModals(); hideMainScreens();
+    document.getElementById('discipleModal').classList.add('open');
+    myId = await ensureRealIdentity();
+    if (planKey) await Together.start(planKey, btn); else await Together.go(page, id);
+  }
   function rtOpenDay(planKey, day) { rtSheetClose(); if (window.fjRTOpenDay) window.fjRTOpenDay(planKey, day); }
 
   // ---- the little card on each plan page ----
@@ -16271,7 +16385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     el.querySelectorAll('[data-rt-open]').forEach(function (b) { b.addEventListener('click', function () { if (o.goDay) o.goDay(+b.dataset.day); else rtOpenDay(b.dataset.rtOpen, +b.dataset.day); }); });
     el.querySelectorAll('[data-rt-detail]').forEach(function (b) { b.addEventListener('click', function () { rtDetail(b.dataset.rtDetail); }); });
     el.querySelectorAll('[data-rt-comments]').forEach(function (b) { b.addEventListener('click', function () { rtComments(b.dataset.rtComments, +b.dataset.day); }); });
-    var nb = el.querySelector('[data-rt-new]'); if (nb) nb.addEventListener('click', function () { rtInvite({ planKey: o.planKey, title: o.title, total: o.total }); });
+    var nb = el.querySelector('[data-rt-new]'); if (nb) nb.addEventListener('click', function () { rtTogether('ready', null, o.planKey, nb); });
   }
   async function rtSetDay(planKey, day, done) {
     try {
@@ -16406,6 +16520,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ---- group details ----
   async function rtDetail(id) {
+    return rtTogether('group', id);
+  }
+  async function rtDetailOld(id) {
     await rtLoad();
     var g = (rt.groups || []).filter(function (x) { return x.id === id; })[0];
     if (!g) { rtSheetClose(); return; }
@@ -16439,7 +16556,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ---- invitations + groups on the Friends screen ----
   function rtHomeHtml(gs) {
-    if (!gs || !gs.length) return '';
+    // Course groups have sessions, not days, so they show on My Journey instead.
+    gs = (gs || []).filter(function (g) { return g.plan_key !== 'course'; });
+    if (!gs.length) return '';
     var inv = gs.filter(function (g) { return g.my_status === 'invited'; }), act = gs.filter(function (g) { return g.my_status === 'joined'; });
     var h = '';
     if (inv.length) {

@@ -1,0 +1,72 @@
+/* Do It Together and My Journey (app.html, inside #discipleModal) */
+#discipleModal .tg{font:400 16px/1.45 Inter,sans-serif;color:#0c0c0d;letter-spacing:0;text-align:left}
+#discipleModal .tg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#discipleModal .tg h1{font:500 29px/1.12 'Fraunces',Georgia,serif;margin:0 4px 8px;color:#0c0c0d;outline:none}
+#discipleModal .tg p{margin:0}
+#discipleModal .tg button,#discipleModal .tg a{font-family:Inter,sans-serif;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+#discipleModal .tg :is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid #8a6414;outline-offset:2px}
+#discipleModal .tg .tg-back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px;padding:0 4px;background:none;border:0;font-weight:600;font-size:15px;color:rgba(10,10,10,.68)}
+#discipleModal .tg .lead{color:rgba(10,10,10,.68);margin:0 4px 20px}
+#discipleModal .tg .lab{font:700 12.5px 'Archivo',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6414;margin:26px 4px 10px}
+#discipleModal .tg-c{background:#fff;border-radius:20px;padding:17px 18px;margin-bottom:10px}
+#discipleModal .tg-r{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;border:0;text-align:left;text-decoration:none}
+#discipleModal .tg-r>span:not(.tg-new,.tg-av){flex:1;min-width:0}
+#discipleModal .tg-r>svg:last-child{color:rgba(10,10,10,.4)}
+#discipleModal .tg .t{display:block;font:500 19px/1.2 'Fraunces',Georgia,serif;overflow-wrap:anywhere}
+#discipleModal .tg .s{display:block;font-size:14.5px;line-height:1.4;color:rgba(10,10,10,.64);margin-top:3px;overflow-wrap:anywhere}
+#discipleModal .tg .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#discipleModal .tg .tg-c.k{background:#0c0c0d;color:#fff}
+#discipleModal .tg-c.k .s,#discipleModal .tg-c.k svg{color:#d8b262}
+#discipleModal .tg .tg-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;background:#0c0c0d;color:#fff;border:1.5px solid #0c0c0d;border-radius:14px;padding:10px 14px;margin-top:10px;text-align:center;font-weight:600;font-size:16.5px;text-decoration:none}
+#discipleModal .tg .tg-btn.b2{background:none;border-color:rgba(10,10,10,.3);color:#0c0c0d}
+#discipleModal .tg .tg-btn:disabled{opacity:.5}
+#discipleModal .tg-two{display:flex;gap:10px;margin-top:4px}
+#discipleModal .tg .tg-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;background:none;border:0;font-size:15.5px;text-decoration:underline;text-underline-offset:3px;color:rgba(10,10,10,.75)}
+#discipleModal .tg .tg-link.bad{color:#9a2a1e}
+#discipleModal .tg-err{color:#9a2a1e;font-weight:500;font-size:15px;margin:12px 4px 0!important}
+#discipleModal .tg-err:empty{display:none}
+#discipleModal .tg-bar{display:block;height:6px;border-radius:9px;background:#e5e3dc;overflow:hidden}
+#discipleModal .tg-bar i{display:block;height:100%;background:#c89b3c}
+#discipleModal .tg-st{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-top:1px solid rgba(10,10,10,.1);font:700 16px 'Archivo',sans-serif}
+#discipleModal .tg-st:first-child{border-top:0}
+#discipleModal .tg-st span{font:500 14.5px Inter,sans-serif;color:rgba(10,10,10,.62);flex:none}
+#discipleModal .tg-st.now{color:#8a6414}
+#discipleModal .tg-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px;color:#fff;flex:none;position:relative}
+#discipleModal .tg-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#discipleModal .tg-av.sm{width:34px;height:34px;font-size:14px}
+#discipleModal .tg-av u{position:absolute;right:-4px;bottom:-3px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#2f7d4f;border:2px solid #fff;display:grid;place-items:center}
+#discipleModal .tg-av u svg{width:10px;height:10px;stroke-width:3.5}
+#discipleModal .tg-ppl{display:flex;flex-wrap:wrap;gap:14px 10px;margin:16px 0 8px}
+#discipleModal .tg-ppl>span{width:58px;text-align:center;font-size:13.5px;color:rgba(10,10,10,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:1px}
+#discipleModal .tg-ppl .tg-av{margin:0 auto 6px}
+#discipleModal .tg-new{background:#8a6414;color:#fff;border-radius:20px;font-weight:600;font-size:13.5px;padding:4px 10px;flex:none}
+#discipleModal .tg label{display:block;font-weight:600;font-size:15px;margin:20px 4px 7px}
+#discipleModal .tg input[type=text],#discipleModal .tg select{width:100%;box-sizing:border-box;min-height:52px;margin:0;background:#fff;border:1.5px solid rgba(10,10,10,.3);border-radius:14px;padding:12px 16px;font:400 16.5px Inter,sans-serif;letter-spacing:0;color:#0c0c0d;-webkit-appearance:none;appearance:none}
+#discipleModal .tg select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/20px}
+#discipleModal .tg-inv{text-align:center;padding-top:14px}
+#discipleModal .tg-inv .tg-faces{display:flex;justify-content:center;margin-bottom:20px}
+#discipleModal .tg-inv .tg-faces .tg-av+.tg-av{margin-left:-8px}
+#discipleModal .tg-inv .tg-faces .tg-av{width:54px;height:54px;font-size:20px;border:3px solid #f4f2ec}
+/* chat */
+#discipleModal .tg-day{text-align:center;font-size:14px;color:rgba(10,10,10,.62);margin:18px 0 10px}
+#discipleModal .tg-m{display:flex;gap:10px;margin-bottom:12px;align-items:flex-end}
+#discipleModal .tg-m.me{justify-content:flex-end}
+#discipleModal .tg-m>div{min-width:0;max-width:78%}
+#discipleModal .tg-m b{display:block;font-weight:600;font-size:13.5px;color:rgba(10,10,10,.68);margin:0 0 3px 14px}
+#discipleModal .tg .tg-x{display:block;text-align:left;background:#fff;border:0;border-radius:20px;padding:11px 15px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;color:#0c0c0d}
+#discipleModal .tg .me .tg-x{background:#0c0c0d;color:#fff;margin-left:auto}
+#discipleModal .tg-acts{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 10px}
+#discipleModal .tg-comp{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;align-items:flex-end;background:#f4f2ec;border-top:1px solid rgba(10,10,10,.12);padding:12px 0;margin-top:14px}
+#discipleModal .tg-comp textarea{flex:1;min-width:0;box-sizing:border-box;height:50px;max-height:140px;resize:none;background:#fff;border:1.5px solid rgba(10,10,10,.3);border-radius:24px;padding:12px 17px;font:400 16.5px/1.4 Inter,sans-serif;color:#0c0c0d}
+#discipleModal .tg .tg-comp button{width:50px;height:50px;border-radius:50%;background:#0c0c0d;color:#fff;border:0;display:grid;place-items:center;flex:none}
+#discipleModal .tg .tg-comp button:disabled{opacity:.5}
+/* My Journey: only the stage you're on is open */
+#discipleModal .tg details.milestone-stage{border-top:1px solid rgba(10,10,10,.1);margin:0;padding:0}
+#discipleModal .tg summary.milestone-stage-title{display:flex;align-items:center;min-height:52px;font:700 16px 'Archivo',sans-serif;margin:0;cursor:pointer;list-style:none}
+#discipleModal .tg summary.milestone-stage-title::-webkit-details-marker{display:none}
+#discipleModal .tg summary.milestone-stage-title small{margin-left:auto;font:500 14.5px Inter,sans-serif;color:rgba(10,10,10,.62)}
+#discipleModal .tg details[open].milestone-stage{padding-bottom:12px}
+#discipleModal .tg .milestone-stage-overview{font-size:15px;line-height:1.45;margin:0 0 8px}
+#discipleModal .tg .walkout-item-text{font-size:15.5px}
+#discipleModal .tg .walkout-item{min-height:40px;align-items:center}
+#discipleModal .tg #hubMilestonesCard{margin-bottom:10px;padding:18px 18px 8px}
