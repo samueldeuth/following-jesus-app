@@ -6,6 +6,8 @@ Disallow: /leader
 Disallow: /leader-approval
 Disallow: /admin-invite
 Disallow: /join-team
+Disallow: /qr-codes
+Disallow: /go/
 Disallow: /course-reminder-unsubscribe
 Disallow: /general-email-unsubscribe
 
