@@ -591,7 +591,8 @@ let viewingSurvey = false;
 async function init(){
   const slug = getChurchSlug();
 
-  const { data: churchRow } = await supabaseClient.from('churches').select('*').eq('slug', slug).maybeSingle();
+  // Named columns only: the private ones (contact email, codes) are closed to visitors.
+  const { data: churchRow } = await supabaseClient.from('churches').select('id, slug, name, logo_url, primary_color, letter_title, letter_subtitle, letter_body, letter_author_name, letter_author_title, letter_image_url, letter_video_youtube_id, website_url, course_status').eq('slug', slug).maybeSingle();
   church = churchRow;
   if(church?.primary_color){
     document.documentElement.style.setProperty('--blue', church.primary_color);

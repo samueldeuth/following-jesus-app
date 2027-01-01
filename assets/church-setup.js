@@ -78,7 +78,7 @@ const ChurchSetup = (() => {
     };
   }
   async function saveChurch(u) {
-    const { data, error } = await supabaseClient.from('churches').update(u).eq('id', myChurch.id).select().maybeSingle();
+    const { data, error } = await supabaseClient.from('churches').update(u).eq('id', myChurch.id).select(CHURCH_COLS).maybeSingle();
     if (error || !data) throw error || new Error('not saved');
     myChurch = data;
   }

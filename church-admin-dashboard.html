@@ -222,6 +222,8 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 let currentAdminId = null;
 let allRows = [];
 let myChurch = null;
+// Named columns only: a church's private columns can't be read from the page.
+const CHURCH_COLS = 'id, slug, name, logo_url, primary_color, letter_title, letter_subtitle, letter_body, letter_author_name, letter_author_title, letter_image_url, letter_video_youtube_id, website_url, course_status';
 
 // Builds the OAuth redirect target WITHOUT any hash or query string --
 // same fix as admin-dashboard.html. window.location.href can carry a
@@ -966,7 +968,7 @@ async function init(){
 
   document.getElementById('church-name').textContent = profile.churches?.name || 'Your church';
 
-  const { data: churchRow } = await supabaseClient.from('churches').select('*').eq('id', profile.church_id).maybeSingle();
+  const { data: churchRow } = await supabaseClient.from('churches').select(CHURCH_COLS).eq('id', profile.church_id).maybeSingle();
   myChurch = churchRow;
 
   const { data: rows, error } = await supabaseClient
@@ -1240,7 +1242,7 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
       website_url: document.getElementById('edit-website').value.trim() || null
     };
     statusEl.textContent = 'Saving...';
-    const { data: updated, error } = await supabaseClient.from('churches').update(updates).eq('id', myChurch.id).select().maybeSingle();
+    const { data: updated, error } = await supabaseClient.from('churches').update(updates).eq('id', myChurch.id).select(CHURCH_COLS).maybeSingle();
     if(error || !updated){
       statusEl.textContent = '';
       alert('Could not save: ' + (error?.message || 'unknown error'));

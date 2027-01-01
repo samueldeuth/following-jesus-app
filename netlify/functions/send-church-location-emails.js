@@ -25,7 +25,7 @@
 //   https://followingjesus.com/.netlify/functions/send-church-location-emails?secret=<REMINDER_FUNCTION_SECRET>
 
 const SUPABASE_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZmxybWlpZmpqamJvZWltbnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTQ3NDUsImV4cCI6MjEwMjkzMDc0NX0.CeHfkR5PIH1dLW6JUPAoHSwx_AcQkFg0HtFQXV9jk5A';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY; // contact emails are private columns
 const FROM_EMAIL = 'Following Jesus <approvals@mail.followingjesus.com>';
 const APP_URL = 'https://followingjesus.com';
 
@@ -36,7 +36,7 @@ function escapeHtml(s) {
 exports.handler = async function (event) {
   const resendApiKey = process.env.RESEND_API_KEY;
   const functionSecret = process.env.REMINDER_FUNCTION_SECRET;
-  const missing = ['RESEND_API_KEY', 'REMINDER_FUNCTION_SECRET'].filter(name => !process.env[name]);
+  const missing = ['RESEND_API_KEY', 'REMINDER_FUNCTION_SECRET', 'SUPABASE_SERVICE_ROLE_KEY'].filter(name => !process.env[name]);
   if (missing.length) {
     return { statusCode: 500, body: `Missing environment variables: ${missing.join(', ')}` };
   }
@@ -51,7 +51,7 @@ exports.handler = async function (event) {
   // already responded.
   const churchesRes = await fetch(
     `${SUPABASE_URL}/rest/v1/churches?select=name,contact_email,contact_name,location_submission_token&contact_email=not.is.null&address=is.null`,
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+    { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
   );
   if (!churchesRes.ok) {
     return { statusCode: 502, body: `Could not look up churches: ${await churchesRes.text()}` };

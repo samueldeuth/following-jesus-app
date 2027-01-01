@@ -618,6 +618,8 @@ function extractYoutubeId(input){
 }
 let allRows = [];
 let allChurches = [];
+// The full church record comes from a super-admin-only function; the table itself no longer shows private columns.
+const getFullChurch = id => supabaseClient.rpc('admin_list_churches').eq('id', id).maybeSingle();
 
 // ---- Active vs. inactive students ----------------------------------------
 // "Active" = enrolled, not archived, and with some sign of life in the last
@@ -866,7 +868,7 @@ async function init(){
 
   const [{ data: rows, error: rowsErr }, { data: churches }, { data: leaderCount }, { data: legacyRows }] = await Promise.all([
     supabaseClient.from('all_student_progress').select('*').order('full_name', { ascending: true }),
-    supabaseClient.from('churches').select('*').order('name', { ascending: true }),
+    supabaseClient.rpc('admin_list_churches').order('name', { ascending: true }),
     supabaseClient.rpc('get_approved_leader_count'),
     supabaseClient.from('legacy_course_completions').select('legacy_completions')
   ]);
@@ -946,7 +948,8 @@ function wireAddChurchForm(){
     if(!name || !slug){ alert('Please enter both a name and a slug.'); return; }
     if(allChurches.some(c => c.slug === slug)){ alert('That slug is already in use by another church — please choose a different one.'); return; }
 
-    const { data: newChurch, error } = await supabaseClient.from('churches').insert({ name, slug }).select().maybeSingle();
+    const { data: made, error } = await supabaseClient.from('churches').insert({ name, slug }).select('id').maybeSingle();
+    const newChurch = made ? (await getFullChurch(made.id)).data || { id: made.id, name, slug, course_status: 'live' } : null;
     if(error || !newChurch){ alert('Could not create the church: ' + (error?.message || 'unknown error')); return; }
 
     allChurches.push(newChurch);
@@ -7093,7 +7096,8 @@ async function renderChurchStudents(churchId){
     }
 
     statusEl.textContent = 'Saving...';
-    const { data: updated, error } = await supabaseClient.from('churches').update(updates).eq('id', churchId).select().maybeSingle();
+    const { data: saved, error } = await supabaseClient.from('churches').update(updates).eq('id', churchId).select('id').maybeSingle();
+    const updated = saved ? { ...church, ...updates } : null;
     if(error || !updated){
       statusEl.textContent = '';
       alert('Could not save: ' + (error?.message || 'unknown error'));
