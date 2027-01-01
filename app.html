@@ -2949,6 +2949,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 </style>
 </head>
 <body>
+<script>window.fjTourDone = new Promise(function (r) { window.fjTourRelease = r; });   /* settles when the first look slides are over (true if they were shown) */</script>
 <div class="app">
 
   <header>
@@ -5474,6 +5475,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
   // privacy policy to be reachable from inside the app. The phone apps show their
   // own "< App" back button on these pages.
   const LEGAL_LINKS_HTML = `
+      <button type="button" class="prof-tour" data-fj-tour data-track="Profile: See how it works">See how it works</button>
       <p class="prof-legal">
         <a href="https://followingjesus.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> &middot;
         <a href="https://followingjesus.com/terms" target="_blank" rel="noopener">Terms</a> &middot;
@@ -9419,6 +9421,8 @@ function waitForMedianAppReview(maxWaitMs) {
 async function maybeTriggerReviewPrompt(milestoneKey) {
   const medianReady = await waitForMedianAppReview(4000);
   if (!medianReady) return;
+  if (window.fjTourDone && await window.fjTourDone) return;   // never on top of, or right after, the first look slides
+  if (window.fjTourOpen && window.fjTourOpen()) return;
 
   const lastShown = await dSafeGet('reviewPromptLastShown');
   const daysSinceLastShown = lastShown ? (Date.now() - new Date(lastShown).getTime()) / 86400000 : Infinity;
@@ -12252,6 +12256,147 @@ async function renderDiscipleshipApp() {
 
 </script>
 
+<!-- FIRST LOOK: six slides, once for everyone, only in the phone app.
+     Replay: "See how it works" at the bottom of Profile. Every style is under #fjTour
+     with fjt- names so the rest of the app can't change them. -->
+<dialog id="fjTour" aria-label="See how it works" tabindex="-1"></dialog>
+<style>
+#fjTour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #0a0a0a; color: #fff; overflow: hidden; color-scheme: dark; font-family: 'Inter', -apple-system, Helvetica, Arial, sans-serif; outline: none; }
+#fjTour[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#fjTour .fjt-top { display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 6px 24px; font-size: 15px; font-weight: 500; color: #c9c4b8; }
+#fjTour .fjt-skip { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 12px; display: grid; place-items: center; font-size: 17px; font-weight: 600; color: #fff; }
+#fjTour .fjt-row { display: flex; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+#fjTour .fjt-row::-webkit-scrollbar { display: none; }
+#fjTour .fjt-slide { flex: 0 0 100%; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; scroll-snap-align: center; scroll-snap-stop: always; }
+#fjTour .fjt-pic { min-height: 0; display: flex; justify-content: center; overflow: hidden; padding: 8px 24px 0; border-bottom: 1px solid rgba(255,255,255,0.22); }
+#fjTour .fjt-pic img { display: block; box-sizing: border-box; width: min(76vw, max(280px, calc((100dvh - 350px) / 1.9))); height: calc(100% + 8px); object-fit: cover; object-position: 50% var(--fjt-y, 0%); border: 7px solid #35322c; border-bottom: 0; border-radius: 34px 34px 0 0; background: #0a0a0a; }
+#fjTour .fjt-text { box-sizing: border-box; width: 100%; max-width: 520px; min-height: 168px; margin: 0 auto; padding: 24px 28px 4px; }
+#fjTour .fjt-text h2 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 31px; line-height: 1.12; letter-spacing: -0.01em; text-transform: none; color: #fff; }
+#fjTour .fjt-text p { margin: 10px 0 0; font-size: 18px; line-height: 1.45; color: #dedad0; }
+#fjTour .fjt-foot { box-sizing: border-box; display: grid; gap: 16px; width: 100%; max-width: 520px; margin: 0 auto; padding: 10px 24px calc(20px + env(safe-area-inset-bottom, 0px)); }
+#fjTour .fjt-dots { display: flex; justify-content: center; gap: 8px; }
+#fjTour .fjt-dots i { width: 8px; height: 8px; border-radius: 8px; background: rgba(255,255,255,0.35); transition: width .2s; }
+#fjTour .fjt-dots i.fjt-on { width: 26px; background: #d4b677; }
+#fjTour .fjt-next { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; padding: 17px; border-radius: 999px; background: #fff; color: #0a0a0a; text-align: center; font-size: 18px; font-weight: 600; line-height: 1.2; }
+#fjTour button:focus-visible { outline: 3px solid #d4b677; outline-offset: 3px; border-radius: 999px; }
+@media (max-height: 700px) { #fjTour .fjt-pic img { object-position: 50% var(--fjt-ys, 0%); } }
+@media (max-height: 620px) {
+  #fjTour .fjt-text { min-height: 0; padding-top: 14px; }
+  #fjTour .fjt-text h2 { font-size: 25px; }
+  #fjTour .fjt-text p { margin-top: 6px; font-size: 16px; }
+  #fjTour .fjt-foot { gap: 10px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  #fjTour .fjt-text { text-align: center; }
+  #fjTour .fjt-text h2 { font-size: 38px; }
+  #fjTour .fjt-text p { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { #fjTour .fjt-dots i { transition: none; } }
+#discipleModal .prof-tour { display: block; margin: 26px auto 0; padding: 12px 20px; border: 1px solid rgba(10,10,10,0.2); border-radius: 999px; background: transparent; color: #0a0a0a; font-family: 'Inter', -apple-system, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+</style>
+<script>
+(function () {
+  var V = '?v=1';
+  // picture, title, words, what the picture shows (screen readers), how far down the picture sits, and the same for short phones
+  var SLIDES = [
+    ['verse', 'A fresh verse every day', 'Love it, share it or memorize it. Tap the bell to get it on your phone.', 'The Verse of the Day, John 16:13, over a photo of a river', '78%', '45%'],
+    ['preaching', 'Great preaching, anytime', 'Watch recent messages from churches we trust. Search by preacher or topic.', 'The Preaching and Teaching screen, with a search box and a new message'],
+    ['bible', 'Read it or listen', 'Press play to hear a chapter, or tap a verse to highlight or share it.', 'The Bible open to John 15, with two highlighted verses and a play button', '100%'],
+    ['plans', 'Find a plan', 'Read the Bible in a year, take a 52-verse devotional, or memorize one verse at a time.', 'The Reading Plans screen'],
+    ['jesus', 'Who is Jesus?', 'A personal introduction to Him, for you or for a friend you share it with.', 'The Jesus screen, with John 3:16'],
+    ['profile', 'Grow with others', 'Add friends, keep your streak going, and walk someone through the essentials of faith.', 'A sample profile, with a 9 day streak, Friends and the Discipleship Dashboard']
+  ];
+  var src = function (s) { return '/assets/welcome/' + s[0] + '.webp' + V; };
+  var d = document.getElementById('fjTour');
+  var startHash = location.hash, startSearch = location.search;
+  // The notification permission box and the rating request wait for this, so neither lands on top of the slides.
+  var release = window.fjTourRelease, pushed = false;
+  window.fjTourOpen = function () { return !!d.open; };
+
+  function loadPictures() {
+    return Promise.all(SLIDES.map(function (s) {
+      return new Promise(function (ok, bad) { var i = new Image(); i.onload = ok; i.onerror = bad; i.src = src(s); });
+    }));
+  }
+
+  function open() {
+    if (d.open || !d.showModal) return false;
+    var at = 0, last = SLIDES.length - 1;
+    var slow = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    d.innerHTML = '<div class="fjt-top"><span class="fjt-count" role="status"></span><button type="button" class="fjt-skip">Skip</button></div>' +
+      '<div class="fjt-row" tabindex="-1">' + SLIDES.map(function (s, n) {
+        return '<section class="fjt-slide" aria-label="' + (n + 1) + ' of ' + SLIDES.length + '"><div class="fjt-pic"><img src="' + src(s) + '" alt="' + s[3] + '" style="--fjt-y:' + (s[4] || '0%') + ';--fjt-ys:' + (s[5] || s[4] || '0%') + '"></div>' +
+          '<div class="fjt-text"><h2>' + s[1] + '</h2><p>' + s[2] + '</p></div></section>';
+      }).join('') + '</div>' +
+      '<div class="fjt-foot"><div class="fjt-dots" aria-hidden="true">' + SLIDES.map(function () { return '<i></i>'; }).join('') + '</div><button type="button" class="fjt-next">Next</button></div>';
+    var row = d.querySelector('.fjt-row'), next = d.querySelector('.fjt-next'), skip = d.querySelector('.fjt-skip'), count = d.querySelector('.fjt-count');
+    function paint() {
+      d.querySelectorAll('.fjt-dots i').forEach(function (x, n) { x.classList.toggle('fjt-on', n === at); });
+      d.querySelectorAll('.fjt-slide').forEach(function (x, n) { x.inert = n !== at; });
+      count.textContent = (at + 1) + ' of ' + SLIDES.length;
+      next.textContent = at === last ? 'Get started' : 'Next';
+      skip.style.visibility = at === last ? 'hidden' : '';
+    }
+    function to(n) { row.scrollTo({ left: n * row.clientWidth, behavior: slow ? 'auto' : 'smooth' }); }
+    row.addEventListener('scroll', function () {
+      var n = Math.round(row.scrollLeft / row.clientWidth);
+      if (n !== at && n >= 0 && n <= last) { at = n; paint(); }
+    }, { passive: true });
+    next.onclick = function () { if (at === last) d.close(); else to(at + 1); };
+    skip.onclick = function () { d.close(); };
+    d.onkeydown = function (e) { if (e.key === 'ArrowRight' && at < last) to(at + 1); if (e.key === 'ArrowLeft' && at) to(at - 1); };
+    var turned = function () { row.scrollLeft = at * row.clientWidth; };
+    window.addEventListener('resize', turned);
+    d.onclose = function () {
+      window.removeEventListener('resize', turned);
+      d.innerHTML = '';
+      if (pushed) history.back();   // drop the step added below
+      release(true);
+    };
+    d.showModal();
+    row.scrollLeft = 0; paint(); d.focus({ preventScroll: true });
+    // Android's back button goes one step back in the page history, so give it a step to close the slides with.
+    try { history.pushState({ fjTour: 1 }, '', location.href); pushed = true; } catch (e) { pushed = false; }
+    return true;
+  }
+  // Runs before the app's own back handling (this script comes first), so closing never changes the screen behind.
+  window.addEventListener('popstate', function (e) {
+    if (!pushed) return;
+    pushed = false; e.stopImmediatePropagation();
+    if (d.open) d.close();
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fj-tour]');
+    if (b) loadPictures().then(open, open);
+  });
+
+  // ---- Showing it by itself: once for everyone in the phone app, unless they came in through a link or a notification ----
+  var touched = false;
+  ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { touched = true; }, { once: true, capture: true }); });
+  function clear() {   // nothing else on screen, and still on Today
+    return !document.hidden && !document.querySelector('dialog[open], .app-alert-overlay, .article-modal.open, .verse-alert-modal-overlay.open, .verse-alert-modal-overlay.show, .plan-sheet-overlay.open, #fjUpdateBanner.show, #fjAppPrompt') &&
+      !!document.querySelector('#screen-today.active') && !location.hash && !window.pendingJoinCode;
+  }
+  (async function () {
+    try {
+      var inApp = /median|gonative/i.test(navigator.userAgent || '');
+      if (!inApp || (startHash && startHash !== '#today') || startSearch) return release(false);
+      if (await dSafeGet('tourSeen')) return release(false);
+      // No signal or very slow: no slides, try again next time.
+      await Promise.race([loadPictures(), new Promise(function (ok, bad) { setTimeout(bad, 8000); })]);
+      // Opened from a notification? Give the app a moment to go to that page first.
+      if (await dSafeGet('pushPermissionAsked')) for (var w = 0; w < 15 && !window.fjPushChecked; w++) await new Promise(function (r) { setTimeout(r, 300); });
+      for (var i = 0; i < 20 && !touched; i++) {
+        if (clear()) { if (open()) { dSafeSet('tourSeen', new Date().toISOString()); return; } break; }
+        await new Promise(function (r) { setTimeout(r, 400); });
+      }
+    } catch (e) { /* never in the way of the app */ }
+    release(false);
+  })();
+})();
+</script>
+
 <script>
   // ---------- Notifications (Median.co JS Bridge + Firebase Cloud Messaging) ----------
   // These calls only do anything once the app has actually been wrapped by
@@ -12429,11 +12574,13 @@ async function renderDiscipleshipApp() {
     pushDiag('initPush called; median=' + (typeof median !== 'undefined') + ' fcm=' + (typeof median !== 'undefined' && !!(median && median.firebaseMessaging)) + ' supabase=' + (typeof supabaseClient !== 'undefined' && !!supabaseClient));
     if (!medianBridgeAvailable()) return false;
     ensurePushTapListener();
-    const alreadyAsked = await dSafeGet('pushPermissionAsked');
+    let alreadyAsked = await dSafeGet('pushPermissionAsked');
+    if (!alreadyAsked && window.fjTourDone) { await window.fjTourDone; alreadyAsked = await dSafeGet('pushPermissionAsked'); }   // first look slides come before the permission box
     if (!alreadyAsked) await dSafeSet('pushPermissionAsked', true);
     const registered = await registerPushDevice(!alreadyAsked);
     // Closed-app tap: open the page the last push pointed to (once per launch).
     if (registered && !pushLaunchChecked) { pushLaunchChecked = true; if (!pushTapHandledThisLaunch) await consumePushDestination(true); }
+    window.fjPushChecked = true;
     return registered;
   }
 
