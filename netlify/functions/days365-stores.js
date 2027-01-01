@@ -3,11 +3,8 @@
 const IOS = '6853965246', ANDROID = 'com.followingjesus.days365';
 const get = (u) => fetch(u, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; followingjesus.com)' }, signal: AbortSignal.timeout(6000) });
 
-async function ios() {
-  const r = await get(`https://itunes.apple.com/lookup?id=${IOS}&country=us`);
-  const j = await r.json();
-  return r.ok && j.resultCount > 0 ? `https://apps.apple.com/app/id${IOS}` : null;
-}
+// Live since Jan 1, 2027. Apple's lookup lagged behind the release, so the link is fixed here.
+async function ios() { return `https://apps.apple.com/us/app/365-days-with-jesus/id${IOS}`; }
 async function android() {
   const url = `https://play.google.com/store/apps/details?id=${ANDROID}`;
   const r = await get(url + '&hl=en&gl=US');
