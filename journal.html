@@ -131,6 +131,11 @@ body.inch,body.inch #app{padding-bottom:0}body.inch #app{display:flex;flex-direc
 .bx{position:relative}.shr{position:absolute;right:12px;bottom:11px;margin:0}.shr svg,.shi svg{stroke-linecap:round;stroke-linejoin:round}.hero .shr~b,.bx.hero>b{padding-right:48px}
 #sheet{background:var(--bg)}#sp{display:block;height:min(50vh,520px);width:auto;max-width:100%;margin:0 auto;border-radius:18px;box-shadow:0 6px 26px rgba(0,0,0,.2)}#sheet .stack{gap:16px}
 .bgs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.bgs button{width:46px;height:62px;border-radius:12px;background:#0a0a0a center/cover;border:1px solid #b5b5b5}.bgs [aria-pressed=true]{outline:3px solid var(--k);outline-offset:2px}
+/* the bar that stays at the top of a Bible reading, and the day's notes opened over it */
+.rbar{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid #dedede;display:flex;align-items:center;gap:2px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px}.rbar .ic{margin:0;width:48px;height:48px;flex:none}.rbar .ic[aria-pressed=true]{background:var(--k);color:#fff;border-radius:50%}
+.rbar p{flex:1;min-width:0;text-align:center;line-height:1.25;margin:0}.rbar p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.rbar p span{font-size:13px;color:#555}
+#reader>.top{padding-top:22px}#rn{position:fixed;inset:0;max-width:680px;margin:0 auto;z-index:3;background:#f3f3f3;overflow-y:auto;overscroll-behavior:contain;padding:calc(76px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom))}#rn[hidden]{display:none}
+.jf{scroll-margin-top:calc(18px + env(safe-area-inset-top))}
 /* first-look tour: same layout as Family Shopper's, in 365's colors. Its own names, so nothing else on the page changes it */
 #t365{position:fixed;inset:0;z-index:6;background:#1c1c1c;color:#fff;display:flex;flex-direction:column;font:400 18px/1.4 Inter,system-ui,sans-serif}
 #t365 .t365-top{flex:none;display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 6px 24px;font-size:16px;font-weight:600;color:#dedede;box-sizing:content-box;min-height:46px}
@@ -585,6 +590,7 @@ document.addEventListener('click',async function(e){
   else if(D.filt){filt=D.filt;document.querySelectorAll('[data-filt]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.filt===filt)});$('#nl').innerHTML=notesList()}
   else if(D.open)read(D.open.split('|'));
   else if(D.close)$('#reader').close();
+  else if(D.rnote)rNotes();
   else if(D.pace)go('pace');
   else if(D.pick){$('#pdw').hidden=false;b.hidden=true;$('#pd').focus()}
   else if(D.mode==='date'){var pv=$('#pd').value;if(!/^\d{4}-\d\d-\d\d$/.test(pv)||pv<isoIn(-364)||pv>isoIn(365)){$('#perr').textContent='Pick a date within a year of today.';return}change('settings',{fields:{mode:'custom',start:pv}});setFrom(0);go('today')}
@@ -609,14 +615,26 @@ function chapter(b,c){var k=b+c;if(cache[k])return cache[k];var ctl=new AbortCon
   return cache[k]=fetch('https://bible.helloao.org/api/BSB/'+b+'/'+c+'.json',{signal:ctl.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){delete cache[k];return onPhone(b,c)}).finally(function(){clearTimeout(t)})}
 function chHtml(j,lo,hi,bk,cn){return j.chapter.content.map(function(x){if(x.type==='heading')return lo?'':'<h2>'+esc(x.content.join(' '))+'</h2>';if(x.type!=='verse'||(lo&&(x.number<lo||x.number>hi)))return'';
   return'<span class="vs" data-v="'+bk+'.'+cn+'.'+x.number+'"><sup>'+x.number+'</sup>'+esc(x.content.map(function(c){return typeof c==='string'?c:c&&c.text?c.text:c&&c.heading?c.heading:''}).filter(Boolean).join(' '))+'</span> '}).join('')}
+/* what comes after this reading: the next one not read yet, or the next in order when everything is already read */
+function rNext(d,i){var n=C.days[d-1].readings.length,j,left=[];for(j=0;j<n;j++)if(j!==i&&!isRead(d,j))left.push(j);if(left.length)return left.filter(function(j){return j>i})[0]||left[0];return isRead(d,i)&&i+1<n?i+1:-1}
+function rEnd(d,i){var n=rNext(d,i),R=C.days[d-1].readings,was=isRead(d,i);return'<div class="stack" style="gap:12px;margin-top:30px">'+(n<0?'<button class="btn" id="rdone"'+(was?'>Done':' data-end="1">Finish')+'</button>':'<button class="btn" id="rnext" data-n="'+n+'">Next: '+esc(R[n])+'</button><button class="btn w" id="rdone">Done</button>')+'</div>'}
+function rNotes(on){var p=$('#rn');if(!p)return;if(on===undefined)on=p.hidden;p.hidden=!on;$('.rbar [data-rnote]').setAttribute('aria-pressed',on);if(on){p.querySelectorAll('textarea').forEach(grow);p.scrollTop=0;label();p.querySelector('h2').focus({preventScroll:true})}else{flush();$('.rbar [data-rnote]').focus({preventScroll:true})}}
+/* back button and Escape close the notes first, then the reading */
+function rBack(){if($('#reader').open&&!$('#sheet').open&&$('#rn')&&!$('#rn').hidden){rNotes(false);return true}return false}
+$('#reader').addEventListener('cancel',function(e){if(e.target===this&&rBack())e.preventDefault()});
 async function read(a){
   var d=+a[0],i=+a[1],g=groups(d)[i],box=$('#reader'),title=C.days[d-1].readings[i];
-  box.innerHTML='<div class="top"><div class="bar"><b>Day '+d+'</b><button class="lnk" data-close="1">Close</button></div><h1 style="font-size:44px">'+esc(title)+'</h1></div><div class="pad rb" id="rt" aria-live="polite">Opening your reading…</div><div id="vb" role="toolbar" aria-label="Verse options" hidden></div>';sel=[];hlSync();
-  if(!box.open)box.showModal();box.scrollTop=0;
+  var R=C.days[d-1].readings,nx=i+1<R.length?i+1:-1,key=dk(d);
+  box.innerHTML='<div class="rbar"><button class="ic" data-close="1" aria-label="Close reading">'+ico(SHR[2])+'</button><p><b>'+esc(title)+'</b><span>Day '+d+', '+(i+1)+' of '+R.length+'</span></p><button class="ic" data-rnote="1" aria-pressed="false" aria-label="My notes for Day '+d+'">'+ico(TABS[3][2])+'</button>'+(nx<0?'':'<button class="ic" data-open="'+d+'|'+nx+'" aria-label="Next reading, '+esc(R[nx])+'">'+ico(FWD)+'</button>')+'</div>'+
+    '<div class="top"><h1 tabindex="-1" style="font-size:44px;outline:0">'+esc(title)+'</h1></div><div class="pad rb" id="rt" aria-live="polite">Opening your reading…</div><div id="vb" role="toolbar" aria-label="Verse options" hidden></div>'+
+    '<section id="rn" aria-label="My notes for Day '+d+'" hidden><div class="stack" style="gap:14px"><h2 tabindex="-1" style="font-size:30px;outline:0">Day '+d+' notes</h2>'+SOAP.map(function(s){return'<div class="jf"><label for="rn_'+s[0]+'">'+s[2]+'</label>'+ta(key,s[0],'','rn_'+s[0])+'</div>'}).join('')+saveNote+'<button class="btn" data-rnote="1">Back to reading</button></div></section>';sel=[];hlSync();
+  if(!box.open)box.showModal();box.scrollTop=0;box.querySelector('.top h1').focus({preventScroll:true});
   try{var js=await Promise.all(g.refs.map(function(r){return chapter(r.slice(0,3),r.slice(4).split(':')[0])}));if(!$('#rt'))return;
-    $('#rt').innerHTML=js.map(function(j,n){var r=g.refs[n],p=r.slice(4).split(':'),v=(p[1]||'').split('-').map(Number);return'<section>'+(g.refs.length>1?'<h1 style="font-size:34px;margin:28px 0 12px">'+NAMES[r.slice(0,3)]+' '+p[0]+'</h1>':'')+chHtml(j,p[1]?v[0]:0,v[1]||v[0],r.slice(0,3),p[0])+'</section>'}).join('')+'<button class="btn" id="rdone" style="margin-top:28px">Done reading</button>';
+    $('#rt').innerHTML=js.map(function(j,n){var r=g.refs[n],p=r.slice(4).split(':'),v=(p[1]||'').split('-').map(Number);return'<section>'+(g.refs.length>1?'<h1 style="font-size:34px;margin:28px 0 12px">'+NAMES[r.slice(0,3)]+' '+p[0]+'</h1>':'')+chHtml(j,p[1]?v[0]:0,v[1]||v[0],r.slice(0,3),p[0])+'</section>'}).join('')+rEnd(d,i);
     var hint=ls('fj_365_vhint')?'':'<p class="sm mut" id="vh" style="margin:0 0 14px">Tap a verse to highlight or share it.</p>';$('#rt').insertAdjacentHTML('afterbegin',hint);hlPaint();
-    $('#rdone').onclick=function(){change(dk(d),{fields:{['read'+(i+1)]:true}});box.close();var c=$('[data-read="'+d+'|'+i+'"]');if(c)c.checked=true};
+    var mark=function(){change(key,{fields:{['read'+(i+1)]:true}});flush()};
+    $('#rdone').onclick=function(){mark();var end=this.dataset.end;box.close();if(end){var w=$('.jf');if(w)w.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
+    if($('#rnext'))$('#rnext').onclick=function(){mark();read([d,this.dataset.n])};
   }catch(e){if($('#rt'))$('#rt').innerHTML='<p>We couldn’t open this reading. Check your connection and try again, or read it in your own Bible.</p><button class="btn" data-open="'+d+'|'+i+'" style="margin-top:20px">Try again</button>'}
 }
 
@@ -667,7 +685,7 @@ async function vbClick(D,b){
   else{var ok=await copy(shText(vPicked()));b.innerHTML=ico(SHR[ok?3:2]);b.setAttribute('aria-label',ok?'Copied':'Could not copy');setTimeout(function(){if(b.isConnected){b.innerHTML=ico(SHR[1]);b.setAttribute('aria-label','Copy verse')}},1400)}}
 $('#reader').addEventListener('click',function(e){var v=e.target.closest('.vs');if(!v||String(window.getSelection()||''))return;var i=sel.indexOf(v.dataset.v);if(i>=0)sel.splice(i,1);else sel.push(v.dataset.v);
   if($('#vh')){$('#vh').remove();ls('fj_365_vhint','1')}hlPaint();vbShow()});
-$('#reader').addEventListener('close',function(){sel=[]});
+$('#reader').addEventListener('close',function(){sel=[];flush();if(!user||!ready||!/^#\/?day\b/.test(location.hash))return;render(true)});
 
 /* ---------- share a verse as a picture or as words ---------- */
 var SH=null,shN=0,PAGE='https://followingjesus.com/365-days-with-jesus';
@@ -752,7 +770,7 @@ async function boot(){
 }
 SB.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&user){forget();user=null;E={};pend={};render()}});
 if(catchLink(location.href))history.replaceState(null,'',location.pathname);
-window.FJ365={tourEnd:function(){if(!tourOn)return false;tourEnd();return true},back:async function(code){var m=$('#inerr');if(!code){if(m)m.textContent='Sign-in was canceled.';return}if(m)m.textContent='Signing you in…';var r;try{r=await SB.auth.exchangeCodeForSession(code)}catch(e){r={error:e}}if(r.error){console.error('Sign-in',r.error);if($('#inerr'))$('#inerr').textContent='Sign-in didn’t finish. Please try again.';return}ready=false;await boot()},link:function(u){if(catchLink(u)&&user&&ready){tourOn=false;render();invLoad()}}};
+window.FJ365={back1:rBack,tourEnd:function(){if(!tourOn)return false;tourEnd();return true},back:async function(code){var m=$('#inerr');if(!code){if(m)m.textContent='Sign-in was canceled.';return}if(m)m.textContent='Signing you in…';var r;try{r=await SB.auth.exchangeCodeForSession(code)}catch(e){r={error:e}}if(r.error){console.error('Sign-in',r.error);if($('#inerr'))$('#inerr').textContent='Sign-in didn’t finish. Please try again.';return}ready=false;await boot()},link:function(u){if(catchLink(u)&&user&&ready){tourOn=false;render();invLoad()}}};
 boot();
 })();
 </script>

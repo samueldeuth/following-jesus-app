@@ -22,7 +22,7 @@ function took(u){var x;try{x=new URL(u)}catch(e){return}
 function when(f){window.FJ365?f():window.addEventListener('load',function(){setTimeout(f,0)},{once:true})}
 App.addListener('appUrlOpen',function(e){took(e.url)});
 App.getLaunchUrl().then(function(e){var s='';try{s=sessionStorage.getItem('launch')}catch(x){}if(e&&e.url&&s!==e.url){try{sessionStorage.setItem('launch',e.url)}catch(x){}took(e.url)}}).catch(function(){});
-if(C.getPlatform()==='android')App.addListener('backButton',function(){var d=document.querySelector('dialog[open]');if(d)d.close();else if(window.FJ365&&window.FJ365.tourEnd&&window.FJ365.tourEnd())return;else if(/^#\/(?!today$)/.test(location.hash))history.back();else App.minimizeApp()});
+if(C.getPlatform()==='android')App.addListener('backButton',function(){var d=document.querySelector('dialog[open]');if(d){if(!(window.FJ365&&window.FJ365.back1&&window.FJ365.back1()))d.close()}else if(window.FJ365&&window.FJ365.tourEnd&&window.FJ365.tourEnd())return;else if(/^#\/(?!today$)/.test(location.hash))history.back();else App.minimizeApp()});
 /* the clock and battery at the top (and Android's bar at the bottom) turn white over dark and dark over light */
 if(C.isPluginAvailable('SystemBars')){var Bars=reg('SystemBars'),was={},bt=null;
   var dark=function(y){var e=document.elementFromPoint(innerWidth/2,y);for(;e;e=e.parentElement){var m=/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(getComputedStyle(e).backgroundColor);if(m&&(m[4]===undefined||+m[4]>.5))return +m[1]*.3+ +m[2]*.59+ +m[3]*.11<128}return false};
