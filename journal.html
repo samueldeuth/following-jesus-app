@@ -525,7 +525,7 @@ document.addEventListener('click',async function(e){
   else if(D.csend||D.cmsg||D.cretry||D.cmore||D.cdel||D.crep||D.cblock||D.cunblock||D.cblock2)chatClick(D,b);
   else if(D.rename||D.savename||D.nophoto||D.newg||D.share||D.join||D.nojoin||D.rejoin||D.yes||D.no||D.match||D.leave||D.kick)friendsClick(D,b);
   else if(D.go)go(D.go);
-  else if(D.done){var n=+D.done,k=dk(n),on=!(E[k]&&E[k].done),f={};if(on)C.days[n-1].readings.forEach(function(_,i){f['read'+(i+1)]=true});change(k,{fields:f,done:on});flush();dayOut(n,on);if(on&&hasText(k))go('note/'+k);else if(on)go('today');else render()}
+  else if(D.done){var n=+D.done,k=dk(n),on=!(E[k]&&E[k].done),f={};if(on)C.days[n-1].readings.forEach(function(_,i){f['read'+(i+1)]=true});change(k,{fields:f,done:on});flush();dayOut(n,on);if(on&&hasText(k))go('note/'+k);else if(on)go('today');else render();if(on)askRating()}
   else if(D.fav){change(D.fav,{favorite:!E[D.fav].favorite});flush();b.textContent=E[D.fav].favorite?'Favorited':'Add to favorites';b.setAttribute('aria-pressed',E[D.fav].favorite)}
   else if(D.filt){filt=D.filt;document.querySelectorAll('[data-filt]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.filt===filt)});$('#nl').innerHTML=notesList()}
   else if(D.open)read(D.open.split('|'));
@@ -666,6 +666,13 @@ async function shPic(v,bg,fm){
   x.font='700 40px '+A;x.fillText(v.ref,X,y+66);
   var f=fm==='story'?1700:1262;x.font='700 36px '+A;x.fillText('365 Days with Jesus',X,f);x.textAlign='right';x.font='400 34px '+G;x.fillText('followingjesus.com/365',W-X,f);
   return c}
+
+/* ---------- rating box: right after someone finishes a day, once they have 7 finished days, and at most every 90 days.
+   Apple or Google draws the box and decides if it shows. Only app versions with the review plugin have D365.review. ---------- */
+function askRating(){
+  if(!(window.D365&&window.D365.review)||doneCount()<7)return;var a=ago(sf().rated);if(a>=0&&a<90)return;
+  setTimeout(function(){var f=document.activeElement;if(!user||document.hidden||document.querySelector('dialog[open]')||(f&&/^(TEXTAREA|INPUT)$/.test(f.tagName)))return;
+    change('settings',{fields:{rated:iso()}});Promise.resolve().then(function(){return window.D365.review()}).catch(function(e){console.log('rating box',e&&e.message)})},1800)}
 
 /* ---------- start ---------- */
 async function load(again){

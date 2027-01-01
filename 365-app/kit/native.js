@@ -9,6 +9,8 @@ var SITE='https://followingjesus.com/365',SCHEME='com.followingjesus.days365:',l
 window.D365={back:SITE+'?app=1',
   open:function(u){return Browser.open({url:u,presentationStyle:'popover'})},
   share:function(o){return Share.share({text:o.text,url:o.url,dialogTitle:o.title||'Invite friends'})}};
+/* Apple's or Google's own rating box (iPhone 1.1 build 3 and later) */
+if(C.isPluginAvailable('InAppReview')){var Rev=reg('InAppReview');window.D365.review=function(){return Rev.requestReview()}}
 /* Verse pictures through the phone's own share window. Needs the Filesystem plugin (not in 1.0 or 1.1).
    Without it iPhones use the web share and Android shares the words. */
 if(C.isPluginAvailable('Filesystem')){var FS=reg('Filesystem');window.D365.picture=async function(b64,name){var f=await FS.writeFile({path:name,data:b64,directory:'CACHE'});return Share.share({files:[f.uri],dialogTitle:'Share this verse'})}}
