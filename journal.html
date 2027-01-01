@@ -510,8 +510,8 @@ function yearStat(){var p=prog();return from()>1?'<div class="sm">'+p.t+'</div>'
 /* ---------- first-look tour. By itself: phone app only, once, and only for someone new. Anyone can replay it from Profile.
    A new download can open an older built-in page first, so "new" means within 2 days of their first open. ---------- */
 var tourOn=false,tourAt=0,TSTART='20270101';   /* anyone who opened 365 before this date already knows the app */
-var TOUR=[['write','Write what God is saying','Read the whole Bible in a year, and journal what God shows you each day.','Today’s reading with places to write Scripture, Observation, Application and Prayer'],
-['read','Open today’s reading','Tap Read to open each passage, then check it off. If you miss a day, just pick up with today.','Day 12 with four passages to read and check off'],
+var TOUR=[['today','The Bible in a year','Open the app and tap today’s reading. If you miss a day, just pick up with today.','The Today page on Day 15, with a verse, a button to read, and a row of check marks for the week'],
+['write','Write what God is saying','Every day has a place to journal. A sentence or two is enough, and it saves by itself.','Places to write Scripture, Observation, Application and Prayer'],
 ['friends','Read with your friends','Start a group and send the link. You’ll see who’s finished, but what you write stays private.','A reading group showing who has finished today'],
 ['notes','Look back all year','Everything you write is saved in My notes. There’s a devotional for every week too.','My notes, with a list of saved journal entries']];
 function tourCheck(){if(!window.V365||!user)return;var f=sf();if(f.tour)return;var o=Object.keys(f).filter(function(k){return OP.test(k)&&f[k]==='1'}).sort()[0],seen=function(){change('settings',{fields:{tour:'1'}})};
