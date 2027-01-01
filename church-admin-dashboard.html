@@ -13,6 +13,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Gift/office names for the Spiritual Gifts tab (same file the assessments use) -->
 <script src="/assessment-data.js"></script>
+<!-- Guided setup: steps, "Finish setting up" card and team invite links -->
+<link rel="stylesheet" href="/assets/church-setup.css">
+<script src="/assets/qrcode.js" defer></script>
+<script src="/assets/church-setup.js" defer></script>
 <style>
   :root{
     --ink:#17191D; --ink-soft:#6B7280; --blue:#3E82F7;
@@ -231,7 +235,7 @@ function cleanRedirectUrl(){
 
 // Defensive cleanup on every load: only strips a hash that's clearly
 // NOT a real, still-pending OAuth response.
-if(window.location.hash && !window.location.hash.includes('access_token')){
+if(window.location.hash && !window.location.hash.includes('access_token') && !window.location.hash.startsWith('#setup')){
   history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
@@ -936,9 +940,11 @@ async function init(){
           <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.09-1.8 2.73v2.27h2.92c1.7-1.57 2.68-3.88 2.68-6.64z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.27c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34C2.44 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.11-.28-1.71s.1-1.17.28-1.71V4.95H.96C.35 6.17 0 7.55 0 9s.35 2.83.96 4.05l3.01-2.34z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.59-2.59C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.95l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
           Continue with Google
         </button>
+        <button id="admin-apple-btn" style="display:block;width:100%;margin-top:10px;background:#000;color:#fff;border:1.5px solid #000;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Continue with Apple</button>
         <p style="font-size:12px;color:var(--ink-soft);margin-top:12px;">Works with any email address you already use — not just Gmail.</p>
       </div>
     `;
+    document.getElementById('admin-apple-btn').addEventListener('click', () => supabaseClient.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: cleanRedirectUrl() } }));
     document.getElementById('admin-google-btn').addEventListener('click', async () => {
       await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
@@ -974,15 +980,16 @@ async function init(){
 
   const { data: pending } = await supabaseClient.rpc('get_pending_legacy_students', { target_church_id: profile.church_id });
   allPendingStudents = pending || [];
+  if(await ChurchSetup.start()) return;
   await renderDashboard(rows, allPendingStudents);
 }
 
 async function renderDashboard(rows, pendingStudents = allPendingStudents){
-  const [{ data: currentAdminsData }, { data: myGroupsData }] = await Promise.all([
-    supabaseClient.rpc('get_church_admins_with_email', { p_church_id: myChurch.id }),
-    supabaseClient.from('course_groups').select('*').eq('church_id', myChurch.id).order('name')
+  const [{ data: myGroupsData }, { data: groupRows }] = await Promise.all([
+    supabaseClient.from('course_groups').select('*').eq('church_id', myChurch.id).order('name'),
+    supabaseClient.from('enrollments').select('id, group_id').eq('church_id', myChurch.id).not('group_id', 'is', null)
   ]);
-  const currentAdmins = currentAdminsData || [];
+  const groupByEnrollment = Object.fromEntries((groupRows || []).map(r => [r.id, r.group_id]));
   const myGroups = myGroupsData || [];
 
   const leaderIds = myGroups.map(g => g.leader_id).filter(Boolean);
@@ -1012,6 +1019,7 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
           </div>
         </td>
         <td>${new Date(r.enrolled_at).toLocaleDateString()}</td>
+        ${myGroups.length ? `<td><select class="field-input" style="min-width:120px;" data-student-group="${r.enrollment_id}" aria-label="Group for ${(r.full_name||'this student').replace(/"/g,'')}"><option value="">No group</option>${myGroups.map(g => `<option value="${g.id}"${groupByEnrollment[r.enrollment_id] === g.id ? ' selected' : ''}>${escapeHtmlReport(g.name)}</option>`).join('')}</select></td>` : ''}
         <td>
           <div class="row-actions">
             ${isComplete ? `<button class="mini-btn gold" data-view-cert="${r.student_id}" data-cert-course="${r.course_id}">🏅 Certificate</button>` : `<button class="mini-btn gold" data-remind="${r.enrollment_id}" data-name="${(r.full_name||'this student').replace(/"/g,'')}">Remind</button>`}
@@ -1022,6 +1030,7 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
   }).join('');
 
   document.getElementById('content').innerHTML = `
+    ${ChurchSetup.card()}
     <div class="summary-row">
       <div class="summary-card"><div class="num">${totalStudents}</div><div class="label">Students enrolled</div></div>
       <div class="summary-card"><div class="num">${completedCount}</div><div class="label">Finished the course</div></div>
@@ -1044,10 +1053,12 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
         <button class="mini-btn gold" id="send-church-reminders-btn">Send Reminders to This Church</button>
         <a class="mini-btn" href="https://www.dropbox.com/scl/fo/m3uqrv12dlju8fspxs6tt/AFDdPdLz7gKrdAiUT15H1e0?rlkey=d8kmvbd5nb9l8lxsdfs3gzjag&st=ybcx2n84&dl=0" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">Download Course Videos</a>
       </div>
+      <div style="overflow-x:auto;">
       <table>
-        <thead><tr><th>Student</th><th>Course</th><th>Progress</th><th>Enrolled</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Student</th><th>Course</th><th>Progress</th><th>Enrolled</th>${myGroups.length ? '<th>Group</th>' : ''}<th>Actions</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
+      </div>
     </div>
 
     ${pendingStudents.length ? `
@@ -1061,6 +1072,7 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
     </div>` : ''}
 
     <div class="church-tab-panel" data-tab-panel="settings">
+      ${ChurchSetup.settings()}
       <label class="field-label">Church Name</label>
       <p class="field-hint" style="margin-bottom:8px;">Read-only — contact Following Jesus support if this needs to change.</p>
       <input type="text" class="field-input" value="${(myChurch?.name||'').replace(/"/g,'&quot;')}" disabled style="background:var(--bg-soft);" />
@@ -1080,30 +1092,8 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
       `}
       <span id="pause-course-status" style="font-size:12.5px;color:var(--ink-soft);"></span>
 
-      <h4 class="field-section-title">Church Admin</h4>
-      <div id="current-admins-list">
-        ${currentAdmins.length ? currentAdmins.map(a => `
-          <div class="group-row">
-            <span>${a.full_name || 'Unnamed'} <span style="color:var(--ink-soft);font-weight:400;">(${a.email || 'no email on file'})</span></span>
-            ${a.id !== currentAdminId ? `<button class="mini-btn danger" data-remove-admin="${a.id}">Remove Admin</button>` : `<span style="font-size:12px;color:var(--ink-soft);">You</span>`}
-          </div>`).join('') : '<p style="color:var(--ink-soft);font-size:13px;margin:0 0 12px;">No other admins assigned yet.</p>'}
-      </div>
-      <label class="field-label">Promote a Student to Admin</label>
-      <p class="field-hint" style="margin-bottom:8px;">They must already have an account (signed up at least once) before you can promote them.</p>
-      <div class="new-group-form">
-        <input type="text" id="promote-admin-email" placeholder="Their email address" />
-        <button id="promote-admin-btn">Make Admin</button>
-      </div>
-      <span id="promote-status" style="font-size:12.5px;color:var(--ink-soft);"></span>
-
-      <label class="field-label" style="margin-top:16px;">Invite Someone New as Admin</label>
-      <p class="field-hint" style="margin-bottom:8px;">For someone who hasn't signed up yet -- they'll get an email with a link to set up their own access.</p>
-      <div class="new-group-form">
-        <input type="text" id="invite-admin-name" placeholder="Their name (optional)" style="max-width:160px;" />
-        <input type="text" id="invite-admin-email" placeholder="Their email address" />
-        <button id="invite-admin-btn">Send Invite</button>
-      </div>
-      <span id="invite-admin-status" style="font-size:12.5px;color:var(--ink-soft);"></span>
+      <h4 class="field-section-title">Your Team</h4>
+      ${ChurchSetup.team()}
 
       <label class="field-label">Accent Color</label>
       <div class="color-field-row">
@@ -1172,6 +1162,7 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
     </div>
   `;
 
+  ChurchSetup.bind();
   document.querySelectorAll('.church-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.church-tab-btn').forEach(b => b.classList.remove('active'));
@@ -1260,23 +1251,6 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
     setTimeout(() => { statusEl.textContent = ''; }, 2000);
   });
 
-  const promoteBtn = document.getElementById('promote-admin-btn');
-  if(promoteBtn) promoteBtn.addEventListener('click', async () => {
-    const email = document.getElementById('promote-admin-email').value.trim();
-    const statusEl = document.getElementById('promote-status');
-    if(!email){ statusEl.textContent = 'Enter an email first.'; return; }
-    statusEl.textContent = 'Promoting...';
-    const { data: result, error } = await supabaseClient.rpc('promote_to_church_admin', { target_email: email, target_church_id: myChurch.id });
-    if(error || result !== 'success'){
-      statusEl.textContent = result === 'not_found'
-        ? 'No account found with that email — they need to sign up first.'
-        : 'Something went wrong. Please try again.';
-      return;
-    }
-    statusEl.textContent = 'Promoted ✓';
-    init();
-  });
-
   const pauseCourseBtn = document.getElementById('pause-course-btn');
   if(pauseCourseBtn) pauseCourseBtn.addEventListener('click', async () => {
     if(!confirm('Pause enrollment for your course? Your page stays up, but no one new will be able to enroll until the Following Jesus team turns it back on.')) return;
@@ -1291,54 +1265,6 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
     }
     myChurch.course_status = 'draft';
     init();
-  });
-
-  // create_admin_invite_as_church_contact looks up the caller's own
-  // church_id itself, server-side -- myChurch.id is never sent to it,
-  // so there's no way this could ever be pointed at a different
-  // church, no matter what the request claims.
-  const inviteBtn = document.getElementById('invite-admin-btn');
-  if(inviteBtn) inviteBtn.addEventListener('click', async () => {
-    const email = document.getElementById('invite-admin-email').value.trim();
-    const name = document.getElementById('invite-admin-name').value.trim();
-    const statusEl = document.getElementById('invite-admin-status');
-    if(!email){ statusEl.textContent = 'Enter an email first.'; return; }
-    statusEl.textContent = 'Sending invite...';
-    inviteBtn.disabled = true;
-    const { data: result, error } = await supabaseClient.rpc('create_admin_invite_as_church_contact', { p_email: email, p_contact_name: name || null });
-    if(error || result?.status !== 'success'){
-      statusEl.textContent = 'Something went wrong. Please try again.';
-      inviteBtn.disabled = false;
-      return;
-    }
-    try {
-      const res = await fetch('/.netlify/functions/send-single-admin-invite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: result.email,
-          contact_name: result.contact_name,
-          church_name: result.church_name,
-          church_slug: result.church_slug,
-          invite_token: result.invite_token
-        })
-      });
-      const sendResult = await res.json();
-      statusEl.textContent = sendResult.sent ? 'Invite sent ✓' : 'Invite created, but the email failed to send.';
-    } catch (e) {
-      statusEl.textContent = 'Invite created, but the email failed to send.';
-    }
-    document.getElementById('invite-admin-email').value = '';
-    document.getElementById('invite-admin-name').value = '';
-    inviteBtn.disabled = false;
-  });
-
-  document.querySelectorAll('[data-remove-admin]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if(!confirm('Remove this person as church admin? They\'ll go back to being a regular student.')) return;
-      await supabaseClient.from('profiles').update({ role: 'student' }).eq('id', btn.dataset.removeAdmin);
-      init();
-    });
   });
 
   const exportStudentsBtn = document.getElementById('export-students-btn');
@@ -1399,6 +1325,15 @@ async function renderDashboard(rows, pendingStudents = allPendingStudents){
 
   document.querySelectorAll('td.clickable-cell').forEach(td => {
     td.addEventListener('click', () => renderStudentDetail(td.dataset.studentId, td.dataset.courseId));
+  });
+
+  document.querySelectorAll('[data-student-group]').forEach(sel => {
+    let was = sel.value;
+    sel.addEventListener('change', async () => {
+      const { data, error } = await supabaseClient.from('enrollments').update({ group_id: sel.value || null }).eq('id', sel.dataset.studentGroup).select('id');
+      if(error || !data?.length){ sel.value = was; alert('Could not change the group. Please try again.'); return; }
+      was = sel.value;
+    });
   });
 
   document.querySelectorAll('[data-unenroll]').forEach(btn => {

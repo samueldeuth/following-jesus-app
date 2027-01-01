@@ -1,0 +1,75 @@
+/* Guided church setup (church-admin-dashboard.html) */
+.cs{max-width:620px;margin:0 auto;text-align:left;font-size:16px;line-height:1.5;color:var(--ink);}
+.cs h2{font-family:'Space Grotesk',sans-serif;font-size:28px;line-height:1.2;margin:6px 0 8px;outline:none;}
+.cs p{margin:0 0 14px;}
+.cs .why,.cs .hint{color:#55595F;}
+.cs .hint{font-size:14px;margin:6px 0 0;}
+.cs-count{font-size:14px;color:#55595F;margin:0 0 10px !important;}
+.cs-track{list-style:none;display:flex;gap:6px;margin:0 0 26px;padding:0;}
+.cs-track li{flex:1;min-width:0;}
+.cs-track button{width:100%;min-height:64px;background:none;border:0;border-top:4px solid var(--line);padding:10px 2px 6px;font:600 13px Inter,sans-serif;color:#55595F;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.cs-track .done button{border-top-color:#2F7D4F;color:#2F7D4F;}
+.cs-track .now button{border-top-color:var(--ink);color:var(--ink);}
+.cs svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.cs label,.cs .lab{display:block;font-weight:600;font-size:15px;margin:18px 0 6px;}
+.cs input[type=text],.cs textarea,.cs select{width:100%;border:1.5px solid #B9B8B1;border-radius:8px;padding:12px;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff;}
+.cs textarea{min-height:210px;resize:vertical;line-height:1.5;}
+.cs :is(button,input,textarea,select,a,summary,h2):focus-visible{outline:3px solid #3E82F7;outline-offset:2px;}
+.cs h2:focus-visible{outline:none;}
+.cs-main{display:block;width:100%;min-height:52px;margin-top:26px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;}
+.cs-main:disabled{opacity:.55;}
+.cs-2{min-height:46px;border:1.5px solid #B9B8B1;border-radius:8px;background:#fff;color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;}
+.cs-skip{display:flex;justify-content:space-between;margin-top:8px;}
+.cs-link{background:none;border:0;min-height:46px;padding:8px 4px;color:var(--ink);font:500 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.cs-err{color:#A92B1D;font-size:15px;font-weight:500;margin:14px 0 0 !important;}
+.cs-err:empty,.cs-ok:empty{display:none;}
+.cs-ok{color:#2F7D4F;font-size:15px;font-weight:500;margin:10px 0 0 !important;}
+.cs .cs-choice{display:flex;align-items:flex-start;gap:12px;border:1.5px solid #B9B8B1;border-radius:10px;padding:15px 16px;margin:0 0 10px !important;cursor:pointer;font-weight:400 !important;}
+.cs-choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none;}
+.cs-choice b{display:block;font-weight:600;}
+.cs-choice span span{color:#55595F;font-size:14.5px;}
+.cs-choice:has(input:checked){border-color:var(--ink);background:var(--bg-soft);}
+.cs-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+.cs-row > div:first-child{min-width:0;overflow-wrap:anywhere;}
+.cs-row small{display:block;color:#55595F;font-size:14px;}
+.cs-row .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:none;}
+.cs-add{display:flex;gap:8px;margin-top:12px;}
+.cs-add input{flex:1;min-width:0;}
+.cs-box{border-top:1px solid var(--line);margin-top:22px;padding-top:4px;}
+.cs-colors{display:flex;flex-wrap:wrap;gap:10px;}
+.cs-colors button,.cs-colors label{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #B9B8B1;cursor:pointer;padding:0;margin:0;}
+.cs-colors .on{box-shadow:0 0 0 3px var(--ink);}
+.cs-colors label{display:flex;align-items:center;justify-content:center;position:relative;background:conic-gradient(#d33,#db3,#3a5,#39c,#63c,#d33);}
+.cs-colors label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
+.cs-prev{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px;text-align:center;}
+.cs-prev .pic{display:block;width:100%;max-height:260px;object-fit:cover;}
+.cs-prev .in{padding:18px;}
+.cs-prev b{display:block;font:700 19px 'Space Grotesk',sans-serif;margin-bottom:12px;}
+.cs-prev i{display:inline-block;font:600 15px Inter,sans-serif;color:#fff;border-radius:8px;padding:10px 22px;}
+.cs-note{background:#FBF3DF;border-radius:10px;padding:14px 16px;margin:0 0 18px;font-size:15px;}
+.cs-url{font-weight:600;overflow-wrap:anywhere;}
+.cs-qr{display:flex;align-items:center;gap:18px;margin-top:20px;}
+.cs-qr div:first-child{width:132px;height:132px;flex:none;}
+.cs-qr svg{width:100%;height:100%;display:block;}
+.cs details{border-bottom:1px solid var(--line);}
+.cs summary{min-height:50px;display:flex;align-items:center;font-weight:600;cursor:pointer;}
+.cs summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400;}
+.cs details[open] summary::after{content:'−';}
+.cs .msg{white-space:pre-wrap;background:var(--bg-soft);border-radius:8px;padding:14px;font-size:15px;margin:0 0 12px;overflow-wrap:anywhere;}
+.cs details .cs-2{margin-bottom:14px;}
+.cs-status{display:flex;align-items:center;gap:12px;}
+.cs-status.y svg{color:#2F7D4F;}
+.cs-card{text-align:left;border:1.5px solid var(--ink);border-radius:12px;padding:18px 20px;margin:0 0 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.cs-card > div{flex:1;min-width:220px;}
+.cs-card b{font:700 17px 'Space Grotesk',sans-serif;}
+.cs-card p{margin:3px 0 0;font-size:15px;color:#55595F;}
+.cs-card .cs-main{width:auto;margin:0;min-height:46px;padding:0 20px;font-size:15px;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media(max-width:520px){
+  .cs h2{font-size:25px;}
+  .cs-track button{font-size:12px;}
+  .cs-row.wrap{flex-direction:column;align-items:flex-start;gap:8px;}
+  .cs-row.wrap .acts{justify-content:flex-start;}
+  .cs-card .cs-main{width:100%;}
+  .church-tabs{overflow-x:auto;} .church-tab-btn{white-space:nowrap;}
+}

@@ -774,6 +774,11 @@ async function ensureProfileAndEnrollment(){
         course_id: course.id
       });
     }
+
+    // A group's own link (/courses/church?group=...) puts them in that
+    // group. The server checks the group belongs to their church.
+    const groupParam = new URLSearchParams(window.location.search).get('group');
+    if(/^[0-9a-f-]{36}$/i.test(groupParam || '')) await supabaseClient.rpc('join_course_group', { p_group: groupParam });
   }
 }
 
