@@ -32,6 +32,7 @@ const { sendToUsers } = require('./lib/push-send-users');
 
 const SUPABASE_URL = 'https://onflrmiifjjjboeimnva.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZmxybWlpZmpqamJvZWltbnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTQ3NDUsImV4cCI6MjEwMjkzMDc0NX0.CeHfkR5PIH1dLW6JUPAoHSwx_AcQkFg0HtFQXV9jk5A';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY; // names and group labels are private
 
 function truncateForPush(text, maxLen) {
   if (!text || text.length <= maxLen) return text;
@@ -91,7 +92,7 @@ exports.handler = async (event) => {
   }
 
   const senderRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${sender_id}&select=full_name`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
   });
   const senderProfiles = senderRes.ok ? await senderRes.json() : [];
   const senderName = senderProfiles[0]?.full_name || 'Someone';
@@ -99,7 +100,7 @@ exports.handler = async (event) => {
   let groupLabel = null;
   if (group_id) {
     const groupRes = await fetch(`${SUPABASE_URL}/rest/v1/discipleship_groups?id=eq.${group_id}&select=label`, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
     });
     const groups = groupRes.ok ? await groupRes.json() : [];
     groupLabel = groups[0]?.label || null;

@@ -10222,7 +10222,7 @@ async function renderGroupDetail(code) {
       e.stopPropagation();
       const discipleId = el.dataset.removeid;
       const disc = members.find(m => m.id === discipleId);
-      if (!(await showAppConfirm(`Remove ${disc ? disc.name : 'this person'} from "${group ? group.label : 'this group'}"? They'll keep their other progress with you, just not this group.`))) return;
+      if (!(await showAppConfirm(`Remove ${disc ? disc.name : 'this person'} from "${group ? group.label : 'this group'}"? They won't see this group's chat anymore.`))) return;
       await removeFromGroupByCode(code, discipleId);
       renderPreservingScroll(() => render(true));
     };
@@ -11199,17 +11199,16 @@ async function createNewGroup(label) {
   return code;
 }
 
+// Codes can't be looked up from here: the server checks the code and
+// does the joining, so a group can only be joined by someone who has it.
 async function joinGroupByCode(codeInput) {
-  const { data: group } = await supabaseClient.from('discipleship_groups').select('*').eq('invite_code', codeInput).maybeSingle();
+  const { data: group, error: lookupError } = await supabaseClient.rpc('discipleship_invite', { p_code: codeInput });
+  if (lookupError) return { ok: false, error: "That didn't go through. Check your connection and try again." };
   if (!group) return { ok: false, error: "Code not found. Check it and try again." };
+  if (group.own) return { ok: false, error: "That's your own code. Share it with someone you're discipling." };
+  if (group.joined) return { ok: false, error: group.is_direct ? "You're already connected with this leader." : "You're already in this group." };
 
-  let existingQuery = supabaseClient.from('discipleship_memberships').select('id').eq('disciple_id', myId).eq('leader_id', group.leader_id);
-  existingQuery = group.is_direct ? existingQuery.is('group_id', null) : existingQuery.eq('group_id', group.id);
-  const { data: existingMembership } = await existingQuery.maybeSingle();
-  if (existingMembership) return { ok: false, error: group.is_direct ? "You're already connected with this leader." : "You're already in this group." };
-
-  const leaderName = await getLeaderName(group.leader_id);
-  if (!(await showAppConfirm(`Join "${group.label}"?\n\nLed by ${leaderName || 'this leader'}`))) {
+  if (!(await showAppConfirm(`Join "${group.label}"?\n\nLed by ${group.leader_name || 'this leader'}`))) {
     return { ok: false, cancelled: true };
   }
 
@@ -11222,11 +11221,8 @@ async function joinGroupByCode(codeInput) {
     await supabaseClient.from('profiles').upsert({ id: myId, full_name: name }, { onConflict: 'id' });
   }
 
-  await supabaseClient.from('discipleship_memberships').insert({
-    group_id: group.is_direct ? null : group.id,
-    disciple_id: myId,
-    leader_id: group.leader_id
-  });
+  const { data: joined, error: joinError } = await supabaseClient.rpc('join_discipleship_group', { p_code: codeInput });
+  if (joinError || (joined !== 'success' && joined !== 'joined')) return { ok: false, error: "That didn't go through. Check your connection and try again." };
 
   invalidateDataCache('groups:' + myId);
   invalidateDataCache('membership:' + myId);
@@ -11330,11 +11326,9 @@ async function leaveGroupByCode(code) {
 
 // Adds an already-connected disciple into a specific additional group.
 async function addDiscipleToGroupByCode(code, discipleId) {
-  const { data: group } = await supabaseClient.from('discipleship_groups').select('id, leader_id').eq('invite_code', code).maybeSingle();
+  const { data: group } = await supabaseClient.from('discipleship_groups').select('id').eq('invite_code', code).maybeSingle();
   if (!group) return;
-  const { data: existing } = await supabaseClient.from('discipleship_memberships').select('id').eq('group_id', group.id).eq('disciple_id', discipleId).maybeSingle();
-  if (existing) return;
-  await supabaseClient.from('discipleship_memberships').insert({ group_id: group.id, disciple_id: discipleId, leader_id: group.leader_id });
+  await supabaseClient.rpc('add_disciple_to_group', { p_group: group.id, p_disciple: discipleId });
   invalidateDataCache('groups:' + discipleId);
   invalidateDataCache('membership:' + discipleId);
 }
