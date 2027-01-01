@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- Do It Together: small groups going through the course or a reading plan, and the My Journey page -->
+<!-- Grow Together: small groups going through the course or a reading plan, and the My Journey page -->
 <link rel="stylesheet" href="/assets/together.css">
 <script src="/assets/together.js"></script>
 <style>
@@ -3069,8 +3069,8 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       <button type="button" class="disciple-banner" id="discipleBannerBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M14.5 15.2c2.6.2 4.5 2.2 4.5 4.8"/></svg>
         <span>
-          <span class="disciple-banner-title">Do It Together</span>
-          <span class="disciple-banner-sub">Take the course or a reading plan with friends</span>
+          <span class="disciple-banner-title">Grow Together</span>
+          <span class="disciple-banner-sub">Take a course or read a plan with friends</span>
         </span>
         <span class="disciple-banner-arrow">→</span>
       </button>
@@ -3699,7 +3699,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
 
   document.getElementById('discipleBannerBtn').addEventListener('click', () => {
     hideMainScreens();
-    showPageHeader('Do It Together');
+    showPageHeader('Grow Together');
     discipleModal.classList.add('open');
     updateSyncStatusBadge();
     topView = 'together'; view = 'home'; Together.fromHash(['disciple', 'together']);
@@ -5420,7 +5420,7 @@ html[data-fr-req]:not([data-fr-req="0"]) .fr-dot { display: block; }
       renderDiscipleStep();
       if (LEADER_TOOLS_ARCHIVED) {
         window.pendingJoinCode = null;
-        showAppAlert('Groups work a new way now, so this invite no longer opens. Ask the person who sent it for a new link, or start a group of your own with Do It Together.');
+        showAppAlert('Groups work a new way now, so this invite no longer opens. Ask the person who sent it for a new link, or start a group of your own with Grow Together.');
       }
     });
   }
@@ -9711,7 +9711,7 @@ async function restoreDiscipleStateFromHash(hash) {
   showPageHeader('My Discipleship');
   updateSyncStatusBadge();
 
-  if (parts[1] === 'together' || parts[1] === 'join') {
+  if (parts[1] === 'together' || parts[1] === 'join' || parts[1] === 'baptism') {
     topView = 'together'; view = 'home'; activeGroupCode = null; activeMemberId = null;
     Together.fromHash(parts);
     // An invitation can be read before signing in.
@@ -10871,18 +10871,17 @@ async function renderMyJourney() {
   const { progress: wbProgress, walkoutProgress: wbWalkoutProgress } = wbData;
   checkAndCelebrateMilestones(myId, pathway.allDone);
 
-  let wbStepsHtml = '';
-  WB_STEPS.forEach((title, i) => {
-    const status = displayStepStatus(i, wbProgress, wbWalkoutProgress, WB_WALK_IT_OUT);
-    wbStepsHtml += stepBlockHtml(i, title, status, { clickable: true, prefix: 'HubWaterBaptism', walkoutChecked: wbWalkoutProgress[i], interactive: true }, WB_WALK_IT_OUT);
-  });
+  // The water baptism course isn't part of everyone's page. It shows here only
+  // for someone who is partway through it.
+  const wbDone = WB_STEPS.filter((_, i) => displayStepStatus(i, wbProgress, wbWalkoutProgress, WB_WALK_IT_OUT) === 'done').length;
+  const wbStarted = wbDone < WB_STEPS.length && WB_STEPS.some((_, i) => displayStepStatus(i, wbProgress, wbWalkoutProgress, WB_WALK_IT_OUT) !== 'not_started');
   const courseLine = finished ? 'Finished. See your certificate' : course.pct ? `${course.pct}% done. Keep going` : 'Free videos, memory verses and a certificate';
 
   showPageHeader('My Discipleship');
   main.innerHTML = `
     <div class="tg">
       ${groups ? groups.top : ''}
-      <h1${groups && groups.top ? ' style="margin-top:24px"' : ''}>My Journey</h1>
+      <h1${groups ? ' style="margin-top:28px"' : ''}>My Journey</h1>
       <p class="lead">Your own walk with Jesus, one step at a time.</p>
       <div class="card" id="hubMilestonesCard">${milestonesChecklistHtml(pathway, true)}</div>
       <a class="tg-c tg-r" href="https://followingjesus.com/course" target="_blank" rel="noopener" data-track="My Journey: Course">
@@ -10890,19 +10889,47 @@ async function renderMyJourney() {
         <span><span class="t">Following Jesus Course</span><span class="s">${courseLine}</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </a>
+      ${wbStarted ? Together.row('data-go="baptism"', 'drop', 'Water Baptism Course', `${wbDone} of ${WB_STEPS.length} sessions done. Keep going`) : ''}
     </div>
-    ${courseCardHtml('waterBaptism', COURSES.waterBaptism.title, COURSES.waterBaptism.subtitle, wbStepsHtml, wbWalkoutProgress, wbProgress, WB_STEPS, WB_WALK_IT_OUT)}
-    <div class="tg">${groups ? groups.bottom : ''}</div>
     <div class="global-count-banner">Disciples Made ${globalCount.toLocaleString()} 📣</div>
   `;
   Together.wireHub();
   const redraw = () => renderPreservingScroll(() => render(true));
   wireMilestoneToggles(document.getElementById('hubMilestonesCard'), myId, redraw);
-  wireCourseToggle('waterBaptism', redraw);
-  const wbBody = document.getElementById('courseCardBody-waterBaptism');
-  wireWalkoutToggles(wbBody, 'HubWaterBaptism');
-  wireWalkoutItemToggles(wbBody, myId, async (stepIdx, newStatus) => {
-    wbProgress[stepIdx] = newStatus;
+  // A way into the course from the step it prepares people for.
+  const wbStep = [...document.querySelectorAll('#hubMilestonesCard .walkout-item')].find(el => /Water Baptized/.test(el.textContent));
+  if (wbStep && !wbStep.querySelector('.walkout-check.done')) {
+    const link = document.createElement('button');
+    link.type = 'button'; link.className = 'tg-link'; link.textContent = 'Prepare for baptism';
+    link.onclick = (e) => { e.stopPropagation(); Together.go('baptism'); };
+    wbStep.after(link);
+  }
+}
+
+// The water baptism course on its own page, opened from a group or from My Journey.
+async function renderBaptismCourse(goBack, backLabel, openAt) {
+  const { progress, walkoutProgress } = await getCourseProgressData(myId, 'waterBaptism');
+  let steps = '';
+  WB_STEPS.forEach((title, i) => {
+    const status = displayStepStatus(i, progress, walkoutProgress, WB_WALK_IT_OUT);
+    steps += stepBlockHtml(i, title, status, { clickable: true, prefix: 'HubWaterBaptism', walkoutChecked: walkoutProgress[i], interactive: true }, WB_WALK_IT_OUT);
+  });
+  showPageHeader('Water Baptism');
+  main.innerHTML = `
+    <div class="tg">
+      <button type="button" class="tg-back" id="wbBack">← ${backLabel}</button>
+      <h1>${escapeHtml(COURSES.waterBaptism.title)}</h1>
+      <p class="lead">${escapeHtml(COURSES.waterBaptism.subtitle)}</p>
+    </div>
+    <div class="card" id="wbCourse">${overallProgressHtml(walkoutProgress, WB_WALK_IT_OUT)}${steps}</div>`;
+  document.getElementById('wbBack').onclick = goBack;
+  const body = document.getElementById('wbCourse');
+  wireWalkoutToggles(body, 'HubWaterBaptism');
+  // Open the session they came for, or the first one they haven't finished.
+  const next = openAt ?? WB_STEPS.findIndex((_, i) => displayStepStatus(i, progress, walkoutProgress, WB_WALK_IT_OUT) !== 'done');
+  body.querySelector(`.walk-it-out-toggle[data-walkout="${next}"]`)?.click();
+  wireWalkoutItemToggles(body, myId, async (stepIdx, newStatus) => {
+    progress[stepIdx] = newStatus;
     await updateProgressRow(myId, 'waterBaptism', stepIdx, { status: newStatus });
   }, WB_WALK_IT_OUT, 'waterBaptism');
 }
@@ -16371,6 +16398,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         gs = await rtLoad(); mine = (gs || []).filter(function (g) { return g.plan_key === o.planKey && g.my_status === 'joined'; });
       }
     } catch (e) {}
+    if (o.planKey === '365') {   // days still count for a 365 group; the group itself opens there
+      el.innerHTML = '<a class="rt-cta" style="text-decoration:none" href="https://followingjesus.com/365" target="_blank" rel="noopener">' + IC.people + '<span>Read with friends in the 365 app</span></a>';
+      return;
+    }
     var html = mine.map(function (g) {
       var d = rtDayOf(g), gday = rtShownDay(g), canOpen = d >= 1 && d <= g.total_days;
       var view = (o.day && o.day <= g.total_days) ? o.day : gday, nC = (g.comment_counts || {})[String(view)] || 0;
@@ -16557,7 +16588,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ---- invitations + groups on the Friends screen ----
   function rtHomeHtml(gs) {
     // Course groups have sessions, not days, so they show on My Journey instead.
-    gs = (gs || []).filter(function (g) { return g.plan_key !== 'course'; });
+    // Groups from the 365 app stay in the 365 app.
+    gs = (gs || []).filter(function (g) { return ['course', 'baptism', '365'].indexOf(g.plan_key) === -1; });
     if (!gs.length) return '';
     var inv = gs.filter(function (g) { return g.my_status === 'invited'; }), act = gs.filter(function (g) { return g.my_status === 'joined'; });
     var h = '';

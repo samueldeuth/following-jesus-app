@@ -1,15 +1,16 @@
-/* Do It Together: small groups going through the course or a reading plan (app.html).
-   Anyone can host. Groups, invites and chat are the same ones 365 uses.
+/* Grow Together: small groups going through a course or a reading plan (app.html).
+   Anyone can host. Invites and chat work the same way as in the 365 app,
+   but groups started there stay there.
    Uses app.html's supabaseClient, main, myId, render, topView, view and showApp* helpers. */
 const Together = (() => {
   const LINK = 'https://followingjesus.com/app?together=';
-  const PLANS = [['365', '365 days'], ['new_believer', '52 days'], ['hope', '52 days'], ['miracles', '52 days'], ['men', '52 days'], ['youth', '52 days'], ['kids', '52 days']];
-  const TITLES = { 365: '365-Day Bible Reading Plan', hope: '52 Bible Verses on Hope', miracles: '52 Bible Verses on Miracles', new_believer: '52 Bible Verses for New Believers', kids: '52 Bible Verses to Teach Your Kids', men: '52 Bible Verses for Men', youth: '52 Bible Verses for Youth' };
+  const PLANS = [['new_believer', '52 days'], ['hope', '52 days'], ['miracles', '52 days'], ['men', '52 days'], ['youth', '52 days'], ['kids', '52 days']];
+  const TITLES = { hope: '52 Bible Verses on Hope', miracles: '52 Bible Verses on Miracles', new_believer: '52 Bible Verses for New Believers', kids: '52 Bible Verses to Teach Your Kids', men: '52 Bible Verses for Men', youth: '52 Bible Verses for Youth' };
   const COLORS = ['#8a6414', '#2b5a78', '#7a3b52', '#4a6b3a', '#5b4a8a', '#8a4a24', '#2f6d6a'];
   const P = {
     ch: '<path d="M9 6l6 6-6 6"/>', ok: '<path d="M5 13l4 4L19 7"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
     people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.3 5 5"/>',
-    book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>'
+    book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>', drop: '<path d="M12 3c3.5 4.5 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.5 12 3z"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>'
   };
   const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +24,9 @@ const Together = (() => {
   let page = 'pick', gid = null, groups = null, sessions = null, chat = null, timer = null, drafts = {}, failed = {};
 
   // ---- small pieces ----
+  // Courses go by session; reading plans go by day. The Following Jesus Course starts with an Introduction, then Session 1.
+  const isCourse = g => g.plan_key === 'course' || g.plan_key === 'baptism';
+  const sName = (g, n) => g.plan_key === 'course' ? (n === 1 ? 'Introduction' : 'Session ' + (n - 1)) : 'Session ' + n;
   const hue = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
   const face = (m, cls = '', done = false) => `<span class="tg-av ${cls}" style="background:${hue(m.id || m.name)}">${esc(first(m.name)[0]?.toUpperCase() || '?')}${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${done ? `<u>${ic('ok')}</u>` : ''}</span>`;
   const row = (attr, icon, t, s, cls = '', end = '') => `<button type="button" class="tg-c tg-r ${cls}" ${attr}>${icon ? ic(icon) : ''}<span><span class="t">${t}</span><span class="s">${s}</span></span>${end || ic('ch')}</button>`;
@@ -33,7 +37,8 @@ const Together = (() => {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const group = id => (groups || []).find(g => g.id === id && g.status === 'joined');
   async function load() { groups = await call('together_list') || []; return groups; }
-  async function loadSessions() {
+  async function loadSessions(g) {
+    if (g.plan_key === 'baptism') return WB_STEPS.map((t, i) => ({ n: i + 1, long: `Session ${i + 1}: ${t}`, short: `${i + 1}: ${t}` }));
     if (sessions) return sessions;
     const { data: c } = await supabaseClient.from('courses').select('id').eq('url_path', 'course').maybeSingle();
     const { data } = await supabaseClient.from('sessions').select('id, title, sort_order, session_items(id, sort_order)').eq('course_id', c?.id).order('sort_order');
@@ -48,7 +53,7 @@ const Together = (() => {
   function where(g) {
     const p = g.start.split('-'), t = new Date(), days = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(+p[0], p[1] - 1, +p[2])) / 864e5);
     const mine = g.members[0]?.done || [];
-    if (g.plan_key !== 'course') return { n: Math.max(1, Math.min(g.total, days + 1)), label: days < 0 ? 'Starting soon' : 'Today', over: days >= g.total };
+    if (!isCourse(g)) return { n: Math.max(1, Math.min(g.total, days + 1)), label: days < 0 ? 'Starting soon' : 'Today', over: days >= g.total };
     if (!g.pace) { let n = 1; while (n < g.total && mine.includes(n)) n++; return { n, label: 'Next for you', over: mine.length >= g.total }; }
     return { n: Math.max(1, Math.min(g.total, Math.floor(days / g.pace) + 1)), label: g.pace === 7 ? 'This week' : 'Right now', over: g.members.length > 0 && g.members.every(m => m.done.length >= g.total) };
   }
@@ -56,10 +61,10 @@ const Together = (() => {
   const badge = g => g.new ? `<span class="tg-new">${g.new > 99 ? '99+' : g.new} new</span>` : '';
 
   // ---- moving around: each screen has its own address, so Back and refresh work ----
-  function hash() { return page === 'join' ? 'disciple/join' : 'disciple/together' + (page === 'pick' ? '' : `/${gid}${page === 'group' ? '' : '/' + page}`); }
+  function hash() { return page === 'join' ? 'disciple/join' : page === 'baptism' && !gid ? 'disciple/baptism' : 'disciple/together' + (page === 'pick' ? '' : `/${gid}${page === 'group' ? '' : '/' + page}`); }
   function fromHash(parts) {
-    if (parts[1] === 'join') { page = 'join'; return; }
-    gid = parts[2] || null; page = !gid ? 'pick' : ['chat', 'people', 'ready'].includes(parts[3]) ? parts[3] : 'group';
+    if (parts[1] === 'join' || parts[1] === 'baptism') { page = parts[1]; gid = null; return; }
+    gid = parts[2] || null; page = !gid ? 'pick' : ['chat', 'people', 'ready', 'baptism'].includes(parts[3]) ? parts[3] : 'group';
   }
   function go(p, id) {
     if (p === 'hub') { topView = 'hub'; view = 'home'; top(); return render(); }
@@ -70,12 +75,13 @@ const Together = (() => {
     try {
       if (page === 'join') return await joinPage();
       if (page === 'pick') return pick();
+      if (page === 'baptism') return await renderBaptismCourse(() => gid ? go('group', gid) : go('hub'), gid ? 'Group' : 'My Journey', group(gid) ? where(group(gid)).n - 1 : null);
       await load();
       if (!group(gid)) { await showAppAlert("You're not in that group anymore."); return go('hub'); }
       return await ({ ready, chat: chatPage, people, group: groupPage }[page] || groupPage)(group(gid));
     } catch (e) {
       console.error('Together', e);
-      title('Do It Together');
+      title('Grow Together');
       put(`${back('hub', 'My Journey')}<p class="lead" style="margin-top:20px">${OOPS}</p><button type="button" class="tg-btn" id="tg-again">Try Again</button>`);
       $('#tg-again').onclick = draw;
     }
@@ -84,10 +90,12 @@ const Together = (() => {
 
   // ---- choose something, and the group is made ----
   function pick() {
-    title('Do It Together');
+    title('Grow Together');
     put(`${back('hub', 'My Journey')}<h1 tabindex="-1">What do you want to do together?</h1><p class="lead">Pick one, then send your friends a link.</p>
       ${row('data-plan="course"', 'play', 'Following Jesus Course', '9 sessions, about one a week', 'k')}
+      ${row('data-plan="baptism"', 'drop', 'Water Baptism Course', '3 sessions to get ready for baptism')}
       <div class="lab">Reading plans</div>${PLANS.map(([k, d]) => row(`data-plan="${k}"`, 'book', esc(TITLES[k]), d)).join('')}
+      <a class="tg-c tg-r" href="https://followingjesus.com/365" target="_blank" rel="noopener">${ic('book')}<span><span class="t">365 Days with Jesus</span><span class="s">Has its own groups. Opens the 365 app</span></span>${ic('ch')}</a>
       <p class="tg-err" id="tg-err" role="alert"></p>
       <div class="lab">Were you invited?</div><button type="button" class="tg-link" id="tg-code">Paste an invite link</button>`);
     all('[data-plan]', b => b.onclick = () => start(b.dataset.plan, b));
@@ -112,7 +120,7 @@ const Together = (() => {
     const un = busy(b);
     try {
       const code = g.code || (g.code = await call('get_group_invite_code', { p_group: g.id })), url = LINK + code;
-      const text = `Want to follow Jesus together? I started ${g.plan_key === 'course' ? 'a group for the free Following Jesus Course' : 'a group to read "' + g.title + '"'}. Tap to join me: ${url}`;
+      const text = `Want to follow Jesus together? I started ${isCourse(g) ? 'a group for the free ' + g.title : 'a group to read "' + g.title + '"'}. Tap to join me: ${url}`;
       un();
       if (!copyOnly && navigator.share) { navigator.share({ text }).catch(() => {}); return; }
       try { await navigator.clipboard.writeText(copyOnly ? url : text); b.textContent = 'Copied'; setTimeout(un, 1800); }
@@ -120,7 +128,7 @@ const Together = (() => {
     } catch (e) { un(); err(why(e)); }
   }
   const nameField = g => `<label for="tg-name">Group name</label><input type="text" id="tg-name" maxlength="40" value="${esc(g.name)}">`;
-  const paceField = g => g.plan_key !== 'course' ? '' : `<label for="tg-pace">How fast?</label><select id="tg-pace">${[[7, 'One session a week'], [3, 'Two sessions a week'], ['', 'Everyone at their own pace']].map(([v, t]) => `<option value="${v}"${(g.pace || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><p class="s" style="margin:8px 4px 0!important">It's only a guide. Nobody falls behind, and anyone can go ahead.</p>`;
+  const paceField = g => !isCourse(g) ? '' : `<label for="tg-pace">How fast?</label><select id="tg-pace">${[[7, 'One session a week'], [3, 'Two sessions a week'], ['', 'Everyone at their own pace']].map(([v, t]) => `<option value="${v}"${(g.pace || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><p class="s" style="margin:8px 4px 0!important">It's only a guide. Nobody falls behind, and anyone can go ahead.</p>`;
   function wireFields(g) {
     const n = $('#tg-name'), p = $('#tg-pace');
     if (n) n.onchange = async () => {
@@ -132,8 +140,8 @@ const Together = (() => {
     if (p) p.onchange = async () => { err(); const old = g.pace; g.pace = p.value ? +p.value : null; try { await call('together_pace', { p_group: g.id, p_pace: g.pace }); } catch (e) { g.pace = old; p.value = old || ''; err(why(e)); } };
   }
   function ready(g) {
-    title('Do It Together');
-    put(`${back('pick', 'Back')}<h1 tabindex="-1">Your group is ready</h1><p class="lead">Send the link to anyone you'd like to ${g.plan_key === 'course' ? 'go through the course' : 'read'} with.</p>
+    title('Grow Together');
+    put(`${back('pick', 'Back')}<h1 tabindex="-1">Your group is ready</h1><p class="lead">Send the link to anyone you'd like to ${isCourse(g) ? 'go through the course' : 'read'} with.</p>
       <div class="tg-c"><span class="t" data-gname>${esc(g.name)}</span><span class="s">${esc(g.title)}. ${g.members.length === 1 ? '1 person' : g.members.length + ' people'} so far.</span></div>
       <button type="button" class="tg-btn" id="tg-send">Send Invite Link</button><button type="button" class="tg-btn b2" id="tg-copy">Copy Link</button>
       <p class="tg-err" id="tg-err" role="alert"></p>${g.host === myId ? nameField(g) + paceField(g) : ''}
@@ -145,16 +153,16 @@ const Together = (() => {
   // ---- the group ----
   async function groupPage(g) {
     title('Together');
-    const c = g.plan_key === 'course', w = where(g), ss = c ? await loadSessions() : null, s = c ? ss[w.n - 1] : null;
+    const c = isCourse(g), bap = g.plan_key === 'baptism', w = where(g), ss = c ? await loadSessions(g) : null, s = c ? ss[w.n - 1] : null;
     const allDone = n => g.members.every(m => m.done.includes(n));
     const count = n => { const d = g.members.filter(m => m.done.includes(n)).length; return allDone(n) ? (g.members.length > 1 ? 'All done' : 'Done') : d ? `${d} of ${g.members.length}` : n === w.n + 1 ? 'Next' : ''; };
     const line = x => `<div class="tg-st${x.n === w.n && !w.over ? ' now' : ''}">${esc(x.short)}<span>${count(x.n)}</span></div>`;
     const near = c ? ss.filter(x => x.n <= Math.max(4, w.n + 1) && x.n >= Math.min(w.n - 2, ss.length - 3)) : [];
-    const heading = w.over ? (c ? 'You finished the course together!' : 'You finished the plan!') : c ? (/^Session/.test(s?.long) ? '' : w.n === 1 ? '' : 'Session ') + (s?.long || '') : `Day ${w.n} of ${g.total}`;
+    const heading = w.over ? (c ? 'You finished the course together!' : 'You finished the plan!') : c ? (s?.long || '') : `Day ${w.n} of ${g.total}`;
     put(`${back('hub', 'My Journey')}<h1 tabindex="-1">${esc(g.name)}</h1><p class="lead" style="margin-bottom:16px">${esc(g.title)}</p>
       <div class="tg-c">${w.over ? '' : `<div class="lab" style="margin:2px 0 6px">${w.label}</div>`}<span class="t" style="font-size:22px">${esc(heading)}</span>
         <div class="tg-ppl">${g.members.map(m => { const d = w.over ? m.done.length >= g.total : m.done.includes(w.n); return `<span>${face(m, '', d)}${m.id === myId ? 'You' : esc(first(m.name))}${d ? '<span class="sr" style="position:absolute;clip-path:inset(50%)"> finished</span>' : ''}</span>`; }).join('')}</div>
-        ${w.over ? '' : c ? `<a class="tg-btn" href="https://followingjesus.com/course${s?.item ? '?item=' + s.item : ''}" target="_blank" rel="noopener">Open ${w.n === 1 ? 'the Introduction' : 'Session ' + (w.n - 1)}</a>` : `<button type="button" class="tg-btn" id="tg-open">Open Day ${w.n}</button>`}</div>
+        ${w.over ? '' : bap ? `<button type="button" class="tg-btn" data-go="baptism">Open ${sName(g, w.n)}</button>` : c ? `<a class="tg-btn" href="https://followingjesus.com/course${s?.item ? '?item=' + s.item : ''}" target="_blank" rel="noopener">Open ${w.n === 1 ? 'the Introduction' : 'Session ' + (w.n - 1)}</a>` : `<button type="button" class="tg-btn" id="tg-open">Open Day ${w.n}</button>`}</div>
       ${row(`data-go="chat"`, 'chat', 'Chat', `<span class="one" style="display:block">${lastLine(g)}</span>`, '', badge(g))}
       ${c ? `<div class="tg-c" style="padding:6px 18px" id="tg-list">${near.map(line).join('')}${near.length < ss.length ? `<button type="button" class="tg-link" id="tg-all" style="padding:0">See all ${ss.length} sessions</button>` : ''}</div>` : ''}
       <div class="tg-two"><button type="button" class="tg-btn b2" id="tg-send">Invite Friends</button><button type="button" class="tg-btn b2" data-go="people">People</button></div>
@@ -169,7 +177,7 @@ const Together = (() => {
     title('Together');
     const host = g.host === myId;
     const { data } = await supabaseClient.from('discipleship_blocked_users').select('blocked_id').eq('blocker_id', myId);
-    const blocked = new Set((data || []).map(r => r.blocked_id)), unit = g.plan_key === 'course' ? 'session' : 'day';
+    const blocked = new Set((data || []).map(r => r.blocked_id)), unit = isCourse(g) ? 'session' : 'day';
     put(`${back('group', 'Group')}<h1 tabindex="-1">People</h1><p class="lead" data-gname>${esc(g.name)}</p>
       ${g.members.map(m => `<div class="tg-c"><div class="tg-r">${face(m)}<span><span class="t">${m.id === myId ? 'You' : esc(m.name)}</span><span class="s">${m.id === g.host ? 'Host. ' : ''}${m.done.length ? `${m.done.length} ${unit}${m.done.length > 1 ? 's' : ''} finished` : 'Just getting started'}</span></span></div>
         ${m.id === myId ? '' : `<div class="tg-acts" style="padding:4px 0 0 56px"><button type="button" class="tg-link" data-block="${m.id}" data-on="${blocked.has(m.id) ? '' : 1}">${blocked.has(m.id) ? 'Unblock' : 'Block'}</button>${host ? `<button type="button" class="tg-link bad" data-kick="${m.id}">Remove</button>` : ''}</div>`}</div>`).join('')}
@@ -273,11 +281,11 @@ const Together = (() => {
       return go('group', id);
     };
     if (real && (i.joined || ls.get('fj_together_go'))) { ls.set('fj_together_go'); try { return await join(); } catch (e) { put(`<p class="tg-err" style="margin-top:40px!important">${esc(why(e))}</p><button type="button" class="tg-btn" data-go="hub">Go to My Journey</button>`); return; } }
-    const c = i.plan_key === 'course', n = i.names, more = i.count - Math.min(2, n.length);
+    const c = isCourse(i), n = i.names, more = i.count - Math.min(2, n.length);
     const who = n.length < 2 ? `${n[0] || i.host} is in` : n.length === 2 && !more ? `${n[0]} and ${n[1]} are in` : `${n[0]}, ${n[1]} and ${more} more are in`;
     put(`<div class="tg-inv"><div class="tg-faces">${n.slice(0, 3).map(x => face({ name: x })).join('')}</div>
       <h1 tabindex="-1">${esc(i.host)} invited you to follow Jesus together</h1>
-      <p class="lead" style="margin-top:12px">${c ? "You'll take the Following Jesus Course side by side: short videos, memory verses and a group chat. It's free." : `You'll read "${esc(i.title)}" side by side, with a group chat. It's free.`}</p></div>
+      <p class="lead" style="margin-top:12px">${i.plan_key === 'baptism' ? "You'll get ready for water baptism side by side: three sessions with simple action steps, and a group chat. It's free." : c ? "You'll take the Following Jesus Course side by side: short videos, memory verses and a group chat. It's free." : `You'll read "${esc(i.title)}" side by side, with a group chat. It's free.`}</p></div>
       <div class="tg-c"><span class="t">${esc(i.name)}</span><span class="s">${esc(who)}.</span></div>
       ${real ? '<button type="button" class="tg-btn" id="tg-join">Join the Group</button>' : '<button type="button" class="tg-btn" id="tg-g">Join with Google</button><button type="button" class="tg-btn b2" id="tg-a">Join with Apple</button>'}
       <p class="tg-err" id="tg-err" role="alert"></p>
@@ -296,11 +304,11 @@ const Together = (() => {
   async function hub() {
     let g; try { g = await load(); } catch (e) { return null; }   // not set up yet, or offline: My Journey still works
     const mine = g.filter(x => x.status === 'joined'), asked = g.filter(x => x.status === 'invited');
-    const state = x => { const w = where(x); return w.over ? 'Finished' : x.plan_key === 'course' ? (w.n === 1 ? 'Introduction' : 'Session ' + (w.n - 1)) : 'Day ' + w.n; };
+    const state = x => { const w = where(x); return w.over ? 'Finished' : isCourse(x) ? sName(x, w.n) : 'Day ' + w.n; };
     return {
       top: asked.map(x => `<div class="tg-c"><span class="t">${esc(x.from)} invited you</span><span class="s">${esc(x.name)}: ${esc(x.title)}</span><div class="tg-two"><button type="button" class="tg-btn" data-yes="${x.id}">Join</button><button type="button" class="tg-btn b2" data-no="${x.id}">No Thanks</button></div></div>`).join('')
-        + mine.map(x => row(`data-go="group" data-id="${x.id}"`, 'people', esc(x.name), `${esc(x.title)}. ${state(x)}`, '', badge(x))).join(''),
-      bottom: `<div class="lab">Together</div>${row('data-go="pick"', 'people', mine.length ? 'Start Another Group' : 'Do It Together', 'Take the course or a reading plan with friends', 'k')}`
+        + mine.map(x => row(`data-go="group" data-id="${x.id}"`, 'people', esc(x.name), `${esc(x.title)}. ${state(x)}`, '', badge(x))).join('')
+        + row('data-go="pick"', 'people', mine.length ? 'Start Another Group' : 'Grow Together', 'Take a course or read a plan with friends', 'k')
     };
   }
   function wireHub() {

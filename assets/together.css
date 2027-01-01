@@ -1,4 +1,4 @@
-/* Do It Together and My Journey (app.html, inside #discipleModal) */
+/* Grow Together and My Journey (app.html, inside #discipleModal) */
 #discipleModal .tg{font:400 16px/1.45 Inter,sans-serif;color:#0c0c0d;letter-spacing:0;text-align:left}
 #discipleModal .tg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #discipleModal .tg h1{font:500 29px/1.12 'Fraunces',Georgia,serif;margin:0 4px 8px;color:#0c0c0d;outline:none}
@@ -70,3 +70,4 @@
 #discipleModal .tg .walkout-item-text{font-size:15.5px}
 #discipleModal .tg .walkout-item{min-height:40px;align-items:center}
 #discipleModal .tg #hubMilestonesCard{margin-bottom:10px;padding:18px 18px 8px}
+#discipleModal .tg #hubMilestonesCard .tg-link{margin:-14px 0 2px 26px}
