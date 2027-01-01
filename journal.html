@@ -300,7 +300,7 @@ S.note=function(k){if(!E[k]||k==='settings')return S.notes();var m=meta(k);
   '<div class="two"><button class="btn" data-go="'+m.go+'">Edit</button><button class="btn w" data-fav="'+k+'" aria-pressed="'+!!E[k].favorite+'">'+(E[k].favorite?'Favorited':'Add to favorites')+'</button></div></div>'};
 S.profile=function(){var fav=Object.keys(E).filter(function(k){return E[k].favorite&&hasText(k)}).length;
   return'<div class="top"><h1 tabindex="-1">Profile</h1>'+meCard()+'</div><div class="pad stack pro" style="padding-top:8px;gap:14px"><div class="bx dark stack"><h2 style="margin:0;font-size:28px">My 365 days</h2>'+openStat()+'<div class="st"><div><div class="big">'+doneCount()+'</div><span class="sm">days finished</span></div><div><div class="big">'+noteKeys().length+'</div><span class="sm">saved notes</span></div><div><div class="big">'+fav+'</div><span class="sm">favorites</span></div></div>'+yearStat()+'<button class="btn w" data-go="notes">Review my notes</button></div>'+
-  '<div><h2>My pace</h2><p>'+(custom()?'You started Day 1 on '+esc(dateOf(1))+'.':'You’re following the calendar, so January 1 is Day 1.')+'</p><button class="lnk" data-pace="1" style="padding:0">Change my pace</button>'+freshRow()+'</div>'+
+  '<div><h2>My pace</h2><p>'+(custom()?'You started Day 1 on '+esc(dateOf(1))+'.':'You’re following the calendar, so January 1 is Day 1.')+'</p><button class="lnk" data-pace="1" style="padding:0">Change my pace</button>'+freshRow()+nyRow()+'</div>'+
   alRow()+msgRow()+'<div><h2>Private to you</h2><p>Your notes are saved to your Following Jesus account. Your friends, your church, and your group leaders can’t see them in the app. If you read with friends, they only see which days you’ve finished.</p></div>'+
   '<button class="btn w" data-tour="start">See how it works</button><button class="btn w" data-go="soap">How to write your SOAP</button><a class="btn w" href="https://followingjesus.com/app" style="text-decoration:none">Open the Following Jesus app</a><button class="btn w" data-out="1">Sign out</button><div class="bar" style="flex-wrap:wrap;justify-content:flex-start;gap:4px 18px"><a class="lnk" style="display:flex;align-items:center;padding:0" href="https://followingjesus.com/support.html">Help</a><a class="lnk" style="display:flex;align-items:center;padding:0" href="https://followingjesus.com/privacy-policy.html">Privacy</a><a class="lnk" style="display:flex;align-items:center;padding:0" href="https://followingjesus.com/terms-of-service.html">Terms</a><button class="lnk" style="padding:0;color:#a4161a" data-go="delete">Delete my account</button></div><p class="sm mut">Scripture quotations are from The Holy Bible, Berean Standard Bible, BSB, which is dedicated to the public domain.</p></div>'};
 S.delete=function(){return'<div class="top">'+head('profile')+'<h1 tabindex="-1" style="font-size:44px">Delete my account</h1></div><div class="pad stack" style="padding-top:8px"><p>This permanently deletes your whole <b>Following Jesus</b> account, not just this journal. You’ll lose your journal, and your profile, courses and groups in the Following Jesus app.</p><p><b>We can’t undo this or get it back.</b></p><p>To keep your account and only leave this device, use Sign out instead.</p><div><label for="dw" style="display:block;font-weight:600;margin-bottom:8px">Type DELETE to confirm</label><input class="in" id="dw" autocomplete="off" autocapitalize="characters"></div><button class="btn" style="background:#a4161a;border-color:#a4161a" data-del="1">Delete my account</button><p id="derr" class="sm" role="alert"></p><button class="btn w" data-go="profile">Keep it</button></div>'};
@@ -349,7 +349,7 @@ async function dayOut(n,on){var o=dq();if(n)o[n]=on;if(!Object.keys(o).length)re
   if(!mine().length&&GR){try{localStorage.removeItem(QK())}catch(e){}return}
   var ks=Object.keys(o);for(var i=0;i<ks.length;i++){try{await call('set_reading_day',{p_plan_key:'365',p_day:+ks[i],p_done:o[ks[i]]});if(!user)return;var c=dq();if(c[ks[i]]===o[ks[i]]){delete c[ks[i]];Object.keys(c).length?localStorage.setItem(QK(),JSON.stringify(c)):localStorage.removeItem(QK())}}catch(e){return}}
   if(ks.length)groupsLoad(true)}
-function allDays(){return Object.keys(E).filter(function(k){return k[0]==='d'&&E[k].done}).map(function(k){return+k.slice(1)})}
+function allDays(){return Object.keys(E).filter(function(k){return k[0]==='d'&&E[k].done&&!old(k)}).map(function(k){return+k.slice(1)})}
 async function syncDays(){var d=allDays();if(d.length&&mine().length)try{await call('sync_reading_days',{p_plan_key:'365',p_days:d})}catch(e){}}
 async function friendsStart(){meLoad();await groupsLoad();if(!user)return;await dayOut();await syncDays();await groupsLoad(true)}
 function tick(on){return'<span aria-hidden="true" style="width:24px;height:24px;border:1.5px solid var(--k);border-radius:50%;flex:none;display:grid;place-items:center;'+(on?'background:var(--k);color:#fff':'')+'">'+(on?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'}
@@ -451,6 +451,23 @@ function freshCard(){var t=today(),no=ago(sf().freshNo);if(openDays()<3||(no>=0&
 function freshRow(){var f=from();return f>1?'<p style="margin-top:12px">You’re counting from Day '+f+'.</p><button class="lnk" data-fresh="off" style="padding:0">Count all 365 days</button>':''}
 function freshClick(v){if(v==='no'){change('settings',{fields:{freshNo:iso()}});flush()}else setFrom(v==='on'?today():0);render(true)}
 
+/* ---------- a new year: start over or keep going. Asked once a year, only of someone following the calendar with days finished before January 1 ---------- */
+function jan1(){return new Date(new Date().getFullYear(),0,1)}
+function old(k){var e=E[k];return!custom()&&!!(e&&e.at)&&new Date(e.at)<jan1()}
+function oldDone(){return Object.keys(E).filter(function(k){return k[0]==='d'&&E[k].done&&old(k)}).length}
+function nyDue(){return!!sf().mode&&!custom()&&sf().yr!==String(new Date().getFullYear())&&oldDone()>0}
+S.newyear=function(){var n=oldDone(),t=today();if(!n)return S.today();return'<div class="dark top" style="padding-bottom:34px"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="margin-top:22px">It’s a new year!</h1></div><div class="pad stack" style="gap:14px"><p style="font-size:18px">You have '+n+(n===1?' day':' days')+' checked off from last year. Do you want to start over, or keep going with those still checked?</p><button class="btn" data-ny="over">Start over</button><button class="btn w" data-ny="keep">Keep going</button><p id="nyerr" class="sm" role="alert"></p><p class="sm mut">Starting over clears last year’s check marks, including in your groups. Everything you wrote stays in My notes.'+(t>7?' Next you’ll choose where to start.':' Today is Day '+t+'.')+'</p></div>'};
+function nyRow(){var n=oldDone();return n&&!nyDue()?'<p style="margin-top:12px">'+n+(n===1?' day is':' days are')+' still checked from last year.</p><button class="lnk" data-go="newyear" style="padding:0">Start over for the new year</button>':''}
+async function nyClick(v,b){var y=String(new Date().getFullYear());
+  if(v==='keep'){change('settings',{fields:{yr:y}});flush();go('today');return}
+  b.disabled=true;$('#nyerr').textContent='';var who=user.id;
+  try{if(stale)await load(true);if(Object.keys(pend).some(function(k){return k[0]==='d'}))await flush();
+    var g=await call('days365_start_over',{p_before:jan1().toISOString(),p_year:y});if(!user||user.id!==who)return;
+    var q=dq(),now=new Date().toISOString();(g||[]).forEach(function(n){var e=E[dk(n)];if(!e)return;e.done=false;e.at=now;Object.keys(e.fields).forEach(function(f){if(/^read\d+$/.test(f))delete e.fields[f]});delete q[n]});
+    try{localStorage.setItem(QK(),JSON.stringify(q))}catch(e){}
+    Object.assign(ent('settings').fields,{yr:y,from:'',fromOn:'',freshNo:''});keepNow();alPlan();groupsLoad();go(today()>7?'pace':'today')}
+  catch(e){console.error('Start over',e);b.disabled=false;if($('#nyerr'))$('#nyerr').textContent='That didn’t go through, so nothing was changed. Check your connection and try again.'}}
+
 /* ---------- one running conversation per group ---------- */
 /* Not in phone app 1.0: Apple hasn't been told about it there. The website and app 1.1 and later have it. */
 var CHAT=function(){return!window.V365||window.V365.native>=2},CI={blocked:[],groups:{}},CH={},CD={},chT=null,chBusy=false;
@@ -534,10 +551,10 @@ function go(h){if('#/'+h===location.hash)render();else location.hash='/'+h}
 function render(still){
   if(!ready)return;if(!user){wall();return}
   var r=location.hash.replace(/^#\/?/,'').split('/'),s=S.hasOwnProperty(r[0])?r[0]:'today';
-  if(joinCode())s='join';else if(!(E.settings&&E.settings.fields.mode))s='pace';
+  if(joinCode())s='join';else if(!(E.settings&&E.settings.fields.mode))s='pace';else if(s==='today'&&nyDue())s='newyear';
   if(s==='join')tourOn=false;if(tourOn){if($('#t365'))return;nav(null);document.body.classList.remove('inch');app.innerHTML=tourPage();document.title='See how it works | 365 Days with Jesus';$('#t365 h1').focus({preventScroll:true});return}
   app.innerHTML=S[s](r[1],r[2]);
-  document.body.classList.toggle('inch',s==='chat'&&!!$('#cm'));nav(s==='pace'||s==='join'||s==='chat'?null:{day:'today',month:'plan',year:'plan',soap:'today',note:'notes',delete:'profile',friends:'today',group:'today',friend:'today',newgroup:'today',rename:'today',me:'profile'}[s]||s);
+  document.body.classList.toggle('inch',s==='chat'&&!!$('#cm'));nav(s==='pace'||s==='join'||s==='chat'||s==='newyear'?null:{day:'today',month:'plan',year:'plan',soap:'today',note:'notes',delete:'profile',friends:'today',group:'today',friend:'today',newgroup:'today',rename:'today',me:'profile'}[s]||s);
   document.querySelectorAll('textarea[data-k]').forEach(grow);label();if(!still)window.scrollTo(0,0);
   clearTimeout(chT);if(s==='chat'&&$('#cl')){chGrow();if(!still)window.scrollTo(0,document.scrollingElement.scrollHeight);chTick()}
   if(s==='plan'&&$('#now'))$('#now').scrollIntoView({block:'center'});
@@ -557,6 +574,7 @@ document.addEventListener('click',async function(e){
   else if(D.sclose)$('#sheet').close();
   else if(D.alert)alClick(D.alert);
   else if(D.msgs)msgClick(D.msgs);
+  else if(D.ny)nyClick(D.ny,b);
   else if(D.fresh)freshClick(D.fresh);
   else if(D.csend||D.cmsg||D.cretry||D.cmore||D.cdel||D.crep||D.cblock||D.cunblock||D.cblock2)chatClick(D,b);
   else if(D.rename||D.savename||D.nophoto||D.newg||D.share||D.join||D.nojoin||D.rejoin||D.yes||D.no||D.match||D.leave||D.kick)friendsClick(D,b);
