@@ -128,7 +128,12 @@ body.inch,body.inch #app{padding-bottom:0}body.inch #app{display:flex;flex-direc
 #vb .dot{width:42px;height:44px;display:grid;place-items:center}#vb .dot i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}#vb .dot[aria-pressed=true] i{box-shadow:0 0 0 2px #0a0a0a,0 0 0 4px #fff}
 #vb .dot[aria-pressed=true] i::after{content:'';width:6px;height:11px;border:solid #0a0a0a;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 #vb .ic{margin:0;width:42px}#vb .ic svg{stroke-linecap:round;stroke-linejoin:round}
-.bx{position:relative}.shr{position:absolute;right:12px;bottom:11px;margin:0}.shr svg,.shi svg{stroke-linecap:round;stroke-linejoin:round}.hero .shr~b,.bx.hero>b{padding-right:48px}
+.xc{background:#fff;border-radius:50%;margin:0;flex:none}.xc svg{width:20px;height:20px;stroke-width:2.4;stroke-linecap:round}
+/* like and share on the day's verse, with how many people have */
+.vs2{display:flex;gap:4px;margin:10px 0 -8px -10px}.vs2 button{display:flex;align-items:center;gap:7px;min-width:44px;min-height:44px;padding:0 10px;font:600 15px Inter,system-ui,sans-serif}.vs2 svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vs2 [aria-pressed=true] svg{fill:#e5484d;stroke:#e5484d}.vs2 span:empty{display:none}
+/* another verse the same day */
+.vn{font-size:30px;margin:14px 0 -6px;outline:0;scroll-margin-top:calc(18px + env(safe-area-inset-top))}#rn .vn,#rn .jf{scroll-margin-top:calc(76px + env(safe-area-inset-top))}.plus{gap:9px}.plus svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+#vb .vt b{margin:0 0 0 4px}#vb .vt .ic{margin-right:-4px}#vb .vn1{min-height:48px;margin-top:8px;background:#fff;color:#0a0a0a;border-color:#fff;gap:9px;font-size:16px}#vb .vn1 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2}
 #sheet{background:var(--bg)}#sp{display:block;height:min(50vh,520px);width:auto;max-width:100%;margin:0 auto;border-radius:18px;box-shadow:0 6px 26px rgba(0,0,0,.2)}#sheet .stack{gap:16px}
 .bgs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.bgs button{width:46px;height:62px;border-radius:12px;background:#0a0a0a center/cover;border:1px solid #b5b5b5}.bgs [aria-pressed=true]{outline:3px solid var(--k);outline-offset:2px}
 /* the bar that stays at the top of a Bible reading, and the day's notes opened over it */
@@ -169,6 +174,20 @@ var $=function(s,r){return(r||document).querySelector(s)},app=$('#app');
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var pad=function(n,w){return String(n).padStart(w,'0')},dk=function(d){return'd'+pad(d,3)},wkk=function(w){return'w'+pad(w,2)},mk=function(m){return'm'+pad(m,2)};
 var SOAP=[['scripture','S','Scripture'],['observation','O','Observation'],['application','A','Application'],['prayer','P','Prayer']];
+/* the first SOAP of a day keeps its old field names; another verse that day uses the same names with _2, _3 and so on */
+var MAXS=9,more={},sn=function(f,i){return i>1?f+'_'+i:f};
+function soapHas(k,i){return SOAP.some(function(s){return String(val(k,sn(s[0],i))).trim()})}
+function soaps(k){var n=1;for(var i=2;i<=MAXS;i++)if(soapHas(k,i))n=i;return Math.max(n,more[k]||1)}
+function soapForm(k,id){var n=soaps(k),h='';for(var i=1;i<=n;i++)h+=(i>1?'<h2 class="vn" tabindex="-1">Verse '+i+'</h2>':'')+SOAP.map(function(s){var f=sn(s[0],i);return'<div class="jf"><label for="'+id+f+'">'+s[2]+'</label>'+ta(k,f,'',id+f)+'</div>'}).join('');
+  return h+(n<MAXS?'<button class="btn w plus" data-plus="'+k+'"'+(soapHas(k,n)?'':' hidden')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>SOAP another verse</button>':'')}
+/* draw the day's SOAPs again wherever they're open, and put the cursor in one */
+function soapDraw(k,f){document.querySelectorAll('[data-soaps="'+k+'"]').forEach(function(b){b.innerHTML=soapForm(k,b.dataset.pre);b.querySelectorAll('textarea').forEach(grow);if(f&&b.offsetParent){var t=b.querySelector('#'+b.dataset.pre+f);if(t){t.focus({preventScroll:true});(t.closest('.jf').previousElementSibling&&/^scripture/.test(f)&&t.closest('.jf').previousElementSibling.matches('.vn')?t.closest('.jf').previousElementSibling:t.closest('.jf')).scrollIntoView({block:'start'})}}});label()}
+function soapPlus(k){var n=soaps(k);if(n>=MAXS||!soapHas(k,n))return;more[k]=n+1;soapDraw(k,sn('scripture',n+1))}
+/* a verse picked while reading goes into the day's first empty SOAP, or a new one */
+function soapVerse(k,v){var t=(/[“”]/.test(v.text)?v.text:'“'+v.text+'”')+' '+v.ref,n=soaps(k),i;
+  for(i=1;i<=n;i++)if(String(val(k,sn('scripture',i))).indexOf(t)>=0)return i;
+  for(i=1;i<=n&&soapHas(k,i);i++);if(i>MAXS)return 0;
+  if(i>1)more[k]=Math.max(more[k]||1,i);change(k,{fields:{[sn('scripture',i)]:t.slice(0,8000)}});return i}
 var LQ=[['spoke','What has God been saying to you?'],['answered','What prayers did He answer?'],['work','Where did you see Him at work?'],['carry','What do you want to remember?']];
 var PQ=[['asking','I’m asking God for'],['answered','How He answered']];
 var isLook=function(n){return n%3===0},mq=function(n){return isLook(n)?LQ:PQ},three=function(n){return[n-3,n-2,n-1].map(function(i){return C.months[i].month})};
@@ -181,7 +200,7 @@ var CK=function(){return'fj_journal_copy_'+user.id},UK='fj_journal_user',stale=f
 function keep(){clearTimeout(ct);ct=setTimeout(keepNow,600)}
 function keepNow(){clearTimeout(ct);if(!user||!ready)return;try{localStorage.setItem(CK(),JSON.stringify(E));localStorage.setItem(UK,JSON.stringify({id:user.id,email:user.email||''}))}catch(e){}}
 function kept(){try{var u=JSON.parse(localStorage.getItem(UK)||'null');return u&&u.id?u:null}catch(e){return null}}
-function forget(){msgGone();clearTimeout(ct);try{if(user){localStorage.removeItem(CK());localStorage.removeItem(QK());localStorage.removeItem(PK());if(!Object.keys(hlGet().q).length)localStorage.removeItem(HK())}localStorage.removeItem(UK)}catch(e){}GR=null;INV=null;ME=null;PA={};ny='';stale=false;CI={blocked:[],groups:{}};CH={};CD={};chTry={};clearTimeout(chT);HL=null;sel=[];setTimeout(alNow,0)}
+function forget(){msgGone();clearTimeout(ct);try{if(user){localStorage.removeItem(CK());localStorage.removeItem(QK());localStorage.removeItem(PK());if(!Object.keys(hlGet().q).length)localStorage.removeItem(HK())}localStorage.removeItem(UK)}catch(e){}GR=null;INV=null;ME=null;PA={};ny='';stale=false;CI={blocked:[],groups:{}};CH={};CD={};chTry={};clearTimeout(chT);HL=null;sel=[];VS={};more={};setTimeout(alNow,0)}
 function wait(a,b){return!kept()?b:navigator.onLine===false?200:a}
 function late(p,ms){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n(new Error('slow'))},ms)})])}
 async function fresh(){if(!user||!stale)return;try{await load(true);if(!busy())render(true);friendsStart();flush()}catch(e){}}
@@ -243,7 +262,7 @@ function rk(d,i){var o=C.days[d-1].ord;return'read'+((o?o[i]:i)+1)}
 function isRead(d,i){var e=E[dk(d)];return!!(e&&e.fields[rk(d,i)])}
 
 /* ---------- pieces ---------- */
-function parts(k){if(k[0]==='d')return SOAP.map(function(s){return[s[1],s[2],val(k,s[0])]});if(k[0]==='w'){var w=C.weeks[+k.slice(1)-1];return w.questions.map(function(t,i){return[i+1,t,val(k,'q'+(i+1))]})}return(k==='year'?YQ:mq(+k.slice(1))).map(function(x,i){return[i+1,x[1],val(k,x[0])]})}
+function parts(k){if(k[0]==='d'){var a=[],n=1,i;for(i=2;i<=MAXS;i++)if(soapHas(k,i))n=i;for(i=1;i<=n;i++)if(i===1||soapHas(k,i))SOAP.forEach(function(s){a.push([s[1],s[2],val(k,sn(s[0],i)),i])});return a}if(k[0]==='w'){var w=C.weeks[+k.slice(1)-1];return w.questions.map(function(t,i){return[i+1,t,val(k,'q'+(i+1))]})}return(k==='year'?YQ:mq(+k.slice(1))).map(function(x,i){return[i+1,x[1],val(k,x[0])]})}
 function hasText(k){return k!=='settings'&&parts(k).some(function(p){return String(p[2]).trim()})}
 function meta(k){var n=+k.slice(1);if(k==='year')return{t:'My year',s:'Look back',ref:'My year with Jesus',v:'',type:'Look back',go:'year'};
   if(k[0]==='d')return{t:'Day '+n,s:dateOf(n),ref:C.days[n-1].verse.ref,v:C.days[n-1].verse.text,type:'Daily',go:'day/'+n};
@@ -263,7 +282,7 @@ var S={};
 S.today=function(){var d=today(),x=C.days[d-1],w=x.week,wr=weekRow(),k=dk(d);
   var m=C.months.findIndex(function(o){return d>=o.first_day&&d<o.first_day+o.days}),mo=C.months[m],last=!isLook(m+1)||d>=mo.first_day+mo.days-3;
   return'<div class="dark top"><p class="sm"><b>365 Days with Jesus</b></p><h1 tabindex="-1" style="font-size:clamp(64px,20vw,96px);margin:16px 0 12px">Day '+d+'</h1><div class="row sm mut"><span>'+esc(dateOf(d))+'</span><span>'+wr.t+'</span></div>'+wr.h+'</div>'+
-  '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><div class="bar" style="margin:-10px 0"><b class="sm">'+esc(x.verse.ref)+'</b>'+shBtn(d,'shi',' style="margin:0 -10px 0 0"')+'</div><button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Read Day '+d)+'</button></div>'+
+  '<div class="pad stack"><div class="bx grey stack" style="gap:12px"><div class="big" style="font-size:44px">'+esc(x.verse.callout)+'</div><b class="sm">'+esc(x.verse.ref)+'</b>'+vsRow(d)+'<button class="btn" data-go="day/'+d+'">'+(E[k]&&E[k].done?'Finished. Open Day '+d:hasText(k)?'Keep going':'Read Day '+d)+'</button></div>'+
   freshCard()+alCard()+msgCard()+friendsCard()+'<div><h2>This week</h2><button class="item" data-go="week/'+w+'"><span><b>'+esc(C.weeks[w-1].title)+'</b>Week '+w+' devotional and questions</span>'+ico2()+'</button>'+
   (last?'<button class="item" data-go="month/'+(m+1)+'"><span>'+mlab(m+1)+'</span>'+ico2()+'</button>':'')+(d>=363?'<button class="item" data-go="year"><span><b>My year with Jesus</b>Look back at the whole year</span>'+ico2()+'</button>':'')+
   '<button class="item" data-go="notes"><span><b>My notes</b>Look back at what God has said</span>'+ico2()+'</button></div></div>'};
@@ -272,8 +291,8 @@ function ico2(){return'<span class="ic" style="margin:0 -10px 0 0" aria-hidden="
 S.day=function(n){n=clamp(n,365);var x=C.days[n-1],k=dk(n),dn=E[k]&&E[k].done;
   return'<div class="top">'+head('today','<span class="bar" style="gap:0"><button class="ic" style="margin:0" data-go="day/'+(n-1)+'" aria-label="Previous day"'+(n<2?' disabled':'')+'>'+ico(BACK)+'</button><button class="ic" style="margin:0 -12px 0 0" data-go="day/'+(n+1)+'" aria-label="Next day"'+(n>364?' disabled':'')+'>'+ico(FWD)+'</button></span>')+'<div class="dh" style="margin:6px 0 16px"><h1 tabindex="-1">Day '+n+'</h1><span class="dt">'+esc(dateOf(n))+'</span></div>'+
   x.readings.map(function(r,i){return'<div class="rd"><label><input type="checkbox" data-read="'+n+'|'+i+'"'+(isRead(n,i)?' checked':'')+'>'+esc(r)+'</label><button class="lnk" data-open="'+n+'|'+i+'" aria-label="Read '+esc(r)+'">Read</button></div>'}).join('')+'</div>'+
-  '<div class="pad stack" style="padding-top:0"><div class="bx hero '+(n%2?'dark':'grey')+'">'+verse(x.verse)+shBtn(n,'shr')+'</div>'+
-  SOAP.map(function(s){return'<div class="jf"><label for="f_'+s[0]+'">'+s[2]+'</label>'+ta(k,s[0],'','f_'+s[0])+'</div>'}).join('')+pastLinks(k)+
+  '<div class="pad stack" style="padding-top:0"><div class="bx hero '+(n%2?'dark':'grey')+'">'+verse(x.verse)+vsRow(n)+'</div>'+
+  '<div class="stack" data-soaps="'+k+'" data-pre="f_">'+soapForm(k,'f_')+'</div>'+pastLinks(k)+
   '<div class="row" style="align-items:center">'+saveNote+'<button class="lnk" data-go="soap">How to write your SOAP</button></div>'+
   '<button class="btn'+(dn?' w':'')+'" data-done="'+n+'">'+(dn?'Day '+n+' finished. Tap to undo':'Finish Day '+n)+'</button></div>'};
 S.soap=function(){var st=[['S','Scripture','Write out the verse that stood out to you today.'],['O','Observation','What is it saying? Who is speaking, and what do you notice about God?'],['A','Application','What will you do about it today? Make it something you can actually do.'],['P','Prayer','Talk to God about it. Thank Him, ask Him, or tell Him yes.']],
@@ -308,7 +327,7 @@ function notesIn(yr){var s=q.trim().toLowerCase(),all=noteKeys().sort(function(a
 S.note=function(k,y){if(y)return PA[y]&&PA[y][k]?inYear(y,function(){return noteIn(k,y)}):S.notes();return noteIn(k,'')};
 function noteIn(k,yr){if(!E[k]||k==='settings')return S.notes();var m=meta(k);
   return'<div class="dark top" style="padding-bottom:24px"><div class="bar"><button data-go="notes" style="display:flex;align-items:center;font-weight:600;min-height:44px"><span class="ic" aria-hidden="true">'+ico(BACK)+'</span>My notes</button></div><div class="row"><h1 tabindex="-1">'+esc(m.t)+'</h1><b class="sm">'+esc(m.s)+(yr?', '+yr:'')+'</b></div>'+(m.v?'<p style="margin-top:14px;font-size:18px">'+esc(m.v)+'</p><b class="sm">'+esc(m.ref)+'</b>':'')+'</div><div class="pad stack">'+
-  parts(k).map(function(p){return'<div class="f"><div class="L" aria-hidden="true">'+p[0]+'</div><div><b class="sm">'+esc(p[1])+'</b><div class="pre'+(String(p[2]).trim()?'':' mut')+'">'+(esc(String(p[2]).trim())||'Nothing written yet')+'</div></div></div>'}).join('')+
+  parts(k).map(function(p,i){return(p[3]>1&&i%4===0?'<h2 class="vn">Verse '+(i/4+1)+'</h2>':'')+'<div class="f"><div class="L" aria-hidden="true">'+p[0]+'</div><div><b class="sm">'+esc(p[1])+'</b><div class="pre'+(String(p[2]).trim()?'':' mut')+'">'+(esc(String(p[2]).trim())||'Nothing written yet')+'</div></div></div>'}).join('')+
   (yr?'<button class="btn w" data-go="'+m.go+'">'+(k[0]==='w'?'Read the Week '+(+k.slice(1))+' devotional':k[0]==='d'?'Open Day '+(+k.slice(1)):'Open this page')+'</button></div>':'<div class="two"><button class="btn" data-go="'+m.go+'">Edit</button><button class="btn w" data-fav="'+k+'" aria-pressed="'+!!E[k].favorite+'">'+(E[k].favorite?'Favorited':'Add to favorites')+'</button></div></div>')}
 S.profile=function(){var fav=Object.keys(E).filter(function(k){return E[k].favorite&&hasText(k)}).length;
   return'<div class="top"><h1 tabindex="-1">Profile</h1>'+meCard()+'</div><div class="pad stack pro" style="padding-top:8px;gap:14px"><div class="bx dark stack"><h2 style="margin:0;font-size:28px">My 365 days</h2>'+openStat()+'<div class="st"><div><div class="big">'+doneCount()+'</div><span class="sm">days finished</span></div><div><div class="big">'+noteKeys().length+'</div><span class="sm">saved notes</span></div><div><div class="big">'+fav+'</div><span class="sm">favorites</span></div></div>'+yearStat()+'<button class="btn w" data-go="notes">Review my notes</button></div>'+
@@ -479,7 +498,7 @@ async function nyClick(v,b){var y=nyKey();
   try{if(stale)await load(true);await flush();if(Object.keys(pend).some(function(k){return k!=='settings'}))throw new Error('Not saved yet');
     var K=oldKeys(),c=custom(),z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
     await call('days365_start_over',{p_before:cutoff().toISOString(),p_year:y,p_tz:z||'America/Los_Angeles'});if(!user||user.id!==who)return;
-    var q=dq();K.forEach(function(k){delete E[k];if(k[0]==='d')delete q[+k.slice(1)]});try{localStorage.setItem(QK(),JSON.stringify(q))}catch(e){}
+    var q=dq();more={};K.forEach(function(k){delete E[k];if(k[0]==='d')delete q[+k.slice(1)]});try{localStorage.setItem(QK(),JSON.stringify(q))}catch(e){}
     Object.assign(ent('settings').fields,{yr:y,from:'',fromOn:'',freshNo:''});keepNow();alPlan();groupsLoad();pastLoad();go(c||today()>7?'pace':'today')}
   catch(e){console.error('Start over',e);b.disabled=false;if($('#nyerr'))$('#nyerr').textContent='That didn’t go through, so nothing was changed. Check your connection and try again.'}}
 
@@ -590,11 +609,13 @@ function render(still){
 render.n=0;
 function grow(t){t.style.height='auto';t.style.height=Math.max(108,t.scrollHeight)+'px'}
 window.addEventListener('hashchange',function(){tourOn=false;flush();render()});
-document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t)}else if(t.id==='cm'){CD[chAt()]=t.value;chGrow()}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset.k){change(t.dataset.k,{fields:{[t.dataset.f]:t.value}});grow(t);var pb=t.closest('[data-soaps]');if(pb&&(pb=pb.querySelector('.plus')))pb.hidden=!soapHas(t.dataset.k,soaps(t.dataset.k))}else if(t.id==='cm'){CD[chAt()]=t.value;chGrow()}else if(t.id==='nq'){q=t.value;$('#nl').innerHTML=notesList()}});
 document.addEventListener('change',function(e){if(e.target.name==='gs'){$('#gd').hidden=e.target.value!=='date';return}if(e.target.id==='alt'){alPick(e.target);return}if(e.target.id==='pf'){photoPick(e.target);return}var r=e.target.dataset.read;if(r){r=r.split('|');change(dk(+r[0]),{fields:{[rk(+r[0],+r[1])]:e.target.checked}})}});
 document.addEventListener('click',async function(e){
   var b=e.target.closest('button');if(!b)return;var D=b.dataset;
-  if(D.sv)shOpen(Object.assign({week:C.days[D.sv-1].week},C.days[D.sv-1].verse));
+  if(D.sv)shOpen(Object.assign({week:C.days[D.sv-1].week,day:+D.sv},C.days[D.sv-1].verse));
+  else if(D.like)vsLike(+D.like);
+  else if(D.plus)soapPlus(D.plus);
   else if(D.hc||D.vb)vbClick(D,b);
   else if(D.sbg||D.sfm||D.ssend||D.stext||D.scopy)shClick(D,b);
   else if(D.sclose)$('#sheet').close();
@@ -649,11 +670,11 @@ async function read(a){
   var R=C.days[d-1].readings,nx=i+1<R.length?i+1:-1,key=dk(d);
   box.innerHTML='<div class="rbar"><button class="ic" data-close="1" aria-label="Close reading">'+ico(SHR[2])+'</button><p><b>'+esc(title)+'</b><span>Day '+d+', '+(i+1)+' of '+R.length+'</span></p><button class="ic" data-rnote="1" aria-pressed="false" aria-label="My notes for Day '+d+'">'+ico(TABS[3][2])+'</button>'+(nx<0?'':'<button class="ic" data-open="'+d+'|'+nx+'" aria-label="Next reading, '+esc(R[nx])+'">'+ico(FWD)+'</button>')+'</div>'+
     '<div class="top"><h1 tabindex="-1" style="font-size:44px;outline:0">'+esc(title)+'</h1></div><div class="pad rb" id="rt" aria-live="polite">Opening your reading…</div><div id="vb" role="toolbar" aria-label="Verse options" hidden></div>'+
-    '<section id="rn" aria-label="My notes for Day '+d+'" hidden><div class="stack" style="gap:14px"><h2 tabindex="-1" style="font-size:30px;outline:0">Day '+d+' notes</h2>'+SOAP.map(function(s){return'<div class="jf"><label for="rn_'+s[0]+'">'+s[2]+'</label>'+ta(key,s[0],'','rn_'+s[0])+'</div>'}).join('')+saveNote+'<button class="btn" data-rnote="1">Back to reading</button></div></section>';sel=[];hlSync();
+    '<section id="rn" aria-label="My notes for Day '+d+'" hidden><div class="stack" style="gap:14px"><h2 tabindex="-1" style="font-size:30px;outline:0">Day '+d+' notes</h2>'+'<div class="stack" style="gap:14px" data-soaps="'+key+'" data-pre="rn_">'+soapForm(key,'rn_')+'</div>'+saveNote+'<button class="btn" data-rnote="1">Back to reading</button></div></section>';sel=[];hlSync();
   if(!box.open)box.showModal();box.scrollTop=0;box.querySelector('.top h1').focus({preventScroll:true});
   try{var js=await Promise.all(g.refs.map(function(r){return chapter(r.slice(0,3),r.slice(4).split(':')[0])}));if(!$('#rt'))return;
     $('#rt').innerHTML=js.map(function(j,n){var r=g.refs[n],p=r.slice(4).split(':'),v=(p[1]||'').split('-').map(Number);return'<section>'+(g.refs.length>1?'<h1 style="font-size:34px;margin:28px 0 12px">'+NAMES[r.slice(0,3)]+' '+p[0]+'</h1>':'')+chHtml(j,p[1]?v[0]:0,v[1]||v[0],r.slice(0,3),p[0])+'</section>'}).join('')+rEnd(d,i);
-    var hint=ls('fj_365_vhint')?'':'<p class="sm mut" id="vh" style="margin:0 0 14px">Tap a verse to highlight or share it.</p>';$('#rt').insertAdjacentHTML('afterbegin',hint);hlPaint();
+    var hint=ls('fj_365_vhint2')?'':'<p class="sm mut" id="vh" style="margin:0 0 14px">Tap a verse to highlight it, share it, or write a note.</p>';$('#rt').insertAdjacentHTML('afterbegin',hint);hlPaint();
     var mark=function(){change(key,{fields:{[rk(d,i)]:true}});flush()};
     $('#rdone').onclick=function(){mark();var end=this.dataset.end;box.close();if(end){var w=$('.jf');if(w)w.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
     if($('#rnext'))$('#rnext').onclick=function(){mark();read([d,this.dataset.n])};
@@ -690,23 +711,34 @@ window.addEventListener('online',function(){if(user&&ready)hlSync()});
 
 /* ---------- the bar that opens when a verse is tapped ---------- */
 var SHR=['M12 15V3M7.5 7.5L12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8','M9 9h12v12H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1','M6 6l12 12M18 6L6 18','M5 13l4 4L19 7'];
-function shBtn(n,cls,x){return'<button class="ic '+cls+'" data-sv="'+n+'" aria-label="Share this verse"'+(x||'')+'>'+ico(SHR[0])+'</button>'}
+var HRT='M20.8 4.600a5.500 5.500 0 0 0-7.800 0L12 5.700l-1-1.100a5.500 5.500 0 0 0-7.800 7.800l1 1.100L12 21l7.800-7.500 1-1.100a5.500 5.500 0 0 0 0-7.800z',VS={},vsBusy=false;
+/* hearts and shares on a day's verse, counted for everyone reading 365, whatever date they're on */
+function vsN(n){n=Number(n)||0;return n<2?'':n>=1000?(n/1000).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'K':String(n)}
+function vsIn(n){var v=VS[n]||{},L=Number(v.likes)||0,H=Number(v.shares)||0;return'<button data-like="'+n+'" aria-pressed="'+!!v.liked+'" aria-label="Like this verse'+(L?', '+many(L,'like','likes'):'')+'">'+ico(HRT)+'<span>'+vsN(L)+'</span></button><button data-sv="'+n+'" aria-label="Share this verse'+(H?', shared '+many(H,'time','times'):'')+'">'+ico(SHR[0])+'<span>'+vsN(H)+'</span></button>'}
+function many(n,a,b){return n.toLocaleString('en-US')+' '+(n===1?a:b)}
+function vsRow(n){vsLoad(n);return'<div class="vs2" data-vs="'+n+'">'+vsIn(n)+'</div>'}
+function vsPut(n,d){if(d)VS[n]=d;document.querySelectorAll('[data-vs="'+n+'"]').forEach(function(e){var f=e.contains(document.activeElement)&&document.activeElement.dataset.like;e.innerHTML=vsIn(n);if(f)e.querySelector('[data-like]').focus({preventScroll:true})})}
+async function vsLoad(n){if(VS[n]&&Date.now()-VS[n].at<30000)return;VS[n]=Object.assign({},VS[n],{at:Date.now()});var who=user.id;try{var d=await call('days365_verse_social',{p_day:n});if(user&&user.id===who&&d&&!vsBusy){d.at=Date.now();vsPut(n,d)}}catch(e){console.log('Likes',e&&e.message)}}
+async function vsLike(n){if(vsBusy)return;vsBusy=true;var o=VS[n]||{},on=!o.liked,who=user.id;vsPut(n,{likes:Math.max(0,(Number(o.likes)||0)+(on?1:-1)),shares:o.shares,liked:on,at:Date.now()});
+  try{var d=await call('days365_verse_like',{p_day:n,p_on:on});if(user&&user.id===who&&d){d.at=Date.now();vsPut(n,d)}}catch(e){console.log('Like',e&&e.message);vsPut(n,o)}vsBusy=false}
+async function vsShared(n){if(!n||!user)return;try{var d=await call('days365_verse_shared',{p_day:n});if(user&&d){d.at=Date.now();vsPut(n,d)}}catch(e){console.log('Share count',e&&e.message)}}
 /* in reading order, as they stand on the page */
 function vOrder(){return Array.from(document.querySelectorAll('#rt .vs')).filter(function(e){return sel.indexOf(e.dataset.v)>=0})}
 function vRef(L){var out=[];L.forEach(function(e){var p=e.dataset.v.split('.'),v=+p[2],g=out[out.length-1];if(!g||g.b!==p[0]||g.c!==p[1])out.push(g={b:p[0],c:p[1],r:[]});var l=g.r[g.r.length-1];if(l&&v===l[1]+1)l[1]=v;else g.r.push([v,v])});
   return out.map(function(g,i){return(i&&out[i-1].b===g.b?'':NAMES[g.b]+' ')+g.c+':'+g.r.map(function(r){return r[0]===r[1]?r[0]:r[0]+'–'+r[1]}).join(', ')}).join('; ')}
 function vPicked(){var L=vOrder();return{text:L.map(function(e){var c=e.cloneNode(true),s=c.querySelector('sup');if(s)s.remove();return c.textContent.replace(/\s+/g,' ').trim()}).join(' '),ref:vRef(L)}}
-function vbShow(){var v=$('#vb');if(!v)return;v.hidden=!sel.length;$('#rt').style.paddingBottom=sel.length?'150px':'';if(!sel.length)return;var m=hlGet().m,c=m[sel[0]],same=sel.every(function(k){return m[k]===c})?c:'';
-  v.innerHTML='<b>'+esc(vRef(vOrder()))+'</b><div><span>'+Object.keys(HC).map(function(k){return'<button class="dot" data-hc="'+k+'" aria-pressed="'+(k===same)+'" aria-label="'+(k===same?'Remove '+k+' highlight':'Highlight '+k)+'"><i style="background:'+HC[k]+'"></i></button>'}).join('')+'</span><span>'+
-    '<button class="ic" data-vb="share" aria-label="Share verse">'+ico(SHR[0])+'</button><button class="ic" data-vb="copy" aria-label="Copy verse">'+ico(SHR[1])+'</button><button class="ic" data-vb="x" aria-label="Clear selection">'+ico(SHR[2])+'</button></span></div>'}
+function vbShow(){var v=$('#vb');if(!v)return;v.hidden=!sel.length;$('#rt').style.paddingBottom=sel.length?'230px':'';if(!sel.length)return;var m=hlGet().m,c=m[sel[0]],same=sel.every(function(k){return m[k]===c})?c:'';
+  v.innerHTML='<div class="vt"><b>'+esc(vRef(vOrder()))+'</b><button class="ic" data-vb="x" aria-label="Clear selection">'+ico(SHR[2])+'</button></div><div><span>'+Object.keys(HC).map(function(k){return'<button class="dot" data-hc="'+k+'" aria-pressed="'+(k===same)+'" aria-label="'+(k===same?'Remove '+k+' highlight':'Highlight '+k)+'"><i style="background:'+HC[k]+'"></i></button>'}).join('')+'</span><span>'+
+    '<button class="ic" data-vb="share" aria-label="Share verse">'+ico(SHR[0])+'</button><button class="ic" data-vb="copy" aria-label="Copy verse">'+ico(SHR[1])+'</button></span></div><button class="btn vn1" data-vb="note">'+ico(TABS[3][2])+'Write a note</button>'}
 function vClear(){sel=[];hlPaint();vbShow()}
 async function vbClick(D,b){
   if(D.hc){var k=sel.slice(),m=hlGet().m,off=k.every(function(x){return m[x]===D.hc});vClear();hlSet(k,off?'':D.hc)}
   else if(D.vb==='x')vClear();
+  else if(D.vb==='note'){var nk=$('#rn [data-soaps]').dataset.soaps,ni=soapVerse(nk,vPicked());if(!ni){b.textContent='That’s 9 verses today. Tap the notes button to add more there.';return}vClear();soapDraw(nk);rNotes(true);soapDraw(nk,sn('observation',ni));var nh=$('#rn_'+sn('scripture',ni));if(nh){nh=nh.closest('.jf');if(ni>1&&nh.previousElementSibling)nh=nh.previousElementSibling;nh.scrollIntoView({block:'start'})}}
   else if(D.vb==='share')shOpen(vPicked());
   else{var ok=await copy(shText(vPicked()));b.innerHTML=ico(SHR[ok?3:2]);b.setAttribute('aria-label',ok?'Copied':'Could not copy');setTimeout(function(){if(b.isConnected){b.innerHTML=ico(SHR[1]);b.setAttribute('aria-label','Copy verse')}},1400)}}
 $('#reader').addEventListener('click',function(e){var v=e.target.closest('.vs');if(!v||String(window.getSelection()||''))return;var i=sel.indexOf(v.dataset.v);if(i>=0)sel.splice(i,1);else sel.push(v.dataset.v);
-  if($('#vh')){$('#vh').remove();ls('fj_365_vhint','1')}hlPaint();vbShow()});
+  if($('#vh')){$('#vh').remove();ls('fj_365_vhint2','1')}hlPaint();vbShow()});
 $('#reader').addEventListener('close',function(){sel=[];flush();if(!user||!ready||!/^#\/?day\b/.test(location.hash))return;render(true)});
 
 /* ---------- share a verse as a picture or as words ---------- */
@@ -715,14 +747,14 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 function shText(v){return(/[“”]/.test(v.text)?v.text:'“'+v.text+'”')+'\n'+v.ref+' (BSB)\n\nRead the Bible with me this year: '+PAGE}
 function shCan(){try{return!!(window.D365&&window.D365.picture)||!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch(e){return false}}
 async function shWords(v){var t=shText(v);
-  if(window.D365)try{await window.D365.share({text:t,title:'Share this verse'});return'ok'}catch(e){if(/cancel/i.test(e&&e.message||''))return'ok'}
-  else if(navigator.share)try{await navigator.share({text:t});return'ok'}catch(e){if(e&&e.name==='AbortError')return'ok'}
+  if(window.D365)try{await window.D365.share({text:t,title:'Share this verse'});return'ok'}catch(e){if(/cancel/i.test(e&&e.message||''))return'cancel'}
+  else if(navigator.share)try{await navigator.share({text:t});return'ok'}catch(e){if(e&&e.name==='AbortError')return'cancel'}
   return await copy(t)?'copied':'no'}
 function shOpen(v){
   /* an app version that can't hand over a picture yet shares the words */
-  if(window.D365&&!shCan()){shWords(v);return}
+  if(window.D365&&!shCan()){shWords(v).then(function(x){if(/ok|copied/.test(x))vsShared(v.day)});return}
   var w='w'+pad(v.week||C.days[today()-1].week,2);SH={v:v,bgs:[w].concat(['w02','w35','w19','w41','m09'].filter(function(x){return x!==w})).slice(0,5).concat('black'),bg:w,fm:'story',blob:null};
-  $('#sheet').innerHTML='<div class="top"><div class="bar"><b>Share this verse</b><button class="lnk" data-sclose="1">Close</button></div></div><div class="pad stack" style="padding-top:0"><img id="sp" alt="">'+
+  $('#sheet').innerHTML='<div class="top"><div class="bar"><b>Share this verse</b><button class="ic xc" data-sclose="1" aria-label="Close">'+ico(SHR[2])+'</button></div></div><div class="pad stack" style="padding-top:0"><img id="sp" alt="">'+
     '<div class="chips" style="justify-content:center">'+[['story','Story'],['post','Post']].map(function(f){return'<button style="flex:0 1 120px" data-sfm="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>'+
     '<div class="bgs" role="group" aria-label="Background">'+SH.bgs.map(function(b,i){return'<button data-sbg="'+b+'" aria-label="'+(b==='black'?'Black background':'Photo '+(i+1))+'"'+(b==='black'?'':' style="background-image:url(/assets/journal/'+b+'.jpg)"')+'></button>'}).join('')+'</div>'+
     '<button class="btn" data-ssend="1">'+(shCan()?'Share picture':'Save picture')+'</button><div class="two"><button class="btn w" data-stext="1">Share words</button><button class="btn w" data-scopy="1">Copy words</button></div><p class="sm" id="sm" role="status" style="text-align:center"></p></div>';
@@ -735,13 +767,14 @@ async function shDraw(){var n=++shN,s=SH,go=$('[data-ssend]');s.blob=null;go.dis
   catch(e){if(n===shN){console.error('Picture',e);$('#sm').textContent='The picture didn’t work this time. You can still share the words.'}}}
 async function shClick(D,b){var s=SH,m=$('#sm');if(!s)return;m.textContent='';
   if(D.sbg){s.bg=D.sbg;return shDraw()}if(D.sfm){s.fm=D.sfm;return shDraw()}
-  if(D.scopy){m.textContent=await copy(shText(s.v))?'Copied. Paste it anywhere.':'It didn’t copy. Try Share words.';return}
-  if(D.stext){var r=await shWords(s.v);if($('#sm'))$('#sm').textContent=r==='copied'?'Copied. Paste it anywhere.':r==='no'?'That didn’t open. Please try again.':'';return}
+  if(D.scopy){var cp=await copy(shText(s.v));if(cp)vsShared(s.v.day);m.textContent=cp?'Copied. Paste it anywhere.':'It didn’t copy. Try Share words.';return}
+  if(D.stext){var r=await shWords(s.v);if(/ok|copied/.test(r))vsShared(s.v.day);if($('#sm'))$('#sm').textContent=r==='copied'?'Copied. Paste it anywhere.':r==='no'?'That didn’t open. Please try again.':'';return}
   if(!s.blob)return;var name='365-'+s.v.ref.replace(/[^A-Za-z0-9]+/g,'-').toLowerCase()+'-'+s.fm+'.png';
   try{
     if(window.D365&&window.D365.picture){var u=await new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(s.blob)});await window.D365.picture(u.split(',')[1],name)}
     else if(shCan())await navigator.share({files:[new File([s.blob],name,{type:'image/png'})]});
     else{var a=document.createElement('a'),o=URL.createObjectURL(s.blob);a.href=o;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(o)},3000);m.textContent='Saved to your downloads.'}
+    vsShared(s.v.day);
   }catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(e.message||'')))return;console.error('Share picture',e);if($('#sm'))$('#sm').textContent='That didn’t open. Press and hold the picture to save it.'}}
 function shWrap(x,t,w){var L=[],l='';t.split(/\s+/).forEach(function(k){var n=l?l+' '+k:k;if(l&&x.measureText(n).width>w){L.push(l);l=k}else l=n});if(l)L.push(l);return L}
 async function shPic(v,bg,fm){
