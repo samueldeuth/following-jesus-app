@@ -15198,8 +15198,10 @@ async function renderDiscipleshipApp() {
       const info = ccPlanInfo(key);
       if (b.dataset.m === 'share') {
         const text = 'I\'m reading ' + info.title + ' on the Following Jesus app.';
-        if (navigator.share) navigator.share({ title: 'Following Jesus', text, url: location.origin }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + location.origin).catch(() => {});
+        // /plan/<name> is a small page with the plan's cover that opens the plan itself.
+        const url = 'https://followingjesus.com/plan/' + key.replace(/_/g, '-');
+        if (navigator.share) navigator.share({ title: info.title, text, url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => showAppAlert('Link copied.')).catch(() => {});
       } else if (b.dataset.m === 'remind') {
         const bell = document.getElementById(key === '365' ? 'readingReminderBellBtn' : 'devoReminderBellBtn');
         if (bell) bell.click();
@@ -15712,6 +15714,13 @@ async function renderDiscipleshipApp() {
       return;
     }
     if (hash === 'memory-verse') { await openMemoryVerse(); return; }
+    if (hash.startsWith('plan/')) {   // a shared link straight to one reading plan
+      const key = hash.slice(5).replace(/-/g, '_');
+      history.replaceState({}, '', '#plans');   // so Back and refresh land on Reading Plans
+      if (key === '365' || Object.hasOwn(DEVOTIONAL_PLANS_MANIFEST, key)) { ccOpenPlan(key); return; }
+      applyTab('screen-plans');
+      return;
+    }
     applyTab(HASH_TO_SCREEN[hash] || 'screen-today');
   }
 

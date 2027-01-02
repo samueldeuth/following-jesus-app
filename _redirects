@@ -86,6 +86,15 @@ https://followingjesus.com/dating-guide.html  https://marriagesafeguards.com/dat
 /privacy  /privacy-policy.html  200
 /terms  /terms-of-service.html  200
 /app  /app.html  200
+# Shared reading plan links: each page shows the cover in a text preview, then opens the plan in the app.
+/plan/hope  /plan/hope.html  200
+/plan/miracles  /plan/miracles.html  200
+/plan/new-believer  /plan/new-believer.html  200
+/plan/kids  /plan/kids.html  200
+/plan/men  /plan/men.html  200
+/plan/youth  /plan/youth.html  200
+/plan/365  /plan/365.html  200
+/plan/*  /app#plans  302
 /who-is-jesus  /who-is-jesus.html  200
 /spiritual-gifts-assessment  /spiritual-gifts-assessment.html  200
 /five-fold-office-assessment  /five-fold-office-assessment.html  200
